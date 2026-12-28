@@ -201,12 +201,27 @@ textarea.memo:focus{border-color:#C9B49C}
   .close-btn:hover{background:#F8F1E7}
   .mini:hover{border-color:#D8C3AB}
 }
+
+/* Real Naver Dynamic Map */
+.nmap-wrap{margin:10px 14px 4px;border-radius:20px;overflow:hidden;border:1.5px solid var(--line);background:#FFFDF9;box-shadow:0 4px 16px rgba(92,61,46,.07)}
+.nmap-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:#FFFDF9;flex-wrap:wrap}
+.nmap-title{font-size:13px;font-weight:800;color:var(--crust)}
+.nmap-actions{display:flex;gap:6px;align-items:center}
+.nmap-btn{border:1.5px solid var(--line);background:#fff;color:var(--crust);border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.nmap-btn.on{background:#03C75A;border-color:#03C75A;color:#fff}
+#naverLiveMap{width:100%;height:390px;background:#EAE3D8}
+.nmap-note{padding:7px 12px;font-size:11px;color:var(--crust-soft);background:#FFFDF9;border-top:1px solid var(--line)}
+.nmap-pin{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:999px;font-size:10.5px;font-weight:800;color:#4B3123;background:#FFFDF9;border:1.5px solid #B98359;box-shadow:0 2px 6px rgba(0,0,0,.16);white-space:nowrap;cursor:pointer}
+.nmap-pin.bg{background:#FFF0E5;border-color:#E06B3D;color:#B8421B}
+.nmap-pin.enr{background:#EDF5EE;border-color:#4B8B62;color:#2E6142}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="전국 빵지도">
 <meta name="mobile-web-app-capable" content="yes">
+<script type="text/javascript" src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=bb5x96jrkk"></script>
 </head>
 <body>
 <div class="app">
@@ -219,6 +234,18 @@ textarea.memo:focus{border-color:#C9B49C}
     <button class="map-tab on" type="button" id="tabKorea" data-map="korea">🗺️ 전국 531곳</button>
     <button class="map-tab" type="button" id="tabSeoul" data-map="seoul">🏙️ 서울 확대 309곳</button>
   </div>
+  <section class="nmap-wrap" id="nmapWrap" aria-label="실제 네이버 지도">
+    <div class="nmap-bar">
+      <span class="nmap-title">🟢 네이버 지도 · <span id="nmapCount">531</span>곳</span>
+      <div class="nmap-actions">
+        <button class="nmap-btn" id="nmapAllBtn" type="button">전국 보기</button>
+        <button class="nmap-btn" id="nmapMeBtn" type="button">📍 내 위치</button>
+        <button class="nmap-btn" id="nmapToggleBtn" type="button">접기</button>
+      </div>
+    </div>
+    <div id="naverLiveMap"></div>
+    <div class="nmap-note" id="nmapNote">핀을 누르면 바로 빵집 상세 정보와 네이버 지도 열기가 떠요 · 주황 핀은 🔥 빵겟팅!</div>
+  </section>
   <section class="map-card" aria-label="지역별 지도">
     <div class="map-view active" id="viewKorea">
       <img class="map-img" src="korea-map.png" alt="대한민국 지도 일러스트">
@@ -701,6 +728,7 @@ textarea.memo:focus{border-color:#C9B49C}
     filtered = DATA.filter(match);
     state.limit = PAGE;
     renderList(true);
+    if(window.__syncNaverMap) window.__syncNaverMap();
   }
 
 
@@ -1070,6 +1098,119 @@ textarea.memo:focus{border-color:#C9B49C}
     state.region = null; state.district = null;
     syncRegionUI(); applyFilters(); setMapView('korea');
   });
+
+  /* ---- Real Naver Dynamic Map Controller ---- */
+  (function initNaverLiveMap(){
+    var mapEl = $('naverLiveMap');
+    var noteEl = $('nmapNote');
+    var cntEl = $('nmapCount');
+    if(!mapEl) return;
+    if(typeof naver === 'undefined' || !naver.maps){
+      noteEl.textContent = '네이버 지도를 불러오지 못했어요. (NCP 콘솔 Web 서비스 URL에 https://nokcharathae.github.io 가 등록돼 있는지 확인해 주세요!)';
+      mapEl.style.height = '120px';
+      return;
+    }
+    var nMap = new naver.maps.Map(mapEl, {
+      center: new naver.maps.LatLng(37.5563, 126.865),
+      zoom: 12,
+      minZoom: 6,
+      zoomControl: true,
+      zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT }
+    });
+    var markers = [];
+    var meMarker = null;
+    function clearMarkers(){
+      for(var i=0;i<markers.length;i++) markers[i].setMap(null);
+      markers = [];
+    }
+    function syncNaverMarkers(list, fit){
+      clearMarkers();
+      var valid = [];
+      for(var i=0;i<list.length;i++){
+        var it = list[i];
+        var lat = Number(it.lat), lng = Number(it.lng);
+        if(!lat || !lng || isNaN(lat) || isNaN(lng)) continue;
+        valid.push(it);
+      }
+      if(cntEl) cntEl.textContent = valid.length;
+      // Show lightweight dot markers when zooming out (> 160), cute name pills when zoomed in
+      var showLabel = nMap.getZoom() >= 12 || valid.length <= 50;
+      var bounds = new naver.maps.LatLngBounds();
+      valid.forEach(function(it){
+        var pos = new naver.maps.LatLng(Number(it.lat), Number(it.lng));
+        bounds.extend(pos);
+        var cls = it.bg ? 'bg' : (it.enriched ? 'enr' : '');
+        var shortName = String(it.name || '').slice(0, 10);
+        var iconHtml = showLabel
+          ? '<div class="nmap-pin ' + cls + '">' + (it.bg ? '🔥' : '🥐') + ' ' + shortName.replace(/</g,'&lt;') + '</div>'
+          : '<div style="width:12px;height:12px;border-radius:999px;background:' + (it.bg ? '#E06B3D' : (it.enriched ? '#4B8B62' : '#B98359')) + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)"></div>';
+        var mk = new naver.maps.Marker({
+          position: pos,
+          map: nMap,
+          title: it.name,
+          icon: {
+            content: iconHtml,
+            anchor: showLabel ? new naver.maps.Point(32, 14) : new naver.maps.Point(6, 6)
+          }
+        });
+        naver.maps.Event.addListener(mk, 'click', (function(id){ return function(){ openSheet(id); }; })(it.id));
+        markers.push(mk);
+      });
+      if(fit && valid.length > 0){
+        if(valid.length === 1){
+          nMap.setCenter(new naver.maps.LatLng(Number(valid[0].lat), Number(valid[0].lng)));
+          nMap.setZoom(15);
+        } else {
+          nMap.fitBounds(bounds, { top: 36, right: 28, bottom: 28, left: 28 });
+        }
+      }
+    }
+    window.__syncNaverMap = function(){
+      var target = (state.folder === '팝업') ? DATA : filtered;
+      syncNaverMarkers(target, Boolean(state.region || state.district || state.q));
+    };
+    naver.maps.Event.addListener(nMap, 'zoom_changed', function(){
+      var target = (state.folder === '팝업') ? DATA : filtered;
+      syncNaverMarkers(target, false);
+    });
+    // Initial Seoul-focused view showing all 531 pins!
+    syncNaverMarkers(DATA, false);
+
+    $('nmapAllBtn').addEventListener('click', function(){
+      syncNaverMarkers(DATA, true);
+    });
+    $('nmapMeBtn').addEventListener('click', function(){
+      if(!navigator.geolocation){ noteEl.textContent = '이 브라우저는 위치 기능을 지원하지 않아요.'; return; }
+      noteEl.textContent = '내 위치 찾는 중…';
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var me = new naver.maps.LatLng(pos.coords.latitude, pos.coords.longitude);
+        nMap.setCenter(me); nMap.setZoom(14);
+        if(meMarker) meMarker.setMap(null);
+        meMarker = new naver.maps.Marker({
+          position: me,
+          map: nMap,
+          icon: {
+            content: '<div style="width:16px;height:16px;border-radius:999px;background:#2F7BF6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,123,246,.22)"></div>',
+            anchor: new naver.maps.Point(8, 8)
+          }
+        });
+        noteEl.textContent = '현재 위치 중심으로 이동했어요! 가까운 빵집 핀을 눌러 보세요.';
+      }, function(){
+        noteEl.textContent = '위치 권한이 허용되지 않아 내 위치를 찾지 못했어요.';
+      }, { enableHighAccuracy: true, timeout: 8000 });
+    });
+    var collapsed = false;
+    $('nmapToggleBtn').addEventListener('click', function(){
+      collapsed = !collapsed;
+      mapEl.style.display = collapsed ? 'none' : 'block';
+      noteEl.style.display = collapsed ? 'none' : 'block';
+      this.textContent = collapsed ? '펼치기' : '접기';
+    });
+    // Auth failure diagnostic hint
+    window.navermap_authFailure = function(){
+      noteEl.textContent = '네이버 지도 인증에 실패했어요. NCP 콘솔 Web 서비스 URL에 https://nokcharathae.github.io 가 정확히 등록돼 있는지 확인해 주세요!';
+    };
+  })();
 
 })();
 </script>
