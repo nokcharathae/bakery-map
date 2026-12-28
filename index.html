@@ -211,7 +211,7 @@ textarea.memo:focus{border-color:#C9B49C}
 .nmap-btn.on{background:#03C75A;border-color:#03C75A;color:#fff}
 #naverLiveMap{width:100%;height:390px;background:#EAE3D8}
 .nmap-note{padding:7px 12px;font-size:11px;color:var(--crust-soft);background:#FFFDF9;border-top:1px solid var(--line)}
-.nmap-pin{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:999px;font-size:10.5px;font-weight:800;color:#4B3123;background:#FFFDF9;border:1.5px solid #B98359;box-shadow:0 2px 6px rgba(0,0,0,.16);white-space:nowrap;cursor:pointer}
+.nmap-pin{display:inline-flex;align-items:center;gap:2px;padding:1.5px 5px;border-radius:999px;font-size:9px;font-weight:700;line-height:1.15;color:#4B3123;background:rgba(255,253,249,.94);border:1px solid #B98359;box-shadow:0 1px 3px rgba(0,0,0,.14);white-space:nowrap;cursor:pointer}
 .nmap-pin.bg{background:#FFF0E5;border-color:#E06B3D;color:#B8421B}
 .nmap-pin.enr{background:#EDF5EE;border-color:#4B8B62;color:#2E6142}
 
@@ -1134,23 +1134,24 @@ textarea.memo:focus{border-color:#C9B49C}
       }
       if(cntEl) cntEl.textContent = valid.length;
       // Show lightweight dot markers when zooming out (> 160), cute name pills when zoomed in
-      var showLabel = nMap.getZoom() >= 12 || valid.length <= 50;
+      var z = nMap.getZoom();
+      var showLabel = z >= 13 || (z >= 12 && valid.length <= 35);
       var bounds = new naver.maps.LatLngBounds();
       valid.forEach(function(it){
         var pos = new naver.maps.LatLng(Number(it.lat), Number(it.lng));
         bounds.extend(pos);
         var cls = it.bg ? 'bg' : (it.enriched ? 'enr' : '');
-        var shortName = String(it.name || '').slice(0, 10);
+        var shortName = String(it.name || '').slice(0, 8);
         var iconHtml = showLabel
           ? '<div class="nmap-pin ' + cls + '">' + (it.bg ? '🔥' : '🥐') + ' ' + shortName.replace(/</g,'&lt;') + '</div>'
-          : '<div style="width:12px;height:12px;border-radius:999px;background:' + (it.bg ? '#E06B3D' : (it.enriched ? '#4B8B62' : '#B98359')) + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)"></div>';
+          : '<div style="width:9px;height:9px;border-radius:999px;background:' + (it.bg ? '#E06B3D' : (it.enriched ? '#4B8B62' : '#B98359')) + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)"></div>';
         var mk = new naver.maps.Marker({
           position: pos,
           map: nMap,
           title: it.name,
           icon: {
             content: iconHtml,
-            anchor: showLabel ? new naver.maps.Point(32, 14) : new naver.maps.Point(6, 6)
+            anchor: showLabel ? new naver.maps.Point(26, 9) : new naver.maps.Point(5, 5)
           }
         });
         naver.maps.Event.addListener(mk, 'click', (function(id){ return function(){ openSheet(id); }; })(it.id));
