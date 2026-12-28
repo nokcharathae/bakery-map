@@ -464,7 +464,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     set: function(k,v){ try{ if(v===null||v===undefined||v==='') localStorage.removeItem(k); else localStorage.setItem(k, String(v)); }catch(e){} }
   };
   var TYPE_FILTERS = ['소금빵','크루아상·페이스트리','식사빵·샌드위치','구움과자·휘낭시에','케이크·디저트','떡·전통과자','도넛·맘모스'];
-  var state = { folder:'팝업', region:null, district:null, q:'', type:null, price:null, size:null, status:'전체', limit:24 };
+  var state = { folder:'전체', region:null, district:null, q:'', type:null, price:null, size:null, status:'전체', limit:24 };
   var filtered = [];
   var listEl = $('list');
   var currentId = null;
