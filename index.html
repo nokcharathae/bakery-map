@@ -393,6 +393,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     </div></div>
     <div class="frow"><span class="flabel">상태</span><div class="chips" id="statusChips">
       <button class="chip on" type="button" data-status="전체">전체</button>
+      <button class="chip" type="button" data-status="영업중">🟢 영업중</button>
       <button class="chip" type="button" data-status="가고 싶음">❤️ 찜</button>
       <button class="chip" type="button" data-status="다녀옴">다녀옴</button>
       <button class="chip" type="button" data-status="상세정보 있음">상세정보 있음</button>
@@ -455,8 +456,6 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
 
     <div class="sec">
       <h3>위치</h3>
-      <div class="map-box" id="shMapBox"><iframe id="shMap" title="구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
-      <div class="map-src" id="shMapSrc"></div>
       <div class="sel-box" style="background:#F8F3EC;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.45;user-select:text;-webkit-user-select:text;word-break:break-all">
         <div style="font-size:10.5px;font-weight:800;color:var(--sage);margin-bottom:3px">🟢 네이버 지도 링크 (길게 눌러 복사)</div>
         <div id="shNaverText" style="color:var(--crust);font-weight:600"></div>
@@ -772,6 +771,36 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
   });
 
   /* ---- filtering ---- */
+  var DAYS_KO = ['일','월','화','수','목','금','토'];
+  function isOpenNow(it){
+    var txt = it.reviewSummary || '';
+    if(!txt) return false;
+    var hm = txt.match(/(\d{1,2}):(\d{2})\s*[~-]\s*(\d{1,2}):(\d{2})/);
+    if(!hm) return false;
+    var now = new Date();
+    var todayIdx = now.getDay();
+    var today = DAYS_KO[todayIdx];
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var oMin = parseInt(hm[1], 10) * 60 + parseInt(hm[2], 10);
+    var cMin = parseInt(hm[3], 10) * 60 + parseInt(hm[4], 10);
+    if(cMin === 0) cMin = 1440;
+    var closedRe = /([일월화수목금토](?:[·,\/\s]*[일월화수목금토])*)\s*(?:요일)?\s*(?:정기)?\s*휴무/g;
+    var cm;
+    while((cm = closedRe.exec(txt)) !== null){
+      if(cm[1].indexOf(today) >= 0) return false;
+    }
+    var rangeRe = /([일월화수목금토])\s*[~-]\s*([일월화수목금토])\s*(?=\d{1,2}:\d{2})/;
+    var rm = txt.match(rangeRe);
+    if(rm){
+      var sIdx = DAYS_KO.indexOf(rm[1]), eIdx = DAYS_KO.indexOf(rm[2]);
+      if(sIdx >= 0 && eIdx >= 0){
+        var inRange = sIdx <= eIdx ? (todayIdx >= sIdx && todayIdx <= eIdx) : (todayIdx >= sIdx || todayIdx <= eIdx);
+        if(!inRange) return false;
+      }
+    }
+    if(cMin > oMin) return nowMin >= oMin && nowMin < cMin;
+    return nowMin >= oMin || nowMin < cMin;
+  }
   function visitOf(id){ return escStore.get('visit_' + id); }
   function match(it){
     if(state.folder === '빵집' && it.folder !== '빵집') return false;
@@ -784,6 +813,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     if(state.type && !(it.groups && it.groups.indexOf(state.type) >= 0)) return false;
     if(state.price && it.priceLevel !== state.price) return false;
     if(state.size && it.size !== state.size) return false;
+    if(state.status === '영업중' && !isOpenNow(it)) return false;
     if(state.status === '가고 싶음' && visitOf(it.id) !== 'want') return false;
     if(state.status === '다녀옴' && visitOf(it.id) !== 'done') return false;
     if(state.status === '상세정보 있음' && !it.enriched) return false;
@@ -1197,15 +1227,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     shMemo.value = escStore.get('note_' + id) || '';
     shMemoHint.textContent = '';
 
-    if(typeof it.lat === 'number' && typeof it.lng === 'number'){
-      shMapBox.classList.remove('hidden');
-      shMap.src = 'embed/googlemap/' + it.lat.toFixed(6) + ',' + it.lng.toFixed(6) + ',15';
-      shMapSrc.textContent = it.mv ? '지도 좌표: Google Maps에서 확인한 위치' : '지도 좌표: 네이버 지도 저장 위치 기준';
-    } else {
-      shMapBox.classList.add('hidden');
-      shMap.src = 'about:blank';
-      shMapSrc.textContent = '좌표 정보 없음';
-    }
+    if(shMapBox){ shMapBox.classList.add('hidden'); }
     var slot = $('shNaverSlot');
     var __fbUrl = it.naverUrl || ('https://map.naver.com/p/search/' + encodeURIComponent(it.name + ' ' + (it.district||'')));
     var __nt = $('shNaverText'); if(__nt) __nt.textContent = __fbUrl;
