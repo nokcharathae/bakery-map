@@ -49,7 +49,7 @@ h1{margin:0;font-family:'Jua','Pretendard',sans-serif;font-weight:400;font-size:
 .map-tab.on{background:var(--crust);border-color:var(--crust);color:#fff}
 .map-view{display:none;position:relative;width:100%}
 .map-view.active{display:block}
-.pin-svg,#seoulDots,.map-legend{display:none!important}
+.pin-svg,#seoulDots,.map-legend,.map-hint{display:none!important}
 .pin-svg circle{pointer-events:auto;cursor:pointer;transition:r 120ms ease}
 .pin-svg circle.bg-dot{stroke:#fff;stroke-width:.9}
 .map-card .pin{z-index:4}
@@ -252,6 +252,12 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
 .nmap-pin.bg{background:#FFF0E5;border-color:#E06B3D;color:#B8421B}
 .nmap-pin.enr{background:#EDF5EE;border-color:#4B8B62;color:#2E6142}
 
+.map-drawer{margin:8px 14px 0;border-radius:20px;border:1.5px solid var(--line);background:#FCF8F1;overflow:hidden}
+.map-drawer summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;font-weight:800;color:var(--crust);-webkit-tap-highlight-color:transparent}
+.map-drawer summary::-webkit-details-marker{display:none}
+.map-drawer .md-caret{margin-left:auto;color:#A8937F;font-size:12px;transition:transform .18s ease}
+.map-drawer[open] .md-caret{transform:rotate(180deg)}
+.map-drawer .map-card{margin:0;border:none;border-top:1px solid var(--line);border-radius:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -293,8 +299,8 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
       </div>
     </div>
     <div id="naverLiveMap"></div>
-    <div class="nmap-note" id="nmapNote">핀을 누르면 바로 빵집 상세 정보와 네이버 지도 열기가 떠요 · 주황 핀은 🔥 빵겟팅!</div>
   </section>
+  <details class="map-drawer" id="mapDrawer"><summary><span>🗺️</span><span>전국 · 세부 지역 지도</span><span class="md-caret">▾</span></summary>
   <section class="map-card" aria-label="지역별 지도">
     <div class="map-view active" id="viewKorea">
       <img class="map-img" src="korea-map.png" alt="대한민국 지도 일러스트">
@@ -340,6 +346,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
       </div>
     </div>
   </section>
+  </details>
   <div class="map-legend">
     <span><i class="dot-k b"></i>빵집</span>
     <span><i class="dot-k d"></i>디저트집</span>
@@ -565,7 +572,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     var dbtn = $('distClearBtn');
     if(state.district){
       dbtn.classList.remove('hidden');
-      dbtn.textContent = '서울 ' + state.district + ' 필터 중 ×';
+      dbtn.textContent = (state.region ? state.region + ' ' : '') + state.district + ' 필터 중 ×';
     } else if(state.region){
       dbtn.classList.remove('hidden');
       dbtn.textContent = state.region + ' 필터 중 ×';
@@ -1159,6 +1166,36 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
 
   /* ---- start ---- */
   applyFilters();
+  var REG_SUB_POS = {
+    '인천': {
+      '영종구':[28.0,54.0], '검단구':[35.5,39.0], '계양구':[41.0,44.5], '서해구':[35.5,46.5],
+      '부평구':[41.0,51.0], '미추홀구':[37.0,53.5], '남동구':[42.0,57.5], '연수구':[36.0,60.5]
+    },
+    '경기': {
+      '포천시':[57.5,22.0], '가평군':[68.5,29.0], '의정부시':[52.0,31.5], '김포시':[37.5,40.5],
+      '고양시':[46.5,39.5], '부천시':[40.5,51.0], '하남시':[61.5,48.0], '양평군':[72.0,49.0],
+      '광명시':[44.0,57.5], '시흥시':[39.5,61.5], '안양시':[47.5,61.5], '성남시':[57.5,58.0],
+      '안산시':[42.0,67.5], '수원시':[49.5,69.0], '용인시':[57.5,67.5], '여주시':[71.0,64.5],
+      '화성시':[45.0,76.5], '평택시':[48.0,86.0]
+    },
+    '강원': { '속초시':[57.5,29.0], '춘천시':[34.0,35.0], '강릉시':[68.0,52.0] },
+    '충청': { '천안시':[37.5,36.5], '공주시':[35.5,57.0], '충주시':[64.0,31.5], '청주시':[56.0,49.0] },
+    '대전': { '유성구':[46.5,59.0], '서구':[54.5,66.0] },
+    '세종': { '세종특별자치시':[47.5,49.0] },
+    '경북': { '안동시':[51.5,31.5], '김천시':[31.0,58.0], '구미시':[40.5,56.5], '포항시':[68.5,62.5], '경주시':[66.5,76.0] },
+    '대구': { '중구':[47.0,72.5], '달서구':[41.0,78.0], '수성구':[52.5,77.0] },
+    '전북': { '군산시':[41.5,25.0], '익산시':[51.5,20.5], '부안군':[39.5,36.5], '남원시':[61.0,45.0] },
+    '전주': { '전주시':[52.5,29.0] },
+    '광주': { '광산구':[38.5,55.5], '북구':[49.5,52.5], '동구':[51.5,59.0], '남구':[42.5,61.5] },
+    '전남': { '화순군':[51.5,66.5], '구례군':[64.5,55.0], '순천시':[61.5,67.5], '여수시':[67.0,77.5] },
+    '경남': { '하동군':[23.5,59.0], '창원시':[53.0,61.0], '김해시':[63.0,52.0], '중구':[76.0,35.5] },
+    '부산': {
+      '기장군':[77.0,46.5], '금정구':[71.5,49.0], '동래구':[69.5,54.0], '해운대구':[77.0,56.5],
+      '부산진구':[65.5,58.0], '수영구':[74.0,61.5], '남구':[72.0,66.5], '동구':[64.0,64.0],
+      '중구':[61.0,69.5], '사하구':[56.0,68.5]
+    },
+    '제주': { '제주시':[50.0,35.0], '서귀포시':[48.0,64.5] }
+  };
   function openRegionZoom(regionName){
     if(regionName === '서울'){ setMapView('seoul'); return; }
     var regItems = DATA.filter(function(it){ return it._area === regionName || it.region === regionName; });
@@ -1178,25 +1215,34 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     if(maxLng - minLng < 0.05){ minLng -= 0.03; maxLng += 0.03; }
     regItems.forEach(function(it){
       var d = (it.district || '기타').replace(/\s+/g, ' ').trim();
-      var shortD = d.split(' ')[0];
+      var shortD = (regionName === '인천') ? d.replace(/^인천\s+/, '') : d.split(' ')[0];
       if(!dSum[shortD]) dSum[shortD] = { full: d, cnt: 0, sx: 0, sy: 0 };
       dSum[shortD].cnt++;
       if(it.lat && it.lng){ dSum[shortD].sx += Number(it.lng); dSum[shortD].sy += Number(it.lat); }
     });
+    var posMap = REG_SUB_POS[regionName] || {};
     var keys = Object.keys(dSum).sort(function(a,b){ return dSum[b].cnt - dSum[a].cnt; });
-    keys.slice(0, 14).forEach(function(k, idx){
+    keys.slice(0, 18).forEach(function(k, idx){
       var info = dSum[k];
-      var avgLng = info.sx / info.cnt, avgLat = info.sy / info.cnt;
-      var px = 16 + ((avgLng - minLng) / (maxLng - minLng)) * 68;
-      var py = 80 - ((avgLat - minLat) / (maxLat - minLat)) * 60;
-      if(isNaN(px) || isNaN(py)){ px = 22 + (idx % 3) * 28; py = 24 + Math.floor(idx / 3) * 18; }
+      var px, py;
+      if(posMap[k]){
+        px = posMap[k][0]; py = posMap[k][1];
+      } else {
+        var avgLng = info.sx / info.cnt, avgLat = info.sy / info.cnt;
+        px = 18 + ((avgLng - minLng) / (maxLng - minLng)) * 64;
+        py = 78 - ((avgLat - minLat) / (maxLat - minLat)) * 56;
+        if(isNaN(px) || isNaN(py)){ px = 22 + (idx % 3) * 28; py = 24 + Math.floor(idx / 3) * 18; }
+      }
+      var label = (regionName === '경남' && k === '중구')
+        ? '울산 중'
+        : k.replace(/(특별시|광역시|특별자치시|시|군|구)$/, '');
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'gu-pill' + (state.district === k ? ' active' : '');
       b.setAttribute('data-reg-d', k);
-      b.style.left = Math.max(12, Math.min(88, px)).toFixed(1) + '%';
-      b.style.top = Math.max(14, Math.min(86, py)).toFixed(1) + '%';
-      b.innerHTML = k.replace(/(특별시|광역시|특별자치시|시|군|구)$/, '') + ' <b>' + info.cnt + '</b>';
+      b.style.left = Math.max(10, Math.min(90, px)).toFixed(1) + '%';
+      b.style.top = Math.max(12, Math.min(88, py)).toFixed(1) + '%';
+      b.innerHTML = label + ' <b>' + info.cnt + '</b>';
       b.addEventListener('click', function(){
         state.region = regionName;
         state.district = (state.district === k) ? null : k;
