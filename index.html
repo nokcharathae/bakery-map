@@ -1249,18 +1249,32 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     sheet.setAttribute('aria-hidden', 'false');
     sheet.scrollTop = 0;
     document.documentElement.style.overflow = 'hidden';
+    if(!window.__sheetHist){
+      try{ history.pushState({ sheetOpen: id }, ''); window.__sheetHist = true; }catch(e){}
+    }
   }
-  function closeSheet(){
+  function closeSheet(fromPop){
+    if(!fromPop && window.__sheetHist){
+      window.__sheetHist = false;
+      try{ history.back(); }catch(e){}
+    } else {
+      window.__sheetHist = false;
+    }
     sheet.classList.remove('open');
     sheet.setAttribute('aria-hidden', 'true');
     backdrop.classList.add('hidden');
     document.documentElement.style.overflow = '';
     currentId = null;
-    setTimeout(function(){ if(!currentId) shMap.src = 'about:blank'; }, 320);
+    setTimeout(function(){ if(!currentId && shMap) shMap.src = 'about:blank'; }, 320);
   }
-  $('sheetClose').addEventListener('click', closeSheet);
-  backdrop.addEventListener('click', closeSheet);
-  document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && currentId) closeSheet(); });
+  window.addEventListener('popstate', function(){
+    if(sheet.classList.contains('open') || currentId){
+      closeSheet(true);
+    }
+  });
+  $('sheetClose').addEventListener('click', function(){ closeSheet(false); });
+  backdrop.addEventListener('click', function(){ closeSheet(false); });
+  document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && currentId) closeSheet(false); });
 
   /* ---- start ---- */
   applyFilters();
