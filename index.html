@@ -1080,6 +1080,30 @@ body{background:#FBF6F0 !important}
   box-shadow:none !important;
 }
 
+
+/* === Match 빵 지도 inner map rounded frame identically with 동네 선택 === */
+.nmap-wrap{
+  background:#FFFFFF !important;
+  border-radius:22px !important;
+  padding-bottom:10px !important;
+  box-shadow:0 5px 18px rgba(78,52,46,.055) !important;
+}
+.nmap-head{
+  border-bottom:none !important;
+  padding:12px 14px 10px !important;
+}
+#naverLiveMap{
+  margin:0 10px !important;
+  width:calc(100% - 20px) !important;
+  border-radius:18px !important;
+  overflow:hidden !important;
+}
+/* When collapsed, drop bottom padding so closed header matches closed 동네 선택 pill cleanly */
+.nmap-wrap:has(#naverLiveMap[style*="display: none"]),
+.nmap-wrap:has(#naverLiveMap[style*="display:none"]){
+  padding-bottom:0 !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
