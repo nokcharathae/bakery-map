@@ -454,14 +454,21 @@ body.saved-tab .more-wrap{display:none !important}
     <button class="map-tab on" type="button" id="tabKorea" data-map="korea">🗺️ 전국 531곳</button>
     <button class="map-tab" type="button" id="tabSeoul" data-map="seoul">🏙️ 서울 확대 309곳</button>
   </div>
+  <div class="chips" id="folderChips" style="margin:0 14px 8px;padding:0">
+      <button class="chip folder on" type="button" data-folder="전체" title="전체" aria-label="전체"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
+      <button class="chip folder" type="button" data-folder="빵집" title="빵집" aria-label="빵집"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 15.2c1.2-4.6 5.2-7.8 8.8-7.8s7.6 3.2 8.8 7.8c.2.8-.4 1.5-1.2 1.4-2.1-.3-3.5-1.1-4.8-1.9-1.8-.9-3.8-.9-5.6 0-1.3.8-2.7 1.6-4.8 1.9-.8.1-1.4-.6-1.2-1.4z" fill="#F6D5A6"/><path d="M9.4 8.1l-.5 6.4M14.6 8.1l.5 6.4M6.6 10.6l-.1 4.6M17.4 10.6l.1 4.6"/></svg></button>
+      <button class="chip folder" type="button" data-folder="디저트집" title="디저트집" aria-label="디저트집"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5h16v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6.5z" fill="#FDE3E8"/><path d="M4 11.5L13.5 7l6.5 4.5" fill="#FFF7EE"/><path d="M4 15.2h16" stroke="#E08B9B"/><circle cx="12.5" cy="6.2" r="1.8" fill="#F07C8D" stroke="#A64D5E"/></svg></button>
+      <button class="chip folder" type="button" data-folder="빵·디저트" title="빵·디저트" aria-label="빵·디저트"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 15.2c1.2-4.6 5.2-7.8 8.8-7.8s7.6 3.2 8.8 7.8c.2.8-.4 1.5-1.2 1.4-2.1-.3-3.5-1.1-4.8-1.9-1.8-.9-3.8-.9-5.6 0-1.3.8-2.7 1.6-4.8 1.9-.8.1-1.4-.6-1.2-1.4z" fill="#F6D5A6"/><path d="M9.4 8.1l-.5 6.4M14.6 8.1l.5 6.4M6.6 10.6l-.1 4.6M17.4 10.6l.1 4.6"/></svg><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5h16v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6.5z" fill="#FDE3E8"/><path d="M4 11.5L13.5 7l6.5 4.5" fill="#FFF7EE"/><path d="M4 15.2h16" stroke="#E08B9B"/><circle cx="12.5" cy="6.2" r="1.8" fill="#F07C8D" stroke="#A64D5E"/></svg></button>
+      <button class="chip folder" type="button" data-folder="카페" title="카페" aria-label="카페"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h11v6.2a4.8 4.8 0 0 1-4.8 4.8H9.8A4.8 4.8 0 0 1 5 15.7V9.5z" fill="#F3E2CE"/><path d="M16 11h1.6a2.4 2.4 0 0 1 0 4.8H16"/><path d="M8.5 6.3c0-1 .7-1.4.7-2.2M12.2 6.3c0-1 .7-1.4.7-2.2"/></svg></button>
+      <button class="chip folder hot" type="button" data-folder="겟팅" title="빵겟팅" aria-label="빵겟팅"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.6a1.9 1.9 0 0 0 0 3.8v1.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-1.6a1.9 1.9 0 0 0 0-3.8V8.5z" fill="#FFE6C4"/><path d="M14.2 6.8v10.4" stroke-dasharray="1.8 2" stroke="#B27646"/></svg></button>
+    </div>
   <section class="nmap-wrap" id="nmapWrap" aria-label="실제 네이버 지도">
     <div class="nmap-bar">
       <span class="nmap-title"><svg class="ui-ic" style="width:16px;height:16px;display:inline-block;vertical-align:-2px" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 15.2c1.2-4.6 5.2-7.8 8.8-7.8s7.6 3.2 8.8 7.8c.2.8-.4 1.5-1.2 1.4-2.1-.3-3.5-1.1-4.8-1.9-1.8-.9-3.8-.9-5.6 0-1.3.8-2.7 1.6-4.8 1.9-.8.1-1.4-.6-1.2-1.4z" fill="#F6D5A6"/><path d="M9.4 8.1l-.5 6.4M14.6 8.1l.5 6.4"/></svg> 빵 지도 · <span id="nmapCount">2083</span>곳</span>
       <div class="nmap-actions">
         <button class="nmap-btn" id="nmapOpenBtn" type="button" aria-pressed="false">영업중</button>
-        <button class="nmap-btn" id="nmapAllBtn" type="button">전국 보기</button>
         <button class="nmap-btn" id="nmapMeBtn" type="button"><svg class="ui-ic" style="width:13px;height:13px;display:inline-block;vertical-align:-2px" viewBox="0 0 24 24" fill="none" stroke="#B8524A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21z" fill="#FFE0DC"/><circle cx="12" cy="10.5" r="2.2" fill="#FFFDF9"/></svg> 내 위치</button>
-        <button class="nmap-btn" id="nmapToggleBtn" type="button">접기</button>
+        <button class="nmap-btn nmap-chev" id="nmapToggleBtn" type="button" aria-label="지도 접기" title="지도 접기" style="padding:4px 6px;display:inline-flex;align-items:center;justify-content:center;border:none;background:transparent"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s ease"><path d="M6 15l6-6 6 6"/></svg></button>
       </div>
     </div>
     <div id="naverLiveMap"></div>
@@ -527,14 +534,7 @@ body.saved-tab .more-wrap{display:none !important}
 
   <section class="controls">
     <label class="search"><span style="display:inline-flex;align-items:center"><svg class="ui-ic" style="width:15px;height:15px;display:inline-block;vertical-align:-2px" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5" fill="#FFF7EC"/><path d="M16 16l4.2 4.2"/></svg></span><input id="q" type="search" inputmode="search" placeholder="빵집 이름 · 주소 · 빵 종류 검색" autocomplete="off"></label>
-    <div class="chips" id="folderChips">
-      <button class="chip folder on" type="button" data-folder="전체" title="전체" aria-label="전체"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
-      <button class="chip folder" type="button" data-folder="빵집" title="빵집" aria-label="빵집"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 15.2c1.2-4.6 5.2-7.8 8.8-7.8s7.6 3.2 8.8 7.8c.2.8-.4 1.5-1.2 1.4-2.1-.3-3.5-1.1-4.8-1.9-1.8-.9-3.8-.9-5.6 0-1.3.8-2.7 1.6-4.8 1.9-.8.1-1.4-.6-1.2-1.4z" fill="#F6D5A6"/><path d="M9.4 8.1l-.5 6.4M14.6 8.1l.5 6.4M6.6 10.6l-.1 4.6M17.4 10.6l.1 4.6"/></svg></button>
-      <button class="chip folder" type="button" data-folder="디저트집" title="디저트집" aria-label="디저트집"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5h16v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6.5z" fill="#FDE3E8"/><path d="M4 11.5L13.5 7l6.5 4.5" fill="#FFF7EE"/><path d="M4 15.2h16" stroke="#E08B9B"/><circle cx="12.5" cy="6.2" r="1.8" fill="#F07C8D" stroke="#A64D5E"/></svg></button>
-      <button class="chip folder" type="button" data-folder="빵·디저트" title="빵·디저트" aria-label="빵·디저트"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 15.2c1.2-4.6 5.2-7.8 8.8-7.8s7.6 3.2 8.8 7.8c.2.8-.4 1.5-1.2 1.4-2.1-.3-3.5-1.1-4.8-1.9-1.8-.9-3.8-.9-5.6 0-1.3.8-2.7 1.6-4.8 1.9-.8.1-1.4-.6-1.2-1.4z" fill="#F6D5A6"/><path d="M9.4 8.1l-.5 6.4M14.6 8.1l.5 6.4M6.6 10.6l-.1 4.6M17.4 10.6l.1 4.6"/></svg><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5h16v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6.5z" fill="#FDE3E8"/><path d="M4 11.5L13.5 7l6.5 4.5" fill="#FFF7EE"/><path d="M4 15.2h16" stroke="#E08B9B"/><circle cx="12.5" cy="6.2" r="1.8" fill="#F07C8D" stroke="#A64D5E"/></svg></button>
-      <button class="chip folder" type="button" data-folder="카페" title="카페" aria-label="카페"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h11v6.2a4.8 4.8 0 0 1-4.8 4.8H9.8A4.8 4.8 0 0 1 5 15.7V9.5z" fill="#F3E2CE"/><path d="M16 11h1.6a2.4 2.4 0 0 1 0 4.8H16"/><path d="M8.5 6.3c0-1 .7-1.4.7-2.2M12.2 6.3c0-1 .7-1.4.7-2.2"/></svg></button>
-      <button class="chip folder hot" type="button" data-folder="겟팅" title="빵겟팅" aria-label="빵겟팅"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.6a1.9 1.9 0 0 0 0 3.8v1.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-1.6a1.9 1.9 0 0 0 0-3.8V8.5z" fill="#FFE6C4"/><path d="M14.2 6.8v10.4" stroke-dasharray="1.8 2" stroke="#B27646"/></svg></button>
-    </div>
+    
     <div class="frow dual">
       <div class="dgrp"><span class="flabel">가격대</span><div class="chips" id="priceChips">
         <button class="chip on" type="button" data-price="전체">전체</button>
@@ -1786,9 +1786,7 @@ body.saved-tab .more-wrap{display:none !important}
         applyFilters();
       });
     }
-    $('nmapAllBtn').addEventListener('click', function(){
-      syncNaverMarkers(DATA, true);
-    });
+    var _allBtn = $('nmapAllBtn'); if(_allBtn) _allBtn.addEventListener('click', function(){ syncNaverMarkers(DATA, true); });
     $('nmapMeBtn').addEventListener('click', function(){
       var meBtn = this;
       if(!navigator.geolocation){ setNote('이 브라우저는 위치 기능을 지원하지 않아요.', true); return; }
@@ -1819,7 +1817,11 @@ body.saved-tab .more-wrap{display:none !important}
       collapsed = !collapsed;
       mapEl.style.display = collapsed ? 'none' : 'block';
       if(noteEl) noteEl.style.display = collapsed ? 'none' : 'block';
-      this.textContent = collapsed ? '펼치기' : '접기';
+      var svg = this.querySelector('svg');
+      if(svg) svg.style.transform = collapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+      this.setAttribute('aria-label', collapsed ? '지도 펼치기' : '지도 접기');
+      this.setAttribute('title', collapsed ? '지도 펼치기' : '지도 접기');
+      if(!collapsed && naverMap && window.naver && naver.maps){ setTimeout(function(){ naver.maps.Event.trigger(naverMap, 'resize'); }, 60); }
     });
     // Auth failure diagnostic hint
     window.navermap_authFailure = function(){
