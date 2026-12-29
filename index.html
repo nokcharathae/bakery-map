@@ -934,8 +934,9 @@ body.saved-tab .more-wrap{display:none !important}
   }
   var DAYS_KO = ['일','월','화','수','목','금','토'];
   function isOpenNow(it){
-    var txt = it.reviewSummary || '';
+    var txt = ((it.hours || '') + ' ' + (it.reviewSummary || '')).trim();
     if(!txt) return false;
+    if(/24시간|00:00\s*[~-]\s*24:00/.test(txt) && !/휴업|폐업/.test(txt)) return true;
     var hm = txt.match(/(\d{1,2}):(\d{2})\s*[~-]\s*(\d{1,2}):(\d{2})/);
     if(!hm) return false;
     var now = new Date();
