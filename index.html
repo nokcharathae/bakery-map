@@ -1379,7 +1379,7 @@ body.saved-tab .more-wrap{display:none !important}
   function syncStars(val){
     var n = val ? Number(val) : 0;
     Array.prototype.forEach.call(shStars.children, function(b, i){ b.classList.toggle('on', i < n); });
-    shStarLbl.textContent = n ? (n + '점' + (n === 5 ? ' · 최고!' : '')) : '눌러서 별점 남기기';
+    shStarLbl.textContent = n ? (n + '점' + (n === 5 ? ' · 최고!' : '')) : '';
   }
   function syncSheetVisit(v){
     v = v || '';
