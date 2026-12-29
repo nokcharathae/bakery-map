@@ -324,6 +324,28 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
 .to-top-btn.show{opacity:1;pointer-events:auto;transform:translateY(0)}
 .to-top-btn:active{transform:scale(.94)}
 .to-top-btn svg{width:19px;height:19px;display:block}
+
+.page-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#EFE7DC;border-radius:14px;padding:4px;margin:0 0 10px}
+.page-tab{border:0;background:transparent;border-radius:10px;padding:8px 6px;font-family:inherit;font-size:13px;font-weight:700;color:#7C6250;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
+.page-tab.on{background:#FFFDF9;color:#4A2F1E;box-shadow:0 2px 6px rgba(74,47,30,.09)}
+.page-tab .pt-cnt{font-size:11px;font-weight:800;color:#8D6E59;background:#F3E9DC;padding:1px 6px;border-radius:999px;line-height:1.25}
+.page-tab.on .pt-cnt{background:#FFE9D6;color:#6E4325}
+.saved-page{display:flex;flex-direction:column;gap:10px;padding-bottom:32px}
+.saved-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 4px}
+.saved-title{font-size:15px;font-weight:800;color:#4A2F1E;display:inline-flex;align-items:center;gap:6px}
+.saved-empty{background:#FFFDF9;border:1.5px dashed #E4D6C4;border-radius:18px;padding:44px 18px;text-align:center;color:#8C7362;font-size:13.5px;line-height:1.6}
+.saved-empty .se-ic{display:flex;justify-content:center;margin-bottom:10px;opacity:.7}
+.saved-empty .se-ic svg{width:34px;height:34px}
+.saved-list{display:flex;flex-direction:column;gap:10px}
+body.saved-tab .pop-drawer,
+body.saved-tab .nmap-wrap,
+body.saved-tab .map-drawer,
+body.saved-tab .map-card,
+body.saved-tab .controls,
+body.saved-tab .result,
+body.saved-tab #list,
+body.saved-tab #moreBtn,
+body.saved-tab .more-wrap{display:none !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -338,6 +360,18 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     <div class="brand"><span class="logo">🥐</span><h1 style="display:none">전국 빵지도</h1></div>
     <p class="stats">빵집 <b>602</b> · 디저트집 <b>522</b> · 빵·디저트 <b>959</b> · 총 <b>2083</b>곳<br>상세 조사 <b id="enrStat">0</b> · 🔥 빵겟팅 <b id="bgStat">0</b> · 🎪 팝업 <b id="popStat">0</b></p>
   </div>
+
+  <nav class="page-tabs" id="pageTabs" aria-label="페이지 전환">
+    <button type="button" class="page-tab on" data-page="all">전체</button>
+    <button type="button" class="page-tab" data-page="want"><svg class="ui-ic" viewBox="0 0 24 24" fill="#F07C8D" stroke="#D95B6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg><span>찜</span><span class="pt-cnt" id="tabCntWant">0</span></button>
+    <button type="button" class="page-tab" data-page="done"><svg class="ui-ic" viewBox="0 0 24 24" fill="#77AA8E" stroke="#48755C" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.2" cy="13.8" rx="2.4" ry="3.8" transform="rotate(-12 8.2 13.8)"/><circle cx="6.2" cy="7.6" r=".95" fill="#48755C" stroke="none"/><circle cx="8.1" cy="6.6" r=".95" fill="#48755C" stroke="none"/><circle cx="9.9" cy="7.4" r=".85" fill="#48755C" stroke="none"/><ellipse cx="15.8" cy="15.8" rx="2.4" ry="3.8" transform="rotate(12 15.8 15.8)"/><circle cx="14.1" cy="9.4" r=".85" fill="#48755C" stroke="none"/><circle cx="15.9" cy="8.6" r=".95" fill="#48755C" stroke="none"/><circle cx="17.8" cy="9.6" r=".95" fill="#48755C" stroke="none"/></svg><span>다녀옴</span><span class="pt-cnt" id="tabCntDone">0</span></button>
+  </nav>
+  <section class="saved-page" id="savedPage" hidden>
+    <div class="saved-head">
+      <div class="saved-title" id="savedTitle"></div>
+    </div>
+    <div class="saved-list" id="savedList"></div>
+  </section>
 
   <details class="pop-drawer" id="popDrawer">
     <summary>
@@ -442,12 +476,6 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
         <button class="chip" type="button" data-price="프리미엄">프리미엄</button>
       </div></div>
     </div>
-    </div>
-    <div class="frow"><span class="flabel">상태</span><div class="chips" id="statusChips">
-      <button class="chip on" type="button" data-status="전체">전체</button>
-      <button class="chip" type="button" data-status="가고 싶음"><svg class="ui-ic" viewBox="0 0 24 24" fill="#F07C8D" stroke="#D95B6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg> 찜</button>
-      <button class="chip" type="button" data-status="다녀옴"><svg class="ui-ic" viewBox="0 0 24 24" fill="#77AA8E" stroke="#48755C" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.2" cy="13.8" rx="2.4" ry="3.8" transform="rotate(-12 8.2 13.8)"/><circle cx="6.2" cy="7.6" r=".95" fill="#48755C" stroke="none"/><circle cx="8.1" cy="6.6" r=".95" fill="#48755C" stroke="none"/><circle cx="9.9" cy="7.4" r=".85" fill="#48755C" stroke="none"/><ellipse cx="15.8" cy="15.8" rx="2.4" ry="3.8" transform="rotate(12 15.8 15.8)"/><circle cx="14.1" cy="9.4" r=".85" fill="#48755C" stroke="none"/><circle cx="15.9" cy="8.6" r=".95" fill="#48755C" stroke="none"/><circle cx="17.8" cy="9.6" r=".95" fill="#48755C" stroke="none"/></svg> 다녀옴</button>
-    </div></div>
     <div class="result"><span class="cnt" id="resultCount"></span><button class="reset" id="resetBtn" type="button">필터 초기화</button></div>
   </section>
 
@@ -1254,6 +1282,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     }, 350);
   });
 
+  window.addEventListener('openBakerySheet', function(ev){ if(ev && ev.detail) openSheet(ev.detail); });
   function openSheet(id){
     var it = null;
     for(var i = 0; i < DATA.length; i++){ if(DATA[i].id === id){ it = DATA[i]; break; } }
@@ -1608,6 +1637,149 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
   window.addEventListener('scroll', upd, { passive: true });
   btn.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
   upd();
+})();
+</script>
+<script>
+(function(){
+  var curPage = 'all';
+  var tabs = document.getElementById('pageTabs');
+  var savedPage = document.getElementById('savedPage');
+  var savedTitle = document.getElementById('savedTitle');
+  var savedList = document.getElementById('savedList');
+  var cntWant = document.getElementById('tabCntWant');
+  var cntDone = document.getElementById('tabCntDone');
+  if(!tabs || !savedPage || !savedList) return;
+
+  function safeVisit(id){
+    try { return (localStorage.getItem('visit_' + id) || ''); } catch(e) { return ''; }
+  }
+  function getItems(){
+    try {
+      var el = document.getElementById('data');
+      if(el) return JSON.parse(el.textContent || '[]');
+    } catch(e){}
+    return (typeof DATA !== 'undefined' && Array.isArray(DATA)) ? DATA : [];
+  }
+  var ALL = null;
+  function allItems(){
+    if(!ALL) ALL = getItems();
+    return ALL;
+  }
+  function updateCounts(){
+    var items = allItems(), w = 0, d = 0;
+    for(var i = 0; i < items.length; i++){
+      var v = safeVisit(items[i].id);
+      if(v === 'want') w++;
+      else if(v === 'done') d++;
+    }
+    if(cntWant) cntWant.textContent = String(w);
+    if(cntDone) cntDone.textContent = String(d);
+    return { w: w, d: d };
+  }
+  function renderSaved(){
+    var counts = updateCounts();
+    if(curPage === 'all') return;
+    var want = (curPage === 'want');
+    savedTitle.innerHTML = want
+      ? ('<svg class="ui-ic" viewBox="0 0 24 24" fill="#F07C8D" stroke="#D95B6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg>' + ' <span>찜한 곳 (' + counts.w + '곳)</span>')
+      : ('<svg class="ui-ic" viewBox="0 0 24 24" fill="#77AA8E" stroke="#48755C" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.2" cy="13.8" rx="2.4" ry="3.8" transform="rotate(-12 8.2 13.8)"/><circle cx="6.2" cy="7.6" r=".95" fill="#48755C" stroke="none"/><circle cx="8.1" cy="6.6" r=".95" fill="#48755C" stroke="none"/><circle cx="9.9" cy="7.4" r=".85" fill="#48755C" stroke="none"/><ellipse cx="15.8" cy="15.8" rx="2.4" ry="3.8" transform="rotate(12 15.8 15.8)"/><circle cx="14.1" cy="9.4" r=".85" fill="#48755C" stroke="none"/><circle cx="15.9" cy="8.6" r=".95" fill="#48755C" stroke="none"/><circle cx="17.8" cy="9.6" r=".95" fill="#48755C" stroke="none"/></svg>' + ' <span>다녀온 곳 (' + counts.d + '곳)</span>');
+    var list = allItems().filter(function(it){ return safeVisit(it.id) === curPage; });
+    savedList.textContent = '';
+    if(!list.length){
+      var empty = document.createElement('div');
+      empty.className = 'saved-empty';
+      empty.innerHTML = '<div class="se-ic">' + (want ? '<svg class="ui-ic" viewBox="0 0 24 24" fill="#F07C8D" stroke="#D95B6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg>' : '<svg class="ui-ic" viewBox="0 0 24 24" fill="#77AA8E" stroke="#48755C" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.2" cy="13.8" rx="2.4" ry="3.8" transform="rotate(-12 8.2 13.8)"/><circle cx="6.2" cy="7.6" r=".95" fill="#48755C" stroke="none"/><circle cx="8.1" cy="6.6" r=".95" fill="#48755C" stroke="none"/><circle cx="9.9" cy="7.4" r=".85" fill="#48755C" stroke="none"/><ellipse cx="15.8" cy="15.8" rx="2.4" ry="3.8" transform="rotate(12 15.8 15.8)"/><circle cx="14.1" cy="9.4" r=".85" fill="#48755C" stroke="none"/><circle cx="15.9" cy="8.6" r=".95" fill="#48755C" stroke="none"/><circle cx="17.8" cy="9.6" r=".95" fill="#48755C" stroke="none"/></svg>') + '</div>'
+        + (want ? '아직 찜한 곳이 없어요.<br>가게 이름 옆 하트를 눌러 모아 보세요!' : '아직 다녀온 곳이 없어요.<br>가게 이름 옆 발자국을 눌러 기록해 보세요!');
+      savedList.appendChild(empty);
+      return;
+    }
+    for(var i = 0; i < list.length; i++){
+      var it = list[i];
+      var card = document.createElement('article');
+      card.className = 'card';
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      var emo = it.folder === '디저트집' ? '🍰' : (it.folder === '빵·디저트' ? '🥐🍰' : '🥐');
+      var thumbCol = document.createElement('div'); thumbCol.className = 'thumb-col';
+      if(it.photoUrl){
+        var im = document.createElement('img'); im.className = 'thumb'; im.src = it.photoUrl; im.alt = it.name;
+        im.loading = 'lazy'; im.setAttribute('referrerpolicy','no-referrer');
+        thumbCol.appendChild(im);
+      } else {
+        var ph = document.createElement('div'); ph.className = 'thumb ph'; ph.textContent = emo;
+        thumbCol.appendChild(ph);
+      }
+      var tm = document.createElement('div'); tm.className = 'thumb-meta';
+      if(it.priceLevel){
+        var pb = document.createElement('span'); pb.className = 'badge' + (it.priceLevel === '가성비' ? ' sage' : ''); pb.textContent = it.priceLevel; tm.appendChild(pb);
+      }
+      if(it.size && it.size !== '미확인'){
+        var sb = document.createElement('span'); sb.className = 'badge'; sb.style.background='#F4EFE9'; sb.style.color='#7D6452'; sb.textContent = it.size; tm.appendChild(sb);
+      }
+      thumbCol.appendChild(tm);
+      card.appendChild(thumbCol);
+
+      var body = document.createElement('div'); body.className = 'cbody';
+      var nr = document.createElement('div'); nr.className = 'cname';
+      var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = it.name; nr.appendChild(nm);
+      var rm = document.createElement('button'); rm.type='button'; rm.className='chip'; rm.style.marginLeft='auto'; rm.style.fontSize='11px'; rm.style.padding='3px 8px'; rm.textContent='해제';
+      (function(itemId){
+        rm.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          try { localStorage.removeItem('visit_' + itemId); } catch(e){}
+          renderSaved();
+          if(typeof applyFilters === 'function') applyFilters();
+        });
+      })(it.id);
+      nr.appendChild(rm);
+      body.appendChild(nr);
+
+      var meta = document.createElement('div'); meta.className = 'cmeta';
+      meta.textContent = [it.region, it.district, it.category].filter(Boolean).join(' · ');
+      body.appendChild(meta);
+
+      if(it.breadTypes && it.breadTypes.length){
+        var tg = document.createElement('div'); tg.className = 'tags';
+        it.breadTypes.slice(0,4).forEach(function(t){ var sp=document.createElement('span'); sp.className='tag'; sp.textContent=t; tg.appendChild(sp); });
+        body.appendChild(tg);
+      }
+      card.appendChild(body);
+      (function(itemId){
+        card.addEventListener('click', function(){
+          var mainCard = document.querySelector('#list .card[data-id="' + itemId + '"]');
+          if(mainCard){ mainCard.click(); return; }
+          try {
+            var ev = new CustomEvent('openBakerySheet', { detail: itemId });
+            window.dispatchEvent(ev);
+          } catch(e){}
+        });
+      })(it.id);
+      savedList.appendChild(card);
+    }
+  }
+  function setPage(p){
+    curPage = p;
+    Array.prototype.forEach.call(tabs.querySelectorAll('.page-tab'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-page') === p);
+    });
+    var isSaved = (p !== 'all');
+    document.body.classList.toggle('saved-tab', isSaved);
+    savedPage.hidden = !isSaved;
+    if(isSaved) renderSaved();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  tabs.addEventListener('click', function(ev){
+    var b = ev.target.closest('.page-tab');
+    if(!b) return;
+    setPage(b.getAttribute('data-page'));
+  });
+  document.addEventListener('click', function(){
+    setTimeout(function(){
+      updateCounts();
+      if(curPage !== 'all') renderSaved();
+    }, 60);
+  });
+  updateCounts();
 })();
 </script>
 </body>
