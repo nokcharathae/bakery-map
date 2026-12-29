@@ -570,8 +570,7 @@ body.saved-tab .more-wrap{display:none !important}
   <div class="sheet-body">
     <div class="sh-photo hidden" id="shPhotoBox"><img id="shPhoto" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""></div>
     <div>
-      <div class="sh-top-badges"><button class="heart-btn" id="shHeart" type="button" aria-label="찜하기"><svg class="ui-ic" style="width:17px;height:17px;display:inline-block;vertical-align:-2px" viewBox="0 0 24 24" fill="none" stroke="#C8A99A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg></button><button class="foot-btn" id="shDone" type="button" aria-label="다녀옴" title="다녀옴"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.2" cy="13.8" rx="2.4" ry="3.8" transform="rotate(-12 8.2 13.8)"/><circle cx="6.2" cy="7.6" r=".85" fill="currentColor" stroke="none"/><circle cx="8.1" cy="6.6" r=".85" fill="currentColor" stroke="none"/><circle cx="9.9" cy="7.4" r=".75" fill="currentColor" stroke="none"/><ellipse cx="15.8" cy="15.8" rx="2.4" ry="3.8" transform="rotate(12 15.8 15.8)"/><circle cx="14.1" cy="9.4" r=".75" fill="currentColor" stroke="none"/><circle cx="15.9" cy="8.6" r=".85" fill="currentColor" stroke="none"/><circle cx="17.8" cy="9.6" r=".85" fill="currentColor" stroke="none"/></svg></button></div>
-      <div class="sh-name"><span id="shName"></span></div>
+      <div class="sh-name" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><span id="shName" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"></span><span class="sh-top-actions" style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;margin-top:1px"><button class="heart-btn" id="shHeart" type="button" aria-label="찜하기"><svg class="ui-ic" style="width:17px;height:17px;display:inline-block;vertical-align:-2px" viewBox="0 0 24 24" fill="none" stroke="#C8A99A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg></button><button class="foot-btn" id="shDone" type="button" aria-label="다녀옴" title="다녀옴"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.2" cy="13.8" rx="2.4" ry="3.8" transform="rotate(-12 8.2 13.8)"/><circle cx="6.2" cy="7.6" r=".85" fill="currentColor" stroke="none"/><circle cx="8.1" cy="6.6" r=".85" fill="currentColor" stroke="none"/><circle cx="9.9" cy="7.4" r=".75" fill="currentColor" stroke="none"/><ellipse cx="15.8" cy="15.8" rx="2.4" ry="3.8" transform="rotate(12 15.8 15.8)"/><circle cx="14.1" cy="9.4" r=".75" fill="currentColor" stroke="none"/><circle cx="15.9" cy="8.6" r=".85" fill="currentColor" stroke="none"/><circle cx="17.8" cy="9.6" r=".85" fill="currentColor" stroke="none"/></svg></button></span></div>
       <div class="sh-meta-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="badge ico" id="shFolder" style="display:inline-flex;align-items:center;gap:2px;flex:0 0 auto"></span><span class="sh-meta" id="shMeta" style="margin-top:0"></span></div>
     </div>
     <div class="sh-addr" id="shAddress"></div>
@@ -1252,7 +1251,6 @@ body.saved-tab .more-wrap{display:none !important}
     var thumbIcons = document.createElement('div'); thumbIcons.className = 'thumb-icons';
     thumbIcons.appendChild(makeBadge(folderIcon(it), 'ico'));
     if(it.bg){ thumbIcons.appendChild((function(){ var sp=makeBadge(_SVG_TICKET, 'ico'); sp.classList.add('bg-ic'); sp.title='빵겟팅'; sp.setAttribute('aria-label','빵겟팅'); return sp; })()); }
-    thumbMeta.appendChild(thumbIcons);
     var thumbPair = document.createElement('div'); thumbPair.className = 'thumb-pair';
     if(it.enriched && it.priceLevel){ var plb = makeBadge(priceCoins(it.priceLevel), 'ico'); plb.title = it.priceLevel; thumbPair.appendChild(plb); }
     if(it.enriched && it.size && it.size !== '미확인'){ var szb = makeBadge(it.size, ''); szb.title = '규모 ' + it.size; szb.style.background='#F4EFE9'; szb.style.color='#7D6452'; thumbPair.appendChild(szb); }
@@ -1273,7 +1271,12 @@ body.saved-tab .more-wrap{display:none !important}
     body.appendChild(nameRow);
 
     var meta = document.createElement('div'); meta.className = 'meta';
-    meta.textContent = it.region + ' · ' + it.district + (it.category ? ' · ' + it.category : '');
+    meta.style.cssText = 'display:flex;align-items:center;gap:5px;flex-wrap:wrap';
+    thumbIcons.style.cssText = 'display:inline-flex;align-items:center;gap:2px;width:auto;flex:0 0 auto';
+    meta.appendChild(thumbIcons);
+    var metaTxt = document.createElement('span');
+    metaTxt.textContent = it.region + ' · ' + it.district + (it.category ? ' · ' + it.category : '');
+    meta.appendChild(metaTxt);
     body.appendChild(meta);
 
     if(it.enriched){
