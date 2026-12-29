@@ -1797,7 +1797,7 @@ html,body,button,input,select,textarea{
       pin.classList.toggle('active', pin.getAttribute('data-region') === state.region && !state.district);
     });
     Array.prototype.forEach.call(document.querySelectorAll('.gu-pill'), function(pill){
-      pill.classList.toggle('active', pill.getAttribute('data-gu') === state.district);
+      var _pk = pill.getAttribute('data-gu') || pill.getAttribute('data-reg-d'); pill.classList.toggle('active', !!state.district && _pk === state.district);
     });
     var dbtn = $('distClearBtn');
     if(state.district){
