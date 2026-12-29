@@ -377,6 +377,21 @@ body.saved-tab .more-wrap{display:none !important}
 .pop-drawer .pd-urgent::before{content:'';width:6px;height:6px;border-radius:50%;background:#E84848;box-shadow:0 0 0 0 rgba(232,72,72,.55);animation:popPulse 1.8s ease-out infinite}
 @keyframes popPulse{0%{box-shadow:0 0 0 0 rgba(232,72,72,.55)}70%{box-shadow:0 0 0 5px rgba(232,72,72,0)}100%{box-shadow:0 0 0 0 rgba(232,72,72,0)}}
 .pop-drawer .pd-chev{color:rgba(255,255,255,.92) !important}
+
+.my-photos-wrap{margin-top:10px}
+.my-photos-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.my-photos-lbl{font-size:12px;font-weight:700;color:var(--crust-soft)}
+.my-photo-add{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #E5D7C6;background:#FFF9F1;color:#6B4A35;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.my-photo-add:active{transform:scale(.96)}
+.my-photo-grid{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
+.my-photo-grid:empty{display:none}
+.mp-item{position:relative;flex:0 0 74px;width:74px;height:74px;border-radius:12px;overflow:hidden;border:1.5px solid var(--line);background:#F8F2EA;cursor:pointer}
+.mp-item img{width:100%;height:100%;object-fit:cover;display:block}
+.mp-del{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:999px;border:0;background:rgba(45,30,20,.68);color:#fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.mp-lightbox{position:fixed;inset:0;z-index:2000;background:rgba(20,14,10,.88);display:flex;align-items:center;justify-content:center;padding:20px}
+.mp-lightbox[hidden]{display:none !important}
+.mp-lightbox img{max-width:100%;max-height:85vh;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4)}
+.mp-lb-close{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;width:38px;height:38px;border-radius:999px;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:20px;cursor:pointer}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -541,6 +556,13 @@ body.saved-tab .more-wrap{display:none !important}
       <h3>나의 기록</h3>
       <div class="kv" style="margin-top:10px"><span class="k">별점</span><span class="v" style="display:flex;align-items:center"><span class="stars" id="shStars"></span><span class="star-lbl" id="shStarLbl"></span></span></div>
       <div style="margin-top:8px"><textarea class="memo" id="shMemo" placeholder="나만의 메모 (예: 소금빵 웨이팅, 재방문 의사…)"></textarea><div class="memo-hint" id="shMemoHint"></div></div>
+      <div class="my-photos-wrap">
+        <div class="my-photos-head">
+          <span class="my-photos-lbl" id="myPhotosLbl">내 빵 사진</span>
+          <label class="my-photo-add">+ 사진 추가<input type="file" id="myPhotoInput" accept="image/*" multiple hidden></label>
+        </div>
+        <div class="my-photo-grid" id="myPhotoGrid"></div>
+      </div>
     </div>
 
     <div class="sec" id="shInfoSec">
@@ -1339,7 +1361,7 @@ body.saved-tab .more-wrap{display:none !important}
     var it = null;
     for(var i = 0; i < DATA.length; i++){ if(DATA[i].id === id){ it = DATA[i]; break; } }
     if(!it) return;
-    currentId = id;
+    currentId = id; try { window.dispatchEvent(new CustomEvent('bakerySheetOpened', { detail: id })); } catch(e){}
     shName.textContent = it.name;
     shFolder.innerHTML = folderIcon(it);
     shFolder.className = 'badge ico';
@@ -1835,6 +1857,135 @@ body.saved-tab .more-wrap{display:none !important}
   });
   window.__updateSavedTabs = function(){ updateCounts(); if(curPage !== 'all') renderSaved(); };
   updateCounts();
+})();
+</script>
+<div class="mp-lightbox" id="mpLightbox" hidden><button type="button" class="mp-lb-close" id="mpLbClose" aria-label="닫기">×</button><img id="mpLbImg" alt="내 빵 사진 크게 보기"></div>
+<script>
+(function(){
+  var DB_NAME = 'bakeryMapPhotosV1';
+  var STORE = 'photos';
+  var dbProm = null;
+  function openDB(){
+    if(dbProm) return dbProm;
+    dbProm = new Promise(function(resolve, reject){
+      if(!window.indexedDB) return reject(new Error('no idb'));
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function(){
+        var db = req.result;
+        if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+      };
+      req.onsuccess = function(){ resolve(req.result); };
+      req.onerror = function(){ reject(req.error); };
+    });
+    return dbProm;
+  }
+  function getPhotos(shopId){
+    return openDB().then(function(db){
+      return new Promise(function(resolve){
+        var tx = db.transaction(STORE, 'readonly');
+        var req = tx.objectStore(STORE).get(String(shopId));
+        req.onsuccess = function(){ resolve((req.result && req.result.list) || []); };
+        req.onerror = function(){ resolve([]); };
+      });
+    }).catch(function(){ return []; });
+  }
+  function savePhotos(shopId, list){
+    return openDB().then(function(db){
+      return new Promise(function(resolve, reject){
+        var tx = db.transaction(STORE, 'readwrite');
+        var st = tx.objectStore(STORE);
+        if(list && list.length) st.put({ id: String(shopId), list: list });
+        else st.delete(String(shopId));
+        tx.oncomplete = function(){ resolve(); };
+        tx.onerror = function(){ reject(tx.error); };
+      });
+    });
+  }
+  function compressImage(file){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = function(){
+        var img = new Image();
+        img.onerror = reject;
+        img.onload = function(){
+          var max = 900, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          if(w > max || h > max){
+            if(w >= h){ h = Math.round(h * max / w); w = max; }
+            else { w = Math.round(w * max / h); h = max; }
+          }
+          var cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(cv.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  var activeShopId = null;
+  var grid = document.getElementById('myPhotoGrid');
+  var lbl = document.getElementById('myPhotosLbl');
+  var input = document.getElementById('myPhotoInput');
+  var lb = document.getElementById('mpLightbox');
+  var lbImg = document.getElementById('mpLbImg');
+  var lbClose = document.getElementById('mpLbClose');
+  if(!grid || !input) return;
+
+  function renderFor(shopId){
+    activeShopId = shopId;
+    grid.textContent = '';
+    if(lbl) lbl.textContent = '내 빵 사진';
+    if(!shopId) return;
+    getPhotos(shopId).then(function(list){
+      if(activeShopId !== shopId) return;
+      if(lbl) lbl.textContent = list.length ? ('내 빵 사진 (' + list.length + ')') : '내 빵 사진';
+      grid.textContent = '';
+      list.forEach(function(src, idx){
+        var item = document.createElement('div');
+        item.className = 'mp-item';
+        var im = document.createElement('img');
+        im.src = src; im.alt = '내 빵 사진 ' + (idx + 1);
+        item.appendChild(im);
+        item.addEventListener('click', function(){
+          if(lb && lbImg){ lbImg.src = src; lb.hidden = false; }
+        });
+        var del = document.createElement('button');
+        del.type = 'button'; del.className = 'mp-del'; del.textContent = '×'; del.setAttribute('aria-label', '사진 삭제');
+        del.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          var next = list.slice(); next.splice(idx, 1);
+          savePhotos(shopId, next).then(function(){ renderFor(shopId); });
+        });
+        item.appendChild(del);
+        grid.appendChild(item);
+      });
+    });
+  }
+
+  input.addEventListener('change', function(){
+    var files = Array.prototype.slice.call(input.files || []);
+    input.value = '';
+    if(!files.length || !activeShopId) return;
+    var shopId = activeShopId;
+    Promise.all(files.map(compressImage)).then(function(urls){
+      return getPhotos(shopId).then(function(cur){
+        var merged = cur.concat(urls);
+        return savePhotos(shopId, merged).then(function(){ renderFor(shopId); });
+      });
+    }).catch(function(){});
+  });
+
+  if(lb && lbClose){
+    lbClose.addEventListener('click', function(){ lb.hidden = true; });
+    lb.addEventListener('click', function(ev){ if(ev.target === lb) lb.hidden = true; });
+  }
+
+  window.addEventListener('bakerySheetOpened', function(ev){
+    if(ev && ev.detail) renderFor(ev.detail);
+  });
 })();
 </script>
 </body>
