@@ -1251,6 +1251,35 @@ html,body,button,input,select,textarea{
   box-sizing:border-box !important;
 }
 
+
+/* === Laser-Aligned 4-Column Uniform Filter Grid (가격대 1x4 + 종류 2x4) === */
+#priceChips,#typeChips{
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:6px !important;
+  flex:1 1 auto !important;
+  width:100% !important;
+}
+#priceChips .chip,#typeChips .chip,
+#priceChips .chip:first-child,#typeChips .chip:first-child{
+  width:100% !important;
+  min-width:0 !important;
+  height:32px !important;
+  padding:0 4px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  text-align:center !important;
+  white-space:nowrap !important;
+  box-sizing:border-box !important;
+}
+.filter-row:has(#typeChips),.frow:has(#typeChips){
+  align-items:flex-start !important;
+}
+.filter-row:has(#typeChips) .flabel,.frow:has(#typeChips) .flabel{
+  padding-top:7px !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1394,7 +1423,7 @@ html,body,button,input,select,textarea{
         <button class="chip" type="button" data-price="프리미엄" title="프리미엄" aria-label="프리미엄"><span class="coin-grp" title="프리미엄"><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8C4335" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#F8C9BE"/><circle cx="9" cy="9" r="4.1" stroke="#C96856" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8C4335" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#F8C9BE"/><circle cx="9" cy="9" r="4.1" stroke="#C96856" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8C4335" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#F8C9BE"/><circle cx="9" cy="9" r="4.1" stroke="#C96856" stroke-width="1.1"/></svg></span></button>
       </div></div>
     </div>
-    <div class="frow"><span class="flabel">빵 종류</span><div class="chips" id="typeChips"></div></div>
+    <div class="frow"><span class="flabel">종류</span><div class="chips" id="typeChips"></div></div>
     <div class="result"><span class="cnt" id="resultCount"></span><button class="reset" id="resetBtn" type="button">필터 초기화</button></div>
     
   </section>
