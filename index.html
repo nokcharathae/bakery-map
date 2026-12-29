@@ -482,6 +482,41 @@ body.popup-tab .list{display:flex !important;flex-direction:column !important;ga
 .thumb-pair .coin-grp{display:inline-flex !important;align-items:center !important;line-height:1 !important}
 .thumb-pair .coin-ic{width:13px !important;height:13px !important;display:block !important}
 
+
+/* === Detail Sheet Border Color & Pixel-Perfect Row Alignment === */
+#sheet .sh-addr,
+#sheet .sec,
+#sheet .memo,
+#sheet textarea,
+#sheet .sh-meta-row .badge.ico,
+#sheet .photo-add-btn,
+#sheet #shAddPhotoBtn,
+#sheet #shPhotoAddBtn,
+#sheet .my-photo-add,
+#sheet .sh-close,
+#sheet #shClose{
+  border-color:#E7DCCF !important;
+}
+#sheet .sh-addr{border-width:1px !important;border-style:solid !important}
+#sheet .sec{border-width:1px !important;border-style:solid !important;border-top-color:#E7DCCF !important}
+#sheet textarea,#sheet .memo{border-width:1px !important;border-style:solid !important}
+/* Align shop name & right ♡/🐾 buttons cleanly on the exact same vertical center */
+#sheet .sh-name{align-items:center !important}
+#sheet #shName{line-height:1.25 !important;margin:0 !important;padding:0 !important}
+#sheet .sh-top-actions{margin-top:0 !important;align-items:center !important}
+/* Align 별점 label and 5 stars on the exact same vertical center */
+#sheet .star-row,
+#sheet .rate-row,
+#sheet .stars-row,
+#sheet .rec-row{
+  display:flex !important;
+  align-items:center !important;
+}
+#sheet .stars{display:inline-flex !important;align-items:center !important;line-height:1 !important;gap:4px !important}
+#sheet .star{display:inline-flex !important;align-items:center !important;justify-content:center !important;line-height:1 !important;height:32px !important;padding:0 !important;margin:0 !important;vertical-align:middle !important}
+#sheet .star-lbl,
+#sheet .rate-lbl{line-height:1 !important;margin:0 !important;padding:0 !important;display:inline-flex !important;align-items:center !important}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -642,14 +677,14 @@ body.popup-tab .list{display:flex !important;flex-direction:column !important;ga
   <div class="sheet-body">
     <div class="sh-photo hidden" id="shPhotoBox"><img id="shPhoto" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""></div>
     <div>
-      <div class="sh-name" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><span id="shName" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"></span><span class="sh-top-actions" style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;margin-top:1px"><button class="heart-btn" id="shHeart" type="button" aria-label="찜하기"><svg class="ui-ic" style="width:17px;height:17px;display:inline-block;vertical-align:-2px" viewBox="0 0 24 24" fill="none" stroke="#C8A99A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg></button><button class="foot-btn" id="shDone" type="button" aria-label="다녀옴" title="다녀옴"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12.2c-2.6 0-5 2.2-5 4.4 0 1.7 1.3 2.9 2.9 2.9.9 0 1.5-.4 2.1-.4s1.2.4 2.1.4c1.6 0 2.9-1.2 2.9-2.9 0-2.2-2.4-4.4-5-4.4z"/><ellipse cx="6.2" cy="10.2" rx="1.65" ry="2.1" transform="rotate(-18 6.2 10.2)"/><ellipse cx="9.8" cy="7.2" rx="1.65" ry="2.15" transform="rotate(-6 9.8 7.2)"/><ellipse cx="14.2" cy="7.2" rx="1.65" ry="2.15" transform="rotate(6 14.2 7.2)"/><ellipse cx="17.8" cy="10.2" rx="1.65" ry="2.1" transform="rotate(18 17.8 10.2)"/></svg></button></span></div>
+      <div class="sh-name" style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span id="shName" style="flex:1 1 auto;min-width:0;overflow-wrap:anywhere"></span><span class="sh-top-actions" style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;margin-top:0"><button class="heart-btn" id="shHeart" type="button" aria-label="찜하기"><svg class="ui-ic" style="width:17px;height:17px;display:inline-block;vertical-align:-2px" viewBox="0 0 24 24" fill="none" stroke="#C8A99A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg></button><button class="foot-btn" id="shDone" type="button" aria-label="다녀옴" title="다녀옴"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12.2c-2.6 0-5 2.2-5 4.4 0 1.7 1.3 2.9 2.9 2.9.9 0 1.5-.4 2.1-.4s1.2.4 2.1.4c1.6 0 2.9-1.2 2.9-2.9 0-2.2-2.4-4.4-5-4.4z"/><ellipse cx="6.2" cy="10.2" rx="1.65" ry="2.1" transform="rotate(-18 6.2 10.2)"/><ellipse cx="9.8" cy="7.2" rx="1.65" ry="2.15" transform="rotate(-6 9.8 7.2)"/><ellipse cx="14.2" cy="7.2" rx="1.65" ry="2.15" transform="rotate(6 14.2 7.2)"/><ellipse cx="17.8" cy="10.2" rx="1.65" ry="2.1" transform="rotate(18 17.8 10.2)"/></svg></button></span></div>
       <div class="sh-meta-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px"><span class="badge ico" id="shFolder" style="display:inline-flex;align-items:center;gap:2px;flex:0 0 auto"></span><span class="sh-meta" id="shMeta" style="margin-top:0"></span></div>
     </div>
     <div class="sh-addr" id="shAddress"></div>
 
     <div class="sec">
       <h3>나의 기록</h3>
-      <div class="kv" style="margin-top:10px"><span class="k">별점</span><span class="v" style="display:flex;align-items:center"><span class="stars" id="shStars"></span><span class="star-lbl" id="shStarLbl"></span></span></div>
+      <div class="kv" style="margin-top:10px;align-items:center"><span class="k" style="line-height:1;padding-top:0">별점</span><span class="v" style="display:flex;align-items:center"><span class="stars" id="shStars"></span><span class="star-lbl" id="shStarLbl"></span></span></div>
       <div style="margin-top:8px"><textarea class="memo" id="shMemo" placeholder="나만의 메모 (예: 소금빵 웨이팅, 재방문 의사…)"></textarea><div class="memo-hint" id="shMemoHint"></div></div>
       <div class="my-photos-wrap">
         <div class="my-photos-head">
