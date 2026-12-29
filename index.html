@@ -1160,6 +1160,45 @@ html,body,button,input,select,textarea{
 .foot-stats{font-size:11px !important;color:#B4A292 !important;text-align:center !important;padding:12px 10px 6px !important;margin:0 !important;opacity:.85 !important}
 
 #sheet #sheetClose,#sheet .close-btn{display:flex !important;align-items:center !important;justify-content:center !important;padding:0 !important;line-height:0 !important;font-size:0 !important}
+
+/* === Cute Tiny Labels Under Top Tab Bar Icons: 지도 · 팝업 · 찜 · 방문 === */
+#pageTabs .page-tab{
+  position:relative !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:2px !important;
+  padding:7px 2px 6px !important;
+  min-height:46px !important;
+  height:auto !important;
+}
+#pageTabs .page-tab::after{
+  display:block !important;
+  font-size:10px !important;
+  font-weight:700 !important;
+  line-height:1 !important;
+  color:#8B7260 !important;
+  letter-spacing:0 !important;
+}
+#pageTabs .page-tab.on::after{
+  color:#466B56 !important;
+}
+#pageTabs .page-tab[data-page="all"]::after{content:'지도'}
+#pageTabs .page-tab[data-page="popup"]::after{content:'팝업'}
+#pageTabs .page-tab[data-page="want"]::after{content:'찜'}
+#pageTabs .page-tab[data-page="done"]::after{content:'방문'}
+#pageTabs .page-tab .pt-cnt{
+  position:absolute !important;
+  top:4px !important;
+  right:calc(50% - 23px) !important;
+  min-width:15px !important;
+  height:15px !important;
+  padding:0 4px !important;
+  font-size:9px !important;
+  line-height:15px !important;
+  margin:0 !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
