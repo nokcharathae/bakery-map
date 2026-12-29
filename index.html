@@ -411,6 +411,33 @@ body.saved-tab .more-wrap{display:none !important}
 
 .sh-top-badges{display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap}
 .sh-top-badges .heart-btn,.sh-top-badges .foot-btn{margin:0 !important}
+
+.popup-page{padding:4px 0 36px}
+.popup-page[hidden]{display:none !important}
+.popup-page .pop-grid{display:grid !important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr)) !important;gap:12px !important;padding:0 14px !important;overflow:visible !important;scroll-snap-type:none !important}
+.popup-page .pop-card{flex:none !important;width:100% !important;max-width:none !important}
+.popup-page-head{display:flex;align-items:center;gap:8px;padding:4px 16px 12px}
+.popup-page-head .pp-title{font-weight:800;font-size:16.5px;color:#4E342E}
+.popup-page-head .pd-cnt{font-size:12px;font-weight:700;color:#C94D5C;background:#FFE4E8;padding:2px 8px;border-radius:999px}
+.popup-page-head .pd-urgent{font-size:11.5px;font-weight:700;color:#fff;background:#E05D6F;padding:2px 8px;border-radius:999px}
+#folderChips{flex-wrap:nowrap !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#folderChips::-webkit-scrollbar{display:none}
+#folderChips .chip{flex:0 0 auto !important;white-space:nowrap !important}
+body.popup-page-on #folderChips,
+body.popup-page-on .nmap-wrap,
+body.popup-page-on .map-drawer,
+body.popup-page-on .map-card,
+body.popup-page-on .controls,
+body.popup-page-on .filters,
+body.popup-page-on .result,
+body.popup-page-on #list,
+body.popup-page-on #moreBtn,
+body.popup-page-on .more-wrap,
+body.popup-page-on .saved-page,
+body.saved-tab #folderChips,
+body.saved-tab .filters,
+body.saved-tab .popup-page{display:none !important}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -428,6 +455,7 @@ body.saved-tab .more-wrap{display:none !important}
 
   <nav class="page-tabs" id="pageTabs" aria-label="페이지 전환">
     <button type="button" class="page-tab on" data-page="all" title="전체" aria-label="전체"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="#6B4A35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5l5.5-2.2 6 2.2 5.5-2.2v13.2l-5.5 2.2-6-2.2-5.5 2.2V6.5z" fill="#E8F1E4"/><path d="M9 4.3v13.2M15 6.5v13.2"/></svg></button>
+    <button type="button" class="page-tab" data-page="popup" title="팝업" aria-label="팝업"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2" fill="#FFE7CC"/><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 7.5v2.5H3V7.5z" fill="#FFF2E1"/><path d="M12 6v14" stroke="#E07B8C" stroke-width="2"/><path d="M12 6c-1.2-2.2-4.4-2.5-4.4-.5C7.6 7 10.6 6.8 12 6zm0 0c1.2-2.2 4.4-2.5 4.4-.5C16.4 7 13.4 6.8 12 6z" fill="#F8CDD4" stroke="#C96476"/></svg><span class="pt-cnt" id="tabCntPopup">0</span></button>
     <button type="button" class="page-tab" data-page="want" title="찜" aria-label="찜"><svg class="ui-ic" viewBox="0 0 24 24" fill="#F07C8D" stroke="#D95B6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg><span class="pt-cnt" id="tabCntWant">0</span></button>
     <button type="button" class="page-tab" data-page="done" title="다녀옴" aria-label="다녀옴"><svg class="ui-ic" viewBox="0 0 24 24" fill="#77AA8E" stroke="#48755C" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.2" cy="13.8" rx="2.4" ry="3.8" transform="rotate(-12 8.2 13.8)"/><circle cx="6.2" cy="7.6" r=".95" fill="#48755C" stroke="none"/><circle cx="8.1" cy="6.6" r=".95" fill="#48755C" stroke="none"/><circle cx="9.9" cy="7.4" r=".85" fill="#48755C" stroke="none"/><ellipse cx="15.8" cy="15.8" rx="2.4" ry="3.8" transform="rotate(12 15.8 15.8)"/><circle cx="14.1" cy="9.4" r=".85" fill="#48755C" stroke="none"/><circle cx="15.9" cy="8.6" r=".95" fill="#48755C" stroke="none"/><circle cx="17.8" cy="9.6" r=".95" fill="#48755C" stroke="none"/></svg><span class="pt-cnt" id="tabCntDone">0</span></button>
   </nav>
@@ -437,18 +465,17 @@ body.saved-tab .more-wrap{display:none !important}
     </div>
     <div class="saved-list" id="savedList"></div>
   </section>
-
-  <details class="pop-drawer" id="popDrawer">
-    <summary>
-      <span class="pd-emoji" style="display:inline-flex;align-items:center"><svg class="pd-gift-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px;display:block"><rect x="4" y="10" width="16" height="10" rx="2" fill="#FFE7CC"/><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 7.5v2.5H3V7.5z" fill="#FFF2E1"/><path d="M12 6v14" stroke="#E07B8C" stroke-width="2"/><path d="M12 6c-1.2-2.2-4.4-2.5-4.4-.5C7.6 7 10.6 6.8 12 6zm0 0c1.2-2.2 4.4-2.5 4.4-.5C16.4 7 13.4 6.8 12 6z" fill="#F8CDD4" stroke="#C96476"/></svg></span>
-      <span class="pd-title">진행 중인 팝업</span>
+  <section class="popup-page" id="popupPage" hidden>
+    <div class="popup-page-head">
+      <span class="pp-title">진행 중인 팝업</span>
       <span class="pd-cnt"><span id="popDrawerCount">0</span>건</span>
       <span class="pd-urgent hidden" id="popDrawerUrgent"></span>
-      <span class="pd-caret">▾</span>
-    </summary>
-    <div class="pd-hint" id="popDrawerHint">← 옆으로 넘겨 보세요 · 마감 임박 순</div>
+    </div>
     <div class="pop-grid" id="popGrid"></div>
-  </details>
+  </section>
+
+
+  
 
   <div class="map-tabs" role="tablist" aria-label="지도 보기 전환">
     <button class="map-tab on" type="button" id="tabKorea" data-map="korea">🗺️ 전국 531곳</button>
@@ -1160,7 +1187,7 @@ body.saved-tab .more-wrap{display:none !important}
     }).slice().sort(popSort);
     var all = POPUPS.filter(function(p){ return popStatus(p).rank < 3; });
     var urgent = all.filter(function(p){ return popStatus(p).rank === 0; });
-    var cntEl = $('popDrawerCount'); if(cntEl) cntEl.textContent = list.length;
+    var cntEl = $('popDrawerCount'); if(cntEl) cntEl.textContent = list.length; var _tcp = $('tabCntPopup'); if(_tcp) _tcp.textContent = list.length;
     var uEl = $('popDrawerUrgent');
     if(uEl){
       if(urgent.length){ uEl.classList.remove('hidden'); uEl.textContent = 'D-3 이내 ' + urgent.length + '건'; }
@@ -1974,8 +2001,12 @@ body.saved-tab .more-wrap{display:none !important}
     Array.prototype.forEach.call(tabs.querySelectorAll('.page-tab'), function(b){
       b.classList.toggle('on', b.getAttribute('data-page') === p);
     });
-    var isSaved = (p !== 'all');
+    var isPopup = (p === 'popup');
+    var isSaved = (p === 'want' || p === 'done');
+    document.body.classList.toggle('popup-page-on', isPopup);
     document.body.classList.toggle('saved-tab', isSaved);
+    var pp = $('popupPage');
+    if(pp) pp.hidden = !isPopup;
     savedPage.hidden = !isSaved;
     if(isSaved) renderSaved();
     window.scrollTo({ top: 0, behavior: 'smooth' });
