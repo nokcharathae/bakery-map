@@ -469,11 +469,11 @@ body.saved-tab .more-wrap{display:none !important}
     </div>
     <div class="frow"><span class="flabel">빵 종류</span><div class="chips" id="typeChips"></div></div>
     <div class="frow dual">
-      <div class="dgrp"><span class="flabel">가성비</span><div class="chips" id="priceChips">
+      <div class="dgrp"><span class="flabel">가격대</span><div class="chips" id="priceChips">
         <button class="chip on" type="button" data-price="전체">전체</button>
-        <button class="chip" type="button" data-price="가성비">가성비</button>
-        <button class="chip" type="button" data-price="보통">보통</button>
-        <button class="chip" type="button" data-price="프리미엄">프리미엄</button>
+        <button class="chip" type="button" data-price="가성비" title="가성비">₩</button>
+        <button class="chip" type="button" data-price="보통" title="보통">₩₩</button>
+        <button class="chip" type="button" data-price="프리미엄" title="프리미엄">₩₩₩</button>
       </div></div>
     </div>
     <div class="result"><span class="cnt" id="resultCount"></span><button class="reset" id="resetBtn" type="button">필터 초기화</button></div>
@@ -1115,6 +1115,7 @@ body.saved-tab .more-wrap{display:none !important}
   })();
 
   /* ---- list rendering ---- */
+  function priceSym(p){ return p === '가성비' ? '₩' : (p === '보통' ? '₩₩' : (p === '프리미엄' ? '₩₩₩' : p)); }
   function makeBadge(text, cls){ var s = document.createElement('span'); s.className = 'badge' + (cls ? ' ' + cls : ''); if(cls === 'ico') s.innerHTML = text; else s.textContent = text; return s; }
   function makeCard(it){
     var card = document.createElement('article');
@@ -1148,7 +1149,7 @@ body.saved-tab .more-wrap{display:none !important}
     thumbIcons.appendChild(makeBadge(folderIcon(it), 'ico'));
     if(it.bg){ thumbIcons.appendChild((function(){ var sp=makeBadge(_SVG_TICKET, 'ico'); sp.classList.add('bg-ic'); sp.title='빵겟팅'; sp.setAttribute('aria-label','빵겟팅'); return sp; })()); }
     thumbMeta.appendChild(thumbIcons);
-    if(it.enriched && it.priceLevel){ thumbMeta.appendChild(makeBadge(it.priceLevel, it.priceLevel === '가성비' ? 'sage' : '')); }
+    if(it.enriched && it.priceLevel){ var plb = makeBadge(priceSym(it.priceLevel), it.priceLevel === '가성비' ? 'sage' : ''); plb.title = it.priceLevel; thumbMeta.appendChild(plb); }
     if(it.enriched && it.size && it.size !== '미확인'){ var szb = makeBadge(it.size, ''); szb.title = '규모 ' + it.size; szb.style.background='#F4EFE9'; szb.style.color='#7D6452'; thumbMeta.appendChild(szb); }
     thumbCol.appendChild(thumbMeta);
     card.appendChild(thumbCol);
@@ -1711,7 +1712,7 @@ body.saved-tab .more-wrap{display:none !important}
       }
       var tm = document.createElement('div'); tm.className = 'thumb-meta';
       if(it.priceLevel){
-        var pb = document.createElement('span'); pb.className = 'badge' + (it.priceLevel === '가성비' ? ' sage' : ''); pb.textContent = it.priceLevel; tm.appendChild(pb);
+        var pb = document.createElement('span'); pb.className = 'badge' + (it.priceLevel === '가성비' ? ' sage' : ''); pb.textContent = (it.priceLevel==='가성비'?'₩':it.priceLevel==='보통'?'₩₩':it.priceLevel==='프리미엄'?'₩₩₩':it.priceLevel); pb.title = it.priceLevel; tm.appendChild(pb);
       }
       if(it.size && it.size !== '미확인'){
         var sb = document.createElement('span'); sb.className = 'badge'; sb.style.background='#F4EFE9'; sb.style.color='#7D6452'; sb.textContent = it.size; tm.appendChild(sb);
