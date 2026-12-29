@@ -1230,6 +1230,7 @@ body.saved-tab .popup-page{display:none !important}
     }
   }
   function renderPopups(){ renderPopDrawer(); }
+  window.__renderPopDrawer = renderPopDrawer;
   function refreshPopupBase(){
     var iso = getNowTodayISO();
     if(iso === POPUP_BASE) return;
@@ -2019,13 +2020,13 @@ body.saved-tab .popup-page{display:none !important}
     var isSaved = (p === 'want' || p === 'done');
     document.body.classList.toggle('popup-page-on', isPopup);
     document.body.classList.toggle('saved-tab', isSaved);
-    var pp = $('popupPage');
-    if(pp){ pp.hidden = !isPopup; if(isPopup && typeof renderPopDrawer === 'function') renderPopDrawer(); }
+    var pp = document.getElementById('popupPage');
+    if(pp){ pp.hidden = !isPopup; if(isPopup && window.__renderPopDrawer) window.__renderPopDrawer(); }
     savedPage.hidden = !isSaved;
     if(isSaved) renderSaved();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  var _cpg = $('chipPopupGo'); if(_cpg) _cpg.addEventListener('click', function(){ setPage('popup'); });
+  var _cpg = document.getElementById('chipPopupGo'); if(_cpg) _cpg.addEventListener('click', function(){ setPage('popup'); });
   tabs.addEventListener('click', function(ev){
     var b = ev.target.closest('.page-tab');
     if(!b) return;
