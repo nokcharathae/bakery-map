@@ -1199,6 +1199,8 @@ html,body,button,input,select,textarea{
   margin:0 !important;
 }
 
+
+#mpLbClose,#galModalClose,.mp-del{display:flex !important;align-items:center !important;justify-content:center !important;padding:0 !important;line-height:0 !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -2822,7 +2824,7 @@ html,body,button,input,select,textarea{
   updateCounts();
 })();
 </script>
-<div class="mp-lightbox" id="mpLightbox" hidden><button type="button" class="mp-lb-close" id="mpLbClose" aria-label="닫기">×</button><img id="mpLbImg" alt="내 빵 사진 크게 보기"></div>
+<div class="mp-lightbox" id="mpLightbox" hidden><button type="button" class="mp-lb-close" id="mpLbClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" style="display:block;margin:0"><path d="M7 7l10 10M17 7L7 17"/></svg></button><img id="mpLbImg" alt="내 빵 사진 크게 보기"></div>
 <script>
 (function(){
   var DB_NAME = 'bakeryMapPhotosV1';
@@ -2916,7 +2918,7 @@ html,body,button,input,select,textarea{
           if(lb && lbImg){ lbImg.src = src; lb.hidden = false; }
         });
         var del = document.createElement('button');
-        del.type = 'button'; del.className = 'mp-del'; del.textContent = '×'; del.setAttribute('aria-label', '사진 삭제');
+        del.type = 'button'; del.className = 'mp-del'; del.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" style="display:block;margin:0"><path d="M7 7l10 10M17 7L7 17"/></svg>'; del.setAttribute('aria-label', '사진 삭제');
         del.addEventListener('click', function(ev){
           ev.stopPropagation();
           var next = list.slice(); next.splice(idx, 1);
@@ -2955,7 +2957,7 @@ html,body,button,input,select,textarea{
 <div class="gal-modal" id="galModal" aria-hidden="true" role="dialog" aria-label="내 빵 사진 전체 갤러리">
   <div class="gal-m-head">
     <div class="gal-m-title">내 빵 사진 <span id="galModalCnt"></span></div>
-    <button type="button" class="gal-m-close" id="galModalClose" aria-label="갤러리 닫기">✕</button>
+    <button type="button" class="gal-m-close" id="galModalClose" aria-label="갤러리 닫기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#4E342E" stroke-width="2.2" stroke-linecap="round" style="display:block;margin:0"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
   </div>
   <div class="gal-m-body">
     <div class="gal-m-grid" id="galModalGrid"></div>
