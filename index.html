@@ -546,7 +546,7 @@ body.saved-tab .more-wrap{display:none !important}
     <div class="sec" id="shInfoSec">
       <h3>상세 정보</h3>
       <div id="shTags" class="tags" style="margin-top:0;margin-bottom:8px"></div>
-      <div class="kv"><span class="k">가성비</span><span class="v"><span id="shPrice"></span><span class="kvsep">·</span><span class="kvmini">규모</span> <span id="shSize"></span><span id="shPriceNote" class="pnote"></span></span></div>
+      <div class="kv"><span class="k">가격대</span><span class="v"><span id="shPrice"></span><span class="kvsep">·</span><span class="kvmini">규모</span> <span id="shSize"></span><span id="shPriceNote" class="pnote"></span></span></div>
       <div class="kv"><span class="k">영업시간</span><span class="v" id="shHours"></span></div>
       <div class="kv"><span class="k">후기</span><span class="v" id="shReview"></span></div>
       <div class="kv hidden" id="shEnrNote"><span class="k">안내</span><span class="v muted">아직 조사하지 않은 곳이라 상세 정보가 없어요. 이름·주소·지도만 저장된 상태예요.</span></div>
@@ -562,13 +562,13 @@ body.saved-tab .more-wrap{display:none !important}
 
     <div class="sec">
       <h3>위치</h3>
-      <div class="sel-box" style="background:#F8F3EC;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.45;user-select:text;-webkit-user-select:text;word-break:break-all">
+      <div class="sel-box" style="display:none;background:#F8F3EC;border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;font-size:12px;line-height:1.45;user-select:text;-webkit-user-select:text;word-break:break-all">
         <div style="font-size:10.5px;font-weight:800;color:var(--sage);margin-bottom:3px">🟢 네이버 지도 링크 (길게 눌러 복사)</div>
         <div id="shNaverText" style="color:var(--crust);font-weight:600"></div>
       </div>
       <div class="link-row" id="shNaverSlot" style="margin-top:7px"></div>
       <div class="link-row" style="margin-top:6px">
-        <a class="link-btn gmap hidden" id="shGoogle" href="https://maps.google.com" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;padding:9px 10px">🗺️ 구글 지도</a>
+        <a class="link-btn gmap hidden" id="shGoogle" style="display:none" href="https://maps.google.com" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;padding:9px 10px">🗺️ 구글 지도</a>
       </div>
     </div>
   </div>
