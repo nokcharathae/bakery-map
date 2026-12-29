@@ -1629,7 +1629,7 @@ html,body,button,input,select,textarea{
     <div class="sec" id="shInfoSec">
       <h3>상세 정보</h3>
       <div id="shTags" class="tags" style="margin-top:0;margin-bottom:8px"></div>
-      <div class="kv hidden" id="shRatingRow"><span class="k">평점</span><span class="v" id="shRating" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"></span></div>
+      <div class="kv hidden" id="shRatingRow" style="align-items:center"><span class="k">평점</span><span class="v" id="shRating" style="display:flex;align-items:center;gap:5px;flex-wrap:nowrap;white-space:nowrap;font-size:12.5px;letter-spacing:-0.2px;overflow:hidden;text-overflow:ellipsis"></span></div>
       <div class="kv"><span class="k">가격대</span><span class="v"><span id="shPrice" style="display:inline-flex;align-items:center;vertical-align:middle"></span></span></div>
       <div class="kv"><span class="k">규모</span><span class="v" id="shSize"></span></div>
       <div class="kv"><span class="k">영업시간</span><span class="v" id="shHours" style="white-space:pre-line;line-height:1.48"></span></div>
@@ -2565,10 +2565,10 @@ html,body,button,input,select,textarea{
     if(_rRow && _rEl){
       var _parts = [];
       if(it.kakaoRating != null && it.kakaoRating !== ''){
-        _parts.push('<span style="display:inline-flex;align-items:center;gap:3px;font-weight:700;color:#4E342E"><span style="color:#C98D14;font-size:11.5px">카카오</span><span style="color:#D99B26">★</span> ' + Number(it.kakaoRating).toFixed(1) + (it.kakaoReviewCount ? ' <span style="color:#9E8B7B;font-weight:500;font-size:11.5px">(' + it.kakaoReviewCount + ')</span>' : '') + '</span>');
+        _parts.push('<span style="display:inline-flex;align-items:center;gap:2px;font-weight:700;color:#4E342E;white-space:nowrap"><span style="color:#C98D14;font-size:11.5px">카카오</span><span style="color:#D99B26">★</span>' + Number(it.kakaoRating).toFixed(1) + (it.kakaoReviewCount ? '<span style="color:#9E8B7B;font-weight:500;font-size:11px">(' + Number(it.kakaoReviewCount).toLocaleString() + ')</span>' : '') + '</span>');
       }
       if(it.naverRating != null && it.naverRating !== ''){
-        _parts.push('<span style="display:inline-flex;align-items:center;gap:3px;font-weight:700;color:#4E342E"><span style="color:#466B56;font-size:11.5px">네이버</span><span style="color:#466B56">★</span> ' + Number(it.naverRating).toFixed(1) + (it.naverReviewCount ? ' <span style="color:#9E8B7B;font-weight:500;font-size:11.5px">(' + it.naverReviewCount + ')</span>' : '') + '</span>');
+        _parts.push('<span style="display:inline-flex;align-items:center;gap:2px;font-weight:700;color:#4E342E;white-space:nowrap"><span style="color:#466B56;font-size:11.5px">네이버</span><span style="color:#466B56">★</span>' + Number(it.naverRating).toFixed(1) + (it.naverReviewCount ? '<span style="color:#9E8B7B;font-weight:500;font-size:11px">(' + Number(it.naverReviewCount).toLocaleString() + ')</span>' : '') + '</span>');
       }
       if(_parts.length){
         _rEl.innerHTML = _parts.join('<span style="color:#D8C8B8">·</span>');
