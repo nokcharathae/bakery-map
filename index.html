@@ -1618,11 +1618,37 @@ body.saved-tab .more-wrap{display:none !important}
       if(cntEl) cntEl.textContent = valid.length;
       // Show lightweight dot markers when zooming out (> 160), cute name pills when zoomed in
       var z = nMap.getZoom();
-      var showLabel = z >= 13 || (z >= 12 && valid.length <= 35);
       var bounds = new naver.maps.LatLngBounds();
-      valid.forEach(function(it){
+      if(fit){
+        for(var bi=0; bi<valid.length; bi++){
+          bounds.extend(new naver.maps.LatLng(Number(valid[bi].lat), Number(valid[bi].lng)));
+        }
+      }
+      // Viewport culling: render ONLY markers inside current screen (+12% margin)
+      var vb = nMap.getBounds ? nMap.getBounds() : null;
+      var inView = valid;
+      if(vb && !fit){
+        var sw = vb.getSW(), ne = vb.getNE();
+        var padLat = (ne.lat() - sw.lat()) * 0.12;
+        var padLng = (ne.lng() - sw.lng()) * 0.12;
+        var minLat = sw.lat() - padLat, maxLat = ne.lat() + padLat;
+        var minLng = sw.lng() - padLng, maxLng = ne.lng() + padLng;
+        inView = [];
+        for(var vi=0; vi<valid.length; vi++){
+          var _it = valid[vi], _la = Number(_it.lat), _ln = Number(_it.lng);
+          if(_la >= minLat && _la <= maxLat && _ln >= minLng && _ln <= maxLng) inView.push(_it);
+        }
+      }
+      // Cap zoomed-out pin count for butter-smooth 60fps on mobile (prioritize 빵겟팅!)
+      var MAX_PINS = 260;
+      if(inView.length > MAX_PINS){
+        var bgArr = [], restArr = [];
+        for(var ci=0; ci<inView.length; ci++){ (inView[ci].bg ? bgArr : restArr).push(inView[ci]); }
+        inView = bgArr.concat(restArr).slice(0, MAX_PINS);
+      }
+      var showLabel = z >= 13 || (z >= 12 && inView.length <= 45);
+      inView.forEach(function(it){
         var pos = new naver.maps.LatLng(Number(it.lat), Number(it.lng));
-        bounds.extend(pos);
         var cls = it.bg ? 'bg' : (it.enriched ? 'enr' : '');
         var pinName = String(it.name || '');
         var iconHtml = showLabel
@@ -1653,9 +1679,13 @@ body.saved-tab .more-wrap{display:none !important}
       var target = (state.folder === '팝업') ? DATA : filtered;
       syncNaverMarkers(target, Boolean(state.region || state.district || state.q));
     };
-    naver.maps.Event.addListener(nMap, 'zoom_changed', function(){
+    var _idleTimer = null;
+    naver.maps.Event.addListener(nMap, 'idle', function(){
+      if(_idleTimer) clearTimeout(_idleTimer);
+      _idleTimer = setTimeout(function(){
       var target = (state.folder === '팝업') ? DATA : filtered;
-      syncNaverMarkers(target, false);
+        syncNaverMarkers(target, false);
+      }, 80);
     });
     // Initial Seoul-focused view showing all pins!
     syncNaverMarkers(DATA, false);
