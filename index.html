@@ -1158,6 +1158,8 @@ html,body,button,input,select,textarea{
 .top{padding-top:6px !important;padding-bottom:2px !important;margin:0 !important}
 .top:empty{display:none !important}
 .foot-stats{font-size:11px !important;color:#B4A292 !important;text-align:center !important;padding:12px 10px 6px !important;margin:0 !important;opacity:.85 !important}
+
+#sheet #sheetClose,#sheet .close-btn{display:flex !important;align-items:center !important;justify-content:center !important;padding:0 !important;line-height:0 !important;font-size:0 !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1324,7 +1326,7 @@ html,body,button,input,select,textarea{
   <div class="sheet-head">
     <span class="grab"></span>
     <span class="ttl">빵집 상세 정보</span>
-    <button class="close-btn" id="sheetClose" type="button" aria-label="닫기">✕</button>
+    <button class="close-btn" id="sheetClose" type="button" aria-label="닫기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#4E342E" stroke-width="2.2" stroke-linecap="round" style="display:block;margin:0"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
   </div>
   <div class="sheet-body">
     <div class="sh-photo hidden" id="shPhotoBox"><img id="shPhoto" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt=""></div>
