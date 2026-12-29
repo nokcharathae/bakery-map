@@ -568,9 +568,12 @@ body.saved-tab .more-wrap{display:none !important}
     <div class="sec" id="shInfoSec">
       <h3>상세 정보</h3>
       <div id="shTags" class="tags" style="margin-top:0;margin-bottom:8px"></div>
-      <div class="kv"><span class="k">가격대</span><span class="v"><span id="shPrice" style="display:inline-flex;align-items:center;vertical-align:middle"></span><span id="shPriceNote" class="pnote"></span></span></div>
+      <div class="kv"><span class="k">가격대</span><span class="v"><span id="shPrice" style="display:inline-flex;align-items:center;vertical-align:middle"></span></span></div>
       <div class="kv"><span class="k">규모</span><span class="v" id="shSize"></span></div>
       <div class="kv"><span class="k">영업시간</span><span class="v" id="shHours"></span></div>
+      <div class="kv" id="shMenuRow"><span class="k">메뉴</span><span class="v" id="shPriceNote"></span></div>
+      <div class="kv hidden" id="shWaitRow"><span class="k">웨이팅</span><span class="v" id="shWait"></span></div>
+      <div class="kv hidden" id="shSoldRow"><span class="k">품절 시간</span><span class="v" id="shSold"></span></div>
       <div class="kv"><span class="k">후기</span><span class="v" id="shReview"></span></div>
       <div class="kv hidden" id="shEnrNote"><span class="k">안내</span><span class="v muted">아직 조사하지 않은 곳이라 상세 정보가 없어요. 이름·주소·지도만 저장된 상태예요.</span></div>
     </div>
@@ -1358,6 +1361,16 @@ body.saved-tab .more-wrap{display:none !important}
   });
 
   window.addEventListener('openBakerySheet', function(ev){ if(ev && ev.detail) openSheet(ev.detail); });
+  function cleanReviewDup(rev, hrs){
+    if(!rev) return '';
+    var s = rev;
+    if(hrs){
+      // Remove duplicate sentences that just repeat the operating hours
+      s = s.replace(/[^.。]*(?:매일|월~|화~|수~|목~|금~|토~|일~|\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2})[^.。]*영업[^.。]*[.。]?\s*/g, '');
+      s = s.replace(/영업시간[^.。]*[.。]?\s*/g, '');
+    }
+    return s.replace(/\s{2,}/g, ' ').trim();
+  }
   function openSheet(id){
     var it = null;
     for(var i = 0; i < DATA.length; i++){ if(DATA[i].id === id){ it = DATA[i]; break; } }
@@ -1385,7 +1398,7 @@ body.saved-tab .more-wrap{display:none !important}
     if(it.enriched){
       shPrice.innerHTML = it.priceLevel ? priceCoins(it.priceLevel) : '미확인';
       shSize.textContent = it.size || '미확인';
-      shPriceNote.textContent = it.priceNote ? ' · ' + it.priceNote : '';
+      shPriceNote.textContent = it.priceNote || '정보 없음'; var _mr=document.getElementById('shMenuRow'); if(_mr) _mr.classList.toggle('hidden', !it.priceNote); var _wr=document.getElementById('shWaitRow'), _wv=document.getElementById('shWait'); if(_wr&&_wv){ _wv.textContent=it.waiting||''; _wr.classList.toggle('hidden', !it.waiting); } var _sr=document.getElementById('shSoldRow'), _sv=document.getElementById('shSold'); if(_sr&&_sv){ _sv.textContent=it.soldout||''; _sr.classList.toggle('hidden', !it.soldout); }
       shHours.textContent = hoursOf(it) || '정보 없음';
       shReview.textContent = it.reviewSummary || '후기 정보 없음';
       shEnrNote.classList.add('hidden');
