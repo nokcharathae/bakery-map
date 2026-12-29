@@ -1008,6 +1008,58 @@ body{background:#FBF6F0 !important}
 /* Hide older inline tiny triangle if present */
 .map-drawer summary .md-chev,.map-drawer summary .chev,.map-drawer summary .caret{display:none !important}
 
+
+/* === Polish 동네 선택 Arrow & Sleek Unified Filter Panel === */
+.map-drawer summary .md-caret{display:none !important}
+.map-drawer summary > span:nth-child(2){flex:1 1 auto !important;text-align:left !important;margin-left:6px !important}
+
+/* Group 가격대 + 빵 종류 into ONE airy, cohesive white card */
+.filter-group,.filters,.controls-filters{
+  background:#FFFFFF !important;
+  border-radius:20px !important;
+  box-shadow:0 5px 18px rgba(78,52,46,.05) !important;
+  padding:11px 14px !important;
+}
+#priceChips .chip,#typeChips .chip{
+  height:30px !important;
+  min-height:30px !important;
+  padding:0 11px !important;
+  font-size:12px !important;
+  font-weight:700 !important;
+  border-radius:10px !important;
+  border:none !important;
+  background:#F6F1EA !important;
+  color:#5D473B !important;
+  box-shadow:none !important;
+}
+#priceChips .chip{
+  min-width:46px !important;
+  justify-content:center !important;
+}
+#priceChips .chip.on,#typeChips .chip.on{
+  background:#466B56 !important;
+  color:#FFFFFF !important;
+  box-shadow:0 3px 10px rgba(70,107,86,.22) !important;
+}
+#priceChips,#typeChips{
+  gap:6px !important;
+}
+.flabel{
+  font-size:11.5px !important;
+  font-weight:700 !important;
+  color:#8B7260 !important;
+}
+.result .reset,.reset-btn,#resetBtn{
+  text-decoration:none !important;
+  border-bottom:none !important;
+  background:#EDF3EF !important;
+  color:#3D5E4B !important;
+  font-size:11.5px !important;
+  font-weight:700 !important;
+  padding:5px 10px !important;
+  border-radius:999px !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
