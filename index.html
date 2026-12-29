@@ -319,6 +319,11 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
 .cname .heart.on{background:#FFEFF2;border-color:#F0B5BF;color:#D95B6E}
 .cname .foot{opacity:1;filter:none;color:#C8B3A7}
 .cname .foot.on{background:#E5F1EA;border-color:#9EC4AF;color:#48755C}
+
+.to-top-btn{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:800;width:42px;height:42px;border-radius:999px;border:1.5px solid #E5D7C6;background:rgba(255,252,247,.95);color:#6B4A35;box-shadow:0 6px 18px rgba(74,47,30,.14);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease}
+.to-top-btn.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+.to-top-btn:active{transform:scale(.94)}
+.to-top-btn svg{width:19px;height:19px;display:block}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1122,6 +1127,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     if(it.bg){ thumbIcons.appendChild((function(){ var sp=makeBadge(_SVG_TICKET, 'ico'); sp.classList.add('bg-ic'); sp.title='빵겟팅'; sp.setAttribute('aria-label','빵겟팅'); return sp; })()); }
     thumbMeta.appendChild(thumbIcons);
     if(it.enriched && it.priceLevel){ thumbMeta.appendChild(makeBadge(it.priceLevel, it.priceLevel === '가성비' ? 'sage' : '')); }
+    if(it.enriched && it.size && it.size !== '미확인'){ var szb = makeBadge(it.size, ''); szb.title = '규모 ' + it.size; szb.style.background='#F4EFE9'; szb.style.color='#7D6452'; thumbMeta.appendChild(szb); }
     thumbCol.appendChild(thumbMeta);
     card.appendChild(thumbCol);
 
@@ -1144,7 +1150,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     if(it.enriched){
       var tags = document.createElement('div'); tags.className = 'tags';
       (it.breadTypes || []).slice(0, 4).forEach(function(t){ var s = document.createElement('span'); s.className = 'tag'; s.textContent = t; tags.appendChild(s); });
-      if(it.size && it.size !== '미확인'){ var s2 = document.createElement('span'); s2.className = 'tag'; s2.textContent = '규모 ' + it.size; tags.appendChild(s2); }
+
       if(tags.children.length) body.appendChild(tags);
       if(it.reviewSummary){ var rv = document.createElement('div'); rv.className = 'review'; rv.textContent = it.reviewSummary; body.appendChild(rv); }
     } else {
@@ -1596,5 +1602,19 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
 })();
 </script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button type="button" id="toTopBtn" class="to-top-btn" aria-label="맨 위로" title="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg></button>
+<script>
+(function(){
+  var btn = document.getElementById('toTopBtn');
+  if(!btn) return;
+  function upd(){
+    var y = window.scrollY || document.documentElement.scrollTop || 0;
+    btn.classList.toggle('show', y > 420);
+  }
+  window.addEventListener('scroll', upd, { passive: true });
+  btn.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  upd();
+})();
+</script>
 </body>
 </html>
