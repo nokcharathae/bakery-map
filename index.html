@@ -568,7 +568,8 @@ body.saved-tab .more-wrap{display:none !important}
     <div class="sec" id="shInfoSec">
       <h3>상세 정보</h3>
       <div id="shTags" class="tags" style="margin-top:0;margin-bottom:8px"></div>
-      <div class="kv"><span class="k">가격대</span><span class="v"><span id="shPrice"></span><span class="kvsep">·</span><span class="kvmini">규모</span> <span id="shSize"></span><span id="shPriceNote" class="pnote"></span></span></div>
+      <div class="kv"><span class="k">가격대</span><span class="v"><span id="shPrice" style="display:inline-flex;align-items:center;vertical-align:middle"></span><span id="shPriceNote" class="pnote"></span></span></div>
+      <div class="kv"><span class="k">규모</span><span class="v" id="shSize"></span></div>
       <div class="kv"><span class="k">영업시간</span><span class="v" id="shHours"></span></div>
       <div class="kv"><span class="k">후기</span><span class="v" id="shReview"></span></div>
       <div class="kv hidden" id="shEnrNote"><span class="k">안내</span><span class="v muted">아직 조사하지 않은 곳이라 상세 정보가 없어요. 이름·주소·지도만 저장된 상태예요.</span></div>
@@ -1382,7 +1383,7 @@ body.saved-tab .more-wrap{display:none !important}
     shTags.textContent = '';
     (it.breadTypes || []).forEach(function(t){ var s = document.createElement('span'); s.className = 'tag'; s.textContent = t; shTags.appendChild(s); });
     if(it.enriched){
-      shPrice.textContent = it.priceLevel ? it.priceLevel : '미확인';
+      shPrice.innerHTML = it.priceLevel ? priceCoins(it.priceLevel) : '미확인';
       shSize.textContent = it.size || '미확인';
       shPriceNote.textContent = it.priceNote ? ' · ' + it.priceNote : '';
       shHours.textContent = hoursOf(it) || '정보 없음';
