@@ -1294,6 +1294,46 @@ html,body,button,input,select,textarea{
   gap:8px !important;
 }
 
+
+/* === Align 동네 선택 title indent identically with 빵 지도 & trim top sky whitespace in Korea map === */
+.map-drawer summary{
+  padding:12px 14px !important;
+  gap:5px !important;
+}
+.map-drawer summary > span:first-child{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:18px !important;
+  height:18px !important;
+  margin:0 !important;
+  padding:0 !important;
+  flex:0 0 18px !important;
+}
+.map-drawer summary > span:nth-child(2){
+  margin-left:0 !important;
+  padding-left:0 !important;
+  flex:1 1 auto !important;
+}
+.nmap-title{
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:5px !important;
+}
+.nmap-title svg{
+  width:18px !important;
+  height:18px !important;
+  flex:0 0 18px !important;
+  margin:0 !important;
+}
+#viewKorea{
+  overflow:hidden !important;
+}
+#viewKorea .map-inner{
+  margin-top:-13% !important;
+  margin-bottom:-4% !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
