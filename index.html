@@ -1154,6 +1154,10 @@ html,body,button,input,select,textarea{
   -webkit-clip-path:inset(0 round 22px) !important;
 }
 
+
+.top{padding-top:6px !important;padding-bottom:2px !important;margin:0 !important}
+.top:empty{display:none !important}
+.foot-stats{font-size:11px !important;color:#B4A292 !important;text-align:center !important;padding:12px 10px 6px !important;margin:0 !important;opacity:.85 !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1169,7 +1173,7 @@ html,body,button,input,select,textarea{
 <div class="app">
   <div class="top">
     <div class="brand"><h1 style="display:none">전국 빵지도</h1></div>
-    <p class="stats">빵집 <b>1181</b> · 디저트집 <b>557</b> · 빵·디저트 <b>1613</b> · 총 <b>3351</b>곳</p><span id="enrStat" style="display:none"></span><span id="bgStat" style="display:none"></span><span id="popStat" style="display:none"></span>
+    <span id="enrStat" style="display:none"></span><span id="bgStat" style="display:none"></span><span id="popStat" style="display:none"></span>
   </div>
 
   <nav class="page-tabs" id="pageTabs" aria-label="페이지 전환">
@@ -3094,5 +3098,6 @@ html,body,button,input,select,textarea{
 </script>
 
 <script>(function(){try{var d=JSON.parse((document.getElementById('data')||{}).textContent||'[]');var sc=d.filter(function(x){return x.region==='서울';}).length;var el=document.getElementById('seoulCntLive');if(el&&sc)el.textContent=sc;}catch(e){}})();</script>
+<p class="foot-stats">빵집 <b>1181</b> · 디저트집 <b>557</b> · 빵·디저트 <b>1613</b> · 총 <b>3351</b>곳</p>
 </body>
 </html>
