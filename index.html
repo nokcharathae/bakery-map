@@ -358,6 +358,12 @@ body.saved-tab .more-wrap{display:none !important}
 .thumb-icons .badge.ico{padding:2px 3.5px;gap:1px;flex-wrap:nowrap}
 .thumb-icons .badge.ico .cat-ic{width:12px;height:12px}
 .thumb-icons .badge.ico.bg-ic{padding:2px 3px}
+
+.coin-grp{display:inline-flex;align-items:center;gap:0;vertical-align:middle;line-height:1}
+.coin-ic{width:11px;height:11px;display:block;flex:0 0 auto}
+.coin-grp .coin-ic + .coin-ic{margin-left:-3px}
+.chip .coin-ic{width:12.5px;height:12.5px}
+.badge .coin-grp{padding:1px 0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -483,9 +489,9 @@ body.saved-tab .more-wrap{display:none !important}
     <div class="frow dual">
       <div class="dgrp"><span class="flabel">가격대</span><div class="chips" id="priceChips">
         <button class="chip on" type="button" data-price="전체">전체</button>
-        <button class="chip" type="button" data-price="가성비" title="가성비">₩</button>
-        <button class="chip" type="button" data-price="보통" title="보통">₩₩</button>
-        <button class="chip" type="button" data-price="프리미엄" title="프리미엄">₩₩₩</button>
+        <button class="chip" type="button" data-price="가성비" title="가성비" aria-label="가성비"><span class="coin-grp" title="가성비"><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg></span></button>
+        <button class="chip" type="button" data-price="보통" title="보통" aria-label="보통"><span class="coin-grp" title="보통"><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg></span></button>
+        <button class="chip" type="button" data-price="프리미엄" title="프리미엄" aria-label="프리미엄"><span class="coin-grp" title="프리미엄"><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg></span></button>
       </div></div>
     </div>
     <div class="result"><span class="cnt" id="resultCount"></span><button class="reset" id="resetBtn" type="button">필터 초기화</button></div>
@@ -1127,6 +1133,10 @@ body.saved-tab .more-wrap{display:none !important}
   })();
 
   /* ---- list rendering ---- */
+  var _COIN1 = '<span class="coin-grp" title="가성비"><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg></span>';
+  var _COIN2 = '<span class="coin-grp" title="보통"><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg></span>';
+  var _COIN3 = '<span class="coin-grp" title="프리미엄"><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg></span>';
+  function priceCoins(p){ return p === '가성비' ? _COIN1 : (p === '보통' ? _COIN2 : (p === '프리미엄' ? _COIN3 : '')); }
   function priceSym(p){ return p === '가성비' ? '₩' : (p === '보통' ? '₩₩' : (p === '프리미엄' ? '₩₩₩' : p)); }
   function makeBadge(text, cls){ var s = document.createElement('span'); s.className = 'badge' + (cls ? ' ' + cls : ''); if(cls === 'ico') s.innerHTML = text; else s.textContent = text; return s; }
   function makeCard(it){
@@ -1162,7 +1172,7 @@ body.saved-tab .more-wrap{display:none !important}
     if(it.bg){ thumbIcons.appendChild((function(){ var sp=makeBadge(_SVG_TICKET, 'ico'); sp.classList.add('bg-ic'); sp.title='빵겟팅'; sp.setAttribute('aria-label','빵겟팅'); return sp; })()); }
     thumbMeta.appendChild(thumbIcons);
     var thumbPair = document.createElement('div'); thumbPair.className = 'thumb-pair';
-    if(it.enriched && it.priceLevel){ var plb = makeBadge(priceSym(it.priceLevel), it.priceLevel === '가성비' ? 'sage' : ''); plb.title = it.priceLevel; thumbPair.appendChild(plb); }
+    if(it.enriched && it.priceLevel){ var plb = makeBadge(priceCoins(it.priceLevel), 'ico'); plb.title = it.priceLevel; thumbPair.appendChild(plb); }
     if(it.enriched && it.size && it.size !== '미확인'){ var szb = makeBadge(it.size, ''); szb.title = '규모 ' + it.size; szb.style.background='#F4EFE9'; szb.style.color='#7D6452'; thumbPair.appendChild(szb); }
     if(thumbPair.children.length) thumbMeta.appendChild(thumbPair);
     thumbCol.appendChild(thumbMeta);
@@ -1727,7 +1737,7 @@ body.saved-tab .more-wrap{display:none !important}
       var tm = document.createElement('div'); tm.className = 'thumb-meta';
       var tp = document.createElement('div'); tp.className = 'thumb-pair';
       if(it.priceLevel){
-        var pb = document.createElement('span'); pb.className = 'badge' + (it.priceLevel === '가성비' ? ' sage' : ''); pb.textContent = (it.priceLevel==='가성비'?'₩':it.priceLevel==='보통'?'₩₩':it.priceLevel==='프리미엄'?'₩₩₩':it.priceLevel); pb.title = it.priceLevel; tp.appendChild(pb);
+        var pb = document.createElement('span'); pb.className = 'badge' + (it.priceLevel === '가성비' ? ' sage' : ''); pb.className = 'badge ico'; pb.innerHTML = (it.priceLevel==='가성비'?'<span class="coin-grp" title="가성비"><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg></span>':it.priceLevel==='보통'?'<span class="coin-grp" title="보통"><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg></span>':it.priceLevel==='프리미엄'?'<span class="coin-grp" title="프리미엄"><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg><svg class="coin-ic" viewBox="0 0 18 18" fill="none" stroke="#8B5E3C" stroke-width="1.6"><circle cx="9" cy="9" r="6.8" fill="#FFE49C"/><circle cx="9" cy="9" r="4.1" stroke="#C7923E" stroke-width="1.1"/></svg></span>':''); pb.title = it.priceLevel; tp.appendChild(pb);
       }
       if(it.size && it.size !== '미확인'){
         var sb = document.createElement('span'); sb.className = 'badge'; sb.style.background='#F4EFE9'; sb.style.color='#7D6452'; sb.textContent = it.size; tp.appendChild(sb);
