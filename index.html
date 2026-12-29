@@ -1220,6 +1220,9 @@ html,body,button,input,select,textarea{
 
 
 .my-photo-add{border:none !important;outline:none !important;background:#F5EFE6 !important;color:#5D473B !important;font-weight:700 !important;box-shadow:none !important}
+
+#folderChips{justify-content:space-between !important;gap:8px !important}
+#folderChips .chip{width:44px !important;height:44px !important;min-width:44px !important;flex:0 0 44px !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1278,7 +1281,6 @@ html,body,button,input,select,textarea{
       <button class="chip folder on" type="button" data-folder="전체" title="전체" aria-label="전체"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
       <button class="chip folder" type="button" data-folder="빵집" title="빵집" aria-label="빵집"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 15.2c1.2-4.6 5.2-7.8 8.8-7.8s7.6 3.2 8.8 7.8c.2.8-.4 1.5-1.2 1.4-2.1-.3-3.5-1.1-4.8-1.9-1.8-.9-3.8-.9-5.6 0-1.3.8-2.7 1.6-4.8 1.9-.8.1-1.4-.6-1.2-1.4z" fill="#F6D5A6"/><path d="M9.4 8.1l-.5 6.4M14.6 8.1l.5 6.4M6.6 10.6l-.1 4.6M17.4 10.6l.1 4.6"/></svg></button>
       <button class="chip folder" type="button" data-folder="디저트집" title="디저트집" aria-label="디저트집"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5h16v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6.5z" fill="#FDE3E8"/><path d="M4 11.5L13.5 7l6.5 4.5" fill="#FFF7EE"/><path d="M4 15.2h16" stroke="#E08B9B"/><circle cx="12.5" cy="6.2" r="1.8" fill="#F07C8D" stroke="#A64D5E"/></svg></button>
-      <button class="chip folder" type="button" data-folder="빵·디저트" title="빵·디저트" aria-label="빵·디저트"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 15.2c1.2-4.6 5.2-7.8 8.8-7.8s7.6 3.2 8.8 7.8c.2.8-.4 1.5-1.2 1.4-2.1-.3-3.5-1.1-4.8-1.9-1.8-.9-3.8-.9-5.6 0-1.3.8-2.7 1.6-4.8 1.9-.8.1-1.4-.6-1.2-1.4z" fill="#F6D5A6"/><path d="M9.4 8.1l-.5 6.4M14.6 8.1l.5 6.4M6.6 10.6l-.1 4.6M17.4 10.6l.1 4.6"/></svg><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5h16v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6.5z" fill="#FDE3E8"/><path d="M4 11.5L13.5 7l6.5 4.5" fill="#FFF7EE"/><path d="M4 15.2h16" stroke="#E08B9B"/><circle cx="12.5" cy="6.2" r="1.8" fill="#F07C8D" stroke="#A64D5E"/></svg></button>
       <button class="chip folder" type="button" data-folder="카페" title="카페" aria-label="카페"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h11v6.2a4.8 4.8 0 0 1-4.8 4.8H9.8A4.8 4.8 0 0 1 5 15.7V9.5z" fill="#F3E2CE"/><path d="M16 11h1.6a2.4 2.4 0 0 1 0 4.8H16"/><path d="M8.5 6.3c0-1 .7-1.4.7-2.2M12.2 6.3c0-1 .7-1.4.7-2.2"/></svg></button>
       <button class="chip folder hot" type="button" data-folder="겟팅" title="빵겟팅" aria-label="빵겟팅"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.6a1.9 1.9 0 0 0 0 3.8v1.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-1.6a1.9 1.9 0 0 0 0-3.8V8.5z" fill="#FFE6C4"/><path d="M14.2 6.8v10.4" stroke-dasharray="1.8 2" stroke="#B27646"/></svg></button>
       <button class="chip folder" type="button" id="chipPopupGo" data-folder="팝업" title="진행 중인 팝업" aria-label="진행 중인 팝업"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2" fill="#FFE7CC"/><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 7.5v2.5H3V7.5z" fill="#FFF2E1"/><path d="M12 6v14" stroke="#E07B8C" stroke-width="2"/><path d="M12 6c-1.2-2.2-4.4-2.5-4.4-.5C7.6 7 10.6 6.8 12 6zm0 0c1.2-2.2 4.4-2.5 4.4-.5C16.4 7 13.4 6.8 12 6z" fill="#F8CDD4" stroke="#C96476"/></svg></button>
@@ -1719,10 +1721,33 @@ html,body,button,input,select,textarea{
     mk('전체', null);
     TYPE_FILTERS.forEach(function(t){ mk(t, t); });
   })();
+  state.folders = state.folders || [];
+  function syncFolderChips(){
+    var allBtns = document.querySelectorAll('#folderChips .chip');
+    Array.prototype.forEach.call(allBtns, function(x){
+      var f = x.getAttribute('data-folder');
+      if(f === '전체') x.classList.toggle('on', state.folder === '전체' && !state.folders.length);
+      else if(f === '팝업') x.classList.toggle('on', state.folder === '팝업');
+      else x.classList.toggle('on', state.folders.indexOf(f) >= 0);
+    });
+  }
   Array.prototype.forEach.call(document.querySelectorAll('#folderChips .chip'), function(c){
     c.addEventListener('click', function(){
-      state.folder = c.getAttribute('data-folder');
-      Array.prototype.forEach.call(document.querySelectorAll('#folderChips .chip'), function(x){ x.classList.toggle('on', x === c); });
+      var f = c.getAttribute('data-folder');
+      if(f === '전체'){
+        state.folders = [];
+        state.folder = '전체'; state.folders = [];
+      } else if(f === '팝업'){
+        state.folders = [];
+        state.folder = '팝업';
+      } else {
+        if(state.folder === '팝업') state.folders = [];
+        var idx = state.folders.indexOf(f);
+        if(idx >= 0) state.folders.splice(idx, 1);
+        else state.folders.push(f);
+        state.folder = state.folders.length ? '멀티' : '전체';
+      }
+      syncFolderChips();
       applyFilters();
     });
   });
@@ -1760,7 +1785,7 @@ html,body,button,input,select,textarea{
     qTimer = setTimeout(function(){ state.q = qEl.value.trim().toLowerCase(); applyFilters(); }, 160);
   });
   $('resetBtn').addEventListener('click', function(){
-    state.folder = '전체'; state.region = null; state.district = null; state.q = ''; state.type = null; state.price = null; state.size = null; state.status = '전체';
+    state.folder = '전체'; state.folders = []; state.region = null; state.district = null; state.q = ''; state.type = null; state.price = null; state.size = null; state.status = '전체';
     qEl.value = '';
     Array.prototype.forEach.call(document.querySelectorAll('#folderChips .chip'), function(x){ x.classList.toggle('on', x.getAttribute('data-folder') === '전체'); });
     Array.prototype.forEach.call(document.querySelectorAll('#priceChips .chip'), function(x){ x.classList.toggle('on', x.getAttribute('data-price') === '전체'); });
@@ -1828,11 +1853,21 @@ html,body,button,input,select,textarea{
   }
   function visitOf(id){ return escStore.get('visit_' + id); }
   function match(it){
-    if(state.folder === '빵집' && it.folder !== '빵집' && it.folder !== '빵·디저트') return false;
-    if(state.folder === '디저트집' && it.folder !== '디저트집' && it.folder !== '빵·디저트') return false;
-    if(state.folder === '빵·디저트' && it.folder !== '빵·디저트') return false;
-    if(state.folder === '카페' && !it.isCafe) return false;
-    if(state.folder === '겟팅' && !it.bg) return false;
+    if(state.folders && state.folders.length){
+      var _hasB = state.folders.indexOf('빵집') >= 0;
+      var _hasD = state.folders.indexOf('디저트집') >= 0;
+      var _hasC = state.folders.indexOf('카페') >= 0;
+      var _hasG = state.folders.indexOf('겟팅') >= 0;
+      if(_hasB && _hasD){
+        if(it.folder !== '빵·디저트') return false;
+      } else if(_hasB){
+        if(it.folder !== '빵집' && it.folder !== '빵·디저트') return false;
+      } else if(_hasD){
+        if(it.folder !== '디저트집' && it.folder !== '빵·디저트') return false;
+      }
+      if(_hasC && !it.isCafe) return false;
+      if(_hasG && !it.bg) return false;
+    }
     if(state.region && it._area !== state.region && it.region !== state.region) return false;
     if(state.district && !((it.district || '').indexOf(state.district) >= 0)) return false;
     if(state.type && !matchBreadCat(it, state.type)) return false;
