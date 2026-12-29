@@ -1203,6 +1203,20 @@ html,body,button,input,select,textarea{
 #mpLbClose,#galModalClose,.mp-del{display:flex !important;align-items:center !important;justify-content:center !important;padding:0 !important;line-height:0 !important}
 
 .nmap-pin.pop .pin-dday{font-size:8.5px;font-weight:800;opacity:.92;margin-left:2px;background:rgba(255,255,255,.24);padding:1px 4px;border-radius:999px}
+
+/* === Borderless + 사진 추가 button & safe no-photo spacing for × / ♡ / 🐾 === */
+.mp-add-btn,#mpAddBtn,.mp-btn,label[for="mpFileInput"]{
+  border:none !important;
+  outline:none !important;
+  box-shadow:none !important;
+  background:#F5EFE6 !important;
+  color:#5D473B !important;
+  font-weight:700 !important;
+}
+#sheet .sh-photo.hidden + div{
+  padding-top:58px !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
