@@ -451,6 +451,19 @@ body.saved-tab .popup-page{display:none !important}
 #pageTabs{display:flex !important;flex-wrap:nowrap !important;gap:6px !important}
 #pageTabs .page-tab{flex:1 1 0 !important;min-width:0 !important;white-space:nowrap !important;padding:8px 4px !important;justify-content:center !important}
 
+
+/* === 1~4 Design Polish === */
+.cbody .tags{display:flex !important;flex-wrap:nowrap !important;overflow:hidden !important;gap:4px !important}
+.cbody .tags .tag{flex:0 0 auto !important;white-space:nowrap !important}
+.thumb-col{flex:0 0 82px !important;width:82px !important}
+.thumb-col .thumb{width:72px !important;height:72px !important;flex:0 0 72px !important;border-radius:14px !important}
+.cname .heart-btn,.cname .foot-btn{border-color:transparent !important;background:rgba(244,239,233,0.6) !important;width:30px !important;height:30px !important}
+.cname .heart-btn.on{background:#FFE9EE !important;border-color:#F0A6B6 !important}
+.cname .foot-btn.on{background:#E7F2EC !important;border-color:#9CC8B0 !important}
+#topBtn,.to-top,.scroll-top{width:40px !important;height:40px !important;right:14px !important;bottom:18px !important;opacity:.82 !important;box-shadow:0 4px 14px rgba(78,52,46,.14) !important}
+/* When popup chip is active on main page, keep list visible to show popup cards */
+body.popup-tab .list{display:flex !important;flex-direction:column !important;gap:10px !important}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -501,7 +514,7 @@ body.saved-tab .popup-page{display:none !important}
       <button class="chip folder" type="button" data-folder="빵·디저트" title="빵·디저트" aria-label="빵·디저트"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 15.2c1.2-4.6 5.2-7.8 8.8-7.8s7.6 3.2 8.8 7.8c.2.8-.4 1.5-1.2 1.4-2.1-.3-3.5-1.1-4.8-1.9-1.8-.9-3.8-.9-5.6 0-1.3.8-2.7 1.6-4.8 1.9-.8.1-1.4-.6-1.2-1.4z" fill="#F6D5A6"/><path d="M9.4 8.1l-.5 6.4M14.6 8.1l.5 6.4M6.6 10.6l-.1 4.6M17.4 10.6l.1 4.6"/></svg><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5h16v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6.5z" fill="#FDE3E8"/><path d="M4 11.5L13.5 7l6.5 4.5" fill="#FFF7EE"/><path d="M4 15.2h16" stroke="#E08B9B"/><circle cx="12.5" cy="6.2" r="1.8" fill="#F07C8D" stroke="#A64D5E"/></svg></button>
       <button class="chip folder" type="button" data-folder="카페" title="카페" aria-label="카페"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h11v6.2a4.8 4.8 0 0 1-4.8 4.8H9.8A4.8 4.8 0 0 1 5 15.7V9.5z" fill="#F3E2CE"/><path d="M16 11h1.6a2.4 2.4 0 0 1 0 4.8H16"/><path d="M8.5 6.3c0-1 .7-1.4.7-2.2M12.2 6.3c0-1 .7-1.4.7-2.2"/></svg></button>
       <button class="chip folder hot" type="button" data-folder="겟팅" title="빵겟팅" aria-label="빵겟팅"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.6a1.9 1.9 0 0 0 0 3.8v1.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-1.6a1.9 1.9 0 0 0 0-3.8V8.5z" fill="#FFE6C4"/><path d="M14.2 6.8v10.4" stroke-dasharray="1.8 2" stroke="#B27646"/></svg></button>
-      <button class="chip folder" type="button" id="chipPopupGo" title="진행 중인 팝업" aria-label="진행 중인 팝업"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2" fill="#FFE7CC"/><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 7.5v2.5H3V7.5z" fill="#FFF2E1"/><path d="M12 6v14" stroke="#E07B8C" stroke-width="2"/><path d="M12 6c-1.2-2.2-4.4-2.5-4.4-.5C7.6 7 10.6 6.8 12 6zm0 0c1.2-2.2 4.4-2.5 4.4-.5C16.4 7 13.4 6.8 12 6z" fill="#F8CDD4" stroke="#C96476"/></svg></button>
+      <button class="chip folder" type="button" id="chipPopupGo" data-folder="팝업" title="진행 중인 팝업" aria-label="진행 중인 팝업"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2" fill="#FFE7CC"/><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 7.5v2.5H3V7.5z" fill="#FFF2E1"/><path d="M12 6v14" stroke="#E07B8C" stroke-width="2"/><path d="M12 6c-1.2-2.2-4.4-2.5-4.4-.5C7.6 7 10.6 6.8 12 6zm0 0c1.2-2.2 4.4-2.5 4.4-.5C16.4 7 13.4 6.8 12 6z" fill="#F8CDD4" stroke="#C96476"/></svg></button>
     </div>
   <section class="nmap-wrap" id="nmapWrap" aria-label="실제 네이버 지도">
     <div class="nmap-bar">
@@ -1072,11 +1085,21 @@ body.saved-tab .popup-page{display:none !important}
     var isPop = (state.folder === '팝업');
     document.body.classList.toggle('popup-tab', isPop);
     if(isPop){
-      ctl.classList.add('popup-mode');
+      ctl.classList.remove('popup-mode');
       filtered = [];
       state.limit = PAGE;
       listEl.textContent = '';
-      renderPopups();
+      var _plist = POPUPS.filter(function(p){
+        if(popStatus(p).rank >= 3) return false;
+        if(!state.q) return true;
+        var _hay = [p.title, p.brand, p.venue, p.menu, p.price, p.how, p.note, p.region].join(' ').toLowerCase();
+        return _hay.indexOf(state.q) >= 0;
+      }).slice().sort(popSort);
+      if(typeof resCount !== 'undefined' && resCount) resCount.textContent = '진행 중인 팝업 ' + _plist.length + '건';
+      var _rc = document.getElementById('resultCount'); if(_rc) _rc.textContent = '진행 중인 팝업 ' + _plist.length + '건';
+      _plist.forEach(function(p){ if(typeof makePopCard === 'function') listEl.appendChild(makePopCard(p)); });
+      var _mb = document.getElementById('moreBtn'); if(_mb) _mb.style.display = 'none';
+      if(window.__syncNaverMap) window.__syncNaverMap();
       return;
     }
     ctl.classList.remove('popup-mode');
@@ -1317,7 +1340,7 @@ body.saved-tab .popup-page{display:none !important}
     thumbIcons.style.cssText = 'display:inline-flex;align-items:center;gap:2px;width:auto;flex:0 0 auto';
     meta.appendChild(thumbIcons);
     var metaTxt = document.createElement('span');
-    metaTxt.textContent = it.region + ' · ' + it.district + (it.category ? ' · ' + it.category : '');
+    metaTxt.textContent = [it.region, it.district].filter(Boolean).join(' · ');
     meta.appendChild(metaTxt);
     body.appendChild(meta);
 
@@ -1477,7 +1500,7 @@ body.saved-tab .popup-page{display:none !important}
     shFolder.innerHTML = folderIcon(it) + (it.bg ? '<svg class="cat-ic" style="width:14px;height:14px;vertical-align:-2px;margin-left:2px" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" title="빵겟팅"><path d="M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.6a1.9 1.9 0 0 0 0 3.8v1.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-1.6a1.9 1.9 0 0 0 0-3.8V8.5z" fill="#FFE6C4"/><path d="M14.2 6.8v10.4" stroke-dasharray="1.8 2" stroke="#B27646"/></svg>' : '');
     shFolder.className = 'badge ico';
     shFolder.title = (it.folder || '') + (it.isCafe ? ' · 카페' : '');
-    shMeta.textContent = it.region + ' · ' + it.district + (it.category ? ' · ' + it.category : '');
+    shMeta.textContent = [it.region, it.district].filter(Boolean).join(' · ');
     shAddress.textContent = '📍 ' + it.address;
     if(it.photoUrl){
       shPhotoBox.classList.remove('hidden');
@@ -1808,14 +1831,14 @@ body.saved-tab .popup-page{display:none !important}
       }
     }
     window.__syncNaverMap = function(){
-      var target = (state.folder === '팝업') ? DATA : filtered;
+      var target = (state.folder === '팝업') ? [] : filtered;
       syncNaverMarkers(target, Boolean(state.region || state.district || state.q));
     };
     var _idleTimer = null;
     naver.maps.Event.addListener(nMap, 'idle', function(){
       if(_idleTimer) clearTimeout(_idleTimer);
       _idleTimer = setTimeout(function(){
-      var target = (state.folder === '팝업') ? DATA : filtered;
+      var target = (state.folder === '팝업') ? [] : filtered;
         syncNaverMarkers(target, false);
       }, 80);
     });
@@ -1989,12 +2012,12 @@ body.saved-tab .popup-page{display:none !important}
       body.appendChild(nr);
 
       var meta = document.createElement('div'); meta.className = 'cmeta';
-      meta.textContent = [it.region, it.district, it.category].filter(Boolean).join(' · ');
+      meta.textContent = [it.region, it.district].filter(Boolean).join(' · ');
       body.appendChild(meta);
 
       if(it.breadTypes && it.breadTypes.length){
         var tg = document.createElement('div'); tg.className = 'tags';
-        it.breadTypes.slice(0,4).forEach(function(t){ var sp=document.createElement('span'); sp.className='tag'; sp.textContent=t; tg.appendChild(sp); });
+        it.breadTypes.slice(0,3).forEach(function(t){ var sp=document.createElement('span'); sp.className='tag'; sp.textContent=t; tg.appendChild(sp); });
         body.appendChild(tg);
       }
       card.appendChild(body);
@@ -2026,7 +2049,6 @@ body.saved-tab .popup-page{display:none !important}
     if(isSaved) renderSaved();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  var _cpg = document.getElementById('chipPopupGo'); if(_cpg) _cpg.addEventListener('click', function(){ setPage('popup'); });
   tabs.addEventListener('click', function(ev){
     var b = ev.target.closest('.page-tab');
     if(!b) return;
