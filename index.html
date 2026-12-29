@@ -1404,7 +1404,7 @@ html,body,button,input,select,textarea{
       <div style="margin-top:8px"><textarea class="memo" id="shMemo" placeholder="나만의 메모 (예: 소금빵 웨이팅, 재방문 의사…)"></textarea><div class="memo-hint" id="shMemoHint"></div></div>
       <div class="my-photos-wrap">
         <div class="my-photos-head">
-          <span class="my-photos-lbl" id="myPhotosLbl">내 빵 사진</span>
+          <span class="my-photos-lbl" id="myPhotosLbl">사진</span>
           <label class="my-photo-add">+ 사진 추가<input type="file" id="myPhotoInput" accept="image/*" multiple hidden></label>
         </div>
         <div class="my-photo-grid" id="myPhotoGrid"></div>
@@ -2970,17 +2970,17 @@ html,body,button,input,select,textarea{
   function renderFor(shopId){
     activeShopId = shopId;
     grid.textContent = '';
-    if(lbl) lbl.textContent = '내 빵 사진';
+    if(lbl) lbl.textContent = '사진';
     if(!shopId) return;
     getPhotos(shopId).then(function(list){
       if(activeShopId !== shopId) return;
-      if(lbl) lbl.textContent = list.length ? ('내 빵 사진 (' + list.length + ')') : '내 빵 사진';
+      if(lbl) lbl.textContent = list.length ? ('내 빵 사진 (' + list.length + ')') : '사진';
       grid.textContent = '';
       list.forEach(function(src, idx){
         var item = document.createElement('div');
         item.className = 'mp-item';
         var im = document.createElement('img');
-        im.src = src; im.alt = '내 빵 사진 ' + (idx + 1);
+        im.src = src; im.alt = '사진 ' + (idx + 1);
         item.appendChild(im);
         item.addEventListener('click', function(){
           if(lb && lbImg){ lbImg.src = src; lb.hidden = false; }
@@ -3123,7 +3123,7 @@ html,body,button,input,select,textarea{
       card.className = 'gm-card';
       var img = document.createElement('img');
       img.src = p.src;
-      img.alt = (shop.name || '내 빵 사진');
+      img.alt = (shop.name || '사진');
       img.loading = 'lazy';
       card.appendChild(img);
       var meta = document.createElement('div');
@@ -3184,7 +3184,7 @@ html,body,button,input,select,textarea{
         tile.className = 'dg-tile';
         var img = document.createElement('img');
         img.src = p.src;
-        img.alt = shop.name || '내 빵 사진';
+        img.alt = shop.name || '사진';
         tile.appendChild(img);
         if(shop.name){
           var cap = document.createElement('div');
