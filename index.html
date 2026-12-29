@@ -455,7 +455,7 @@ body.saved-tab .more-wrap{display:none !important}
     </div>
     <div id="naverLiveMap"></div>
   </section>
-  <details class="map-drawer" id="mapDrawer"><summary><span>🗺️</span><span>전국 · 세부 지역 지도</span><span class="md-caret">▾</span></summary>
+  <details class="map-drawer" id="mapDrawer"><summary><span>🗺️</span><span>전국 지도</span><span class="md-caret">▾</span></summary>
   <section class="map-card" aria-label="지역별 지도">
     <div class="map-view active" id="viewKorea">
       <div class="map-inner">
@@ -720,7 +720,7 @@ body.saved-tab .more-wrap{display:none !important}
   var areaCounts = {};
   DATA.forEach(function(it){ areaCounts[it._area] = (areaCounts[it._area] || 0) + 1; });
 
-  var mapCard = $('viewKorea');
+  var mapCard = ($('viewKorea') && $('viewKorea').querySelector('.map-inner')) || $('viewKorea');
   Array.prototype.forEach.call(mapCard.querySelectorAll('.pin'), function(el){ el.remove(); });
   Object.keys(AREA_POS).forEach(function(area){
     var cnt = areaCounts[area] || 0;
