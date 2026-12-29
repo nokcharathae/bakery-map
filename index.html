@@ -1906,7 +1906,7 @@ html,body,button,input,select,textarea{
         (state.folders && state.folders.length) ||
         (state.folder && state.folder !== '전체') ||
         state.region || state.district || state.type || state.price || state.size ||
-        state.status || (state.q && String(state.q).trim())
+        (state.status && state.status !== '전체') || (state.q && String(state.q).trim())
       );
       _rb.classList.toggle('is-idle', !_hasF);
       _rb.disabled = !_hasF;
