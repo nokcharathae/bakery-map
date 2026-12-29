@@ -404,7 +404,7 @@ body.saved-tab .more-wrap{display:none !important}
 <div class="app">
   <div class="top">
     <div class="brand"><span class="logo">🥐</span><h1 style="display:none">전국 빵지도</h1></div>
-    <p class="stats">빵집 <b>602</b> · 디저트집 <b>522</b> · 빵·디저트 <b>959</b> · 총 <b>2083</b>곳<br>상세 조사 <b id="enrStat">0</b> · 🔥 빵겟팅 <b id="bgStat">0</b> · 🎪 팝업 <b id="popStat">0</b></p>
+    <p class="stats">빵집 <b>602</b> · 디저트집 <b>522</b> · 빵·디저트 <b>959</b> · 총 <b>2083</b>곳<br>상세 조사 <b id="enrStat">0</b> · 🎟️ 빵겟팅 <b id="bgStat">0</b> · 🎁 팝업 <b id="popStat">0</b></p>
   </div>
 
   <nav class="page-tabs" id="pageTabs" aria-label="페이지 전환">
@@ -534,7 +534,7 @@ body.saved-tab .more-wrap{display:none !important}
   <p class="foot">데이터: 네이버 지도 저장 빵·디저트 531곳 (중복 0, 2026.12 기준).<br>
   상세 정보(빵 종류·가격대·규모·영업시간·후기)는 공개 리뷰와 지도 정보를 확인해 정리한 내용이라 방문 전에 달라질 수 있어요.<br>
   ‘상세 미확인’으로 표시된 곳은 아직 조사하지 않은 곳이에요.<br>
-  🎪 팝업 정보는 2026.12.29 기준 공개 자료로 확인한 내용이며, 매일 오전 10시에 업데이트돼요.</p>
+  🎁 팝업 정보는 2026.12.29 기준 공개 자료로 확인한 내용이며, 매일 오전 10시에 업데이트돼요.</p>
 </div>
 
 <div class="backdrop hidden" id="backdrop"></div>
@@ -1001,7 +1001,7 @@ body.saved-tab .more-wrap{display:none !important}
   }
 
 
-  /* ---- popups: collapsible card drawer + 🎪 팝업 tab ---- */
+  /* ---- popups: collapsible card drawer + 🎁 팝업 tab ---- */
   function popDays(p){
     if(!p.end) return null;
     return Math.round((new Date(p.end + 'T00:00:00') - new Date(POPUP_BASE + 'T00:00:00')) / 86400000);
@@ -1612,7 +1612,7 @@ body.saved-tab .more-wrap{display:none !important}
         var cls = it.bg ? 'bg' : (it.enriched ? 'enr' : '');
         var pinName = String(it.name || '');
         var iconHtml = showLabel
-          ? '<div class="nmap-pin ' + cls + '">' + (it.bg ? '🔥' : '🥐') + ' ' + pinName.replace(/</g,'&lt;') + '</div>'
+          ? '<div class="nmap-pin ' + cls + '">' + (it.bg ? '🎟️' : '🥐') + ' ' + pinName.replace(/</g,'&lt;') + '</div>'
           : '<div style="width:9px;height:9px;border-radius:999px;background:' + (it.bg ? '#E06B3D' : (it.enriched ? '#4B8B62' : '#B98359')) + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)"></div>';
         var mk = new naver.maps.Marker({
           position: pos,
