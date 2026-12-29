@@ -1620,7 +1620,7 @@ html,body,button,input,select,textarea{
       <div class="my-photos-wrap">
         <div class="my-photos-head">
           <span class="my-photos-lbl" id="myPhotosLbl">사진</span>
-          <label class="my-photo-add">+ 사진 추가<input type="file" id="myPhotoInput" accept="image/*" multiple hidden></label>
+          <label class="my-photo-add">+ 사진 추가<input type="file" id="myPhotoInput" accept="image/*" multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px"></label>
         </div>
         <div class="my-photo-grid" id="myPhotoGrid"></div>
       </div>
@@ -3248,15 +3248,36 @@ html,body,button,input,select,textarea{
 
   input.addEventListener('change', function(){
     var files = Array.prototype.slice.call(input.files || []);
-    input.value = '';
-    if(!files.length || !activeShopId) return;
-    var shopId = activeShopId;
-    Promise.all(files.map(compressImage)).then(function(urls){
-      return getPhotos(shopId).then(function(cur){
-        var merged = cur.concat(urls);
-        return savePhotos(shopId, merged).then(function(){ renderFor(shopId); });
+    if(!files.length) return;
+    var shopId = activeShopId || (document.getElementById('sheet') && document.getElementById('sheet').getAttribute('data-shop-id')) || null;
+    if(!shopId){
+      if(lbl) lbl.textContent = '사진 (가게를 다시 열어 주세요)';
+      input.value = '';
+      return;
+    }
+    if(lbl) lbl.textContent = '사진 저장 중…';
+    var okUrls = [];
+    files.reduce(function(p, f){
+      return p.then(function(){
+        return compressImage(f).then(function(u){ if(u) okUrls.push(u); }).catch(function(){});
       });
-    }).catch(function(){});
+    }, Promise.resolve()).then(function(){
+      if(!okUrls.length){
+        if(lbl) lbl.textContent = '사진 (이 파일은 올리지 못했어요)';
+        return;
+      }
+      return getPhotos(shopId).then(function(cur){
+        var merged = (cur || []).concat(okUrls);
+        return savePhotos(shopId, merged).then(function(){
+          renderFor(shopId);
+          window.dispatchEvent(new CustomEvent('bakeryPhotosUpdated', { detail: shopId }));
+        });
+      });
+    }).catch(function(){
+      if(lbl) lbl.textContent = '사진 (저장 오류 · 다시 시도해 주세요)';
+    }).finally(function(){
+      input.value = '';
+    });
   });
 
   if(lb && lbClose){
@@ -3265,7 +3286,11 @@ html,body,button,input,select,textarea{
   }
 
   window.addEventListener('bakerySheetOpened', function(ev){
-    if(ev && ev.detail) renderFor(ev.detail);
+    if(ev && ev.detail){
+      var _sh = document.getElementById('sheet');
+      if(_sh) _sh.setAttribute('data-shop-id', ev.detail);
+      renderFor(ev.detail);
+    }
   });
 })();
 </script>
