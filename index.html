@@ -1223,6 +1223,22 @@ html,body,button,input,select,textarea{
 
 #folderChips{justify-content:space-between !important;gap:8px !important}
 #folderChips .chip{width:44px !important;height:44px !important;min-width:44px !important;flex:0 0 44px !important}
+
+#resetBtn.is-idle,#resetBtn:disabled{
+  background:#F0ECE7 !important;
+  color:#B9ABA0 !important;
+  opacity:.72 !important;
+  pointer-events:none !important;
+  cursor:default !important;
+}
+#resetBtn:not(.is-idle):not(:disabled){
+  background:#EDF3EF !important;
+  color:#3D5E4B !important;
+  opacity:1 !important;
+  pointer-events:auto !important;
+  cursor:pointer !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1884,6 +1900,18 @@ html,body,button,input,select,textarea{
     return true;
   }
   function applyFilters(){
+    var _rb = document.getElementById('resetBtn');
+    if(_rb){
+      var _hasF = !!(
+        (state.folders && state.folders.length) ||
+        (state.folder && state.folder !== '전체') ||
+        state.region || state.district || state.type || state.price || state.size ||
+        state.status || (state.q && String(state.q).trim())
+      );
+      _rb.classList.toggle('is-idle', !_hasF);
+      _rb.disabled = !_hasF;
+    }
+
     var ctl = document.querySelector('.controls');
     var isPop = (state.folder === '팝업');
     document.body.classList.toggle('popup-tab', isPop);
