@@ -852,6 +852,61 @@ body{background:#FBF6F0 !important}
 .gm-name{font-size:13px;font-weight:700;color:#4E342E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-sub{font-size:11px;color:#8B7260;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
+
+/* === Full-bleed rounded-top hero photo + floating bright grabber pill + safe no-photo padding === */
+#sheet{
+  overflow:hidden !important;
+  border-radius:28px 28px 0 0 !important;
+}
+#sheet .sheet-head{
+  position:absolute !important;
+  top:0 !important;
+  left:0 !important;
+  right:0 !important;
+  height:0 !important;
+  min-height:0 !important;
+  padding:0 !important;
+  margin:0 !important;
+  z-index:25 !important;
+  pointer-events:none !important;
+  background:transparent !important;
+  border:none !important;
+}
+#sheet .sheet-head .grab{
+  position:absolute !important;
+  top:10px !important;
+  left:50% !important;
+  transform:translateX(-50%) !important;
+  width:42px !important;
+  height:5px !important;
+  border-radius:999px !important;
+  background:rgba(255,255,255,0.92) !important;
+  box-shadow:0 2px 8px rgba(0,0,0,0.35) !important;
+  display:block !important;
+  margin:0 !important;
+}
+#sheet #sheetClose,#sheet .close-btn{
+  position:absolute !important;
+  top:14px !important;
+  right:14px !important;
+  pointer-events:auto !important;
+}
+#sheet .sheet-body{
+  padding-top:0 !important;
+}
+#sheet .sh-photo:not(.hidden){
+  margin:0 -16px 8px !important;
+  border-radius:28px 28px 0 0 !important;
+  overflow:hidden !important;
+}
+#sheet .sh-photo:not(.hidden) img,#shPhoto{
+  border-radius:28px 28px 0 0 !important;
+  max-height:280px !important;
+}
+#sheet .sh-photo.hidden + div{
+  padding-top:44px !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
