@@ -1369,6 +1369,27 @@ html,body,button,input,select,textarea{
   margin:-8% auto -7% !important;
 }
 
+
+/* === Smooth Pinch-Zoom + Pan + Reset for 동네 선택 Korea Map === */
+#viewKorea{position:relative !important;touch-action:pan-y !important;}
+#viewKorea.is-zoomed{touch-action:none !important;}
+#viewKorea .map-inner{transform-origin:50% 45% !important;will-change:transform;}
+.km-zoom-ctrl{
+  position:absolute;right:10px;bottom:10px;z-index:20;
+  display:flex;flex-direction:column;gap:5px;
+}
+.km-zbtn{
+  width:30px;height:30px;border-radius:50%;
+  border:none;background:rgba(255,252,247,.94);
+  color:#466B56;font-size:16px;font-weight:700;line-height:1;
+  box-shadow:0 2px 8px rgba(45,35,25,.12);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;padding:0;
+}
+.km-zbtn:active{transform:scale(.92);}
+.km-zbtn.reset{font-size:13px;}
+.km-zbtn[hidden]{display:none !important;}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -3415,6 +3436,97 @@ html,body,button,input,select,textarea{
   }
   sheet.addEventListener('touchend', endDrag, { passive: true });
   sheet.addEventListener('touchcancel', endDrag, { passive: true });
+})();
+</script>
+
+
+<script>
+(function(){
+  var box = document.getElementById('viewKorea');
+  if(!box || box.dataset.kmZoomBound) return;
+  box.dataset.kmZoomBound = '1';
+  var inner = box.querySelector('.map-inner');
+  if(!inner) return;
+
+  var scale = 1, tx = 0, ty = 0;
+  var MIN_S = 1, MAX_S = 2.6;
+
+  var ctrl = document.createElement('div');
+  ctrl.className = 'km-zoom-ctrl';
+  ctrl.innerHTML =
+    '<button type="button" class="km-zbtn" id="kmZIn" aria-label="확대">+</button>' +
+    '<button type="button" class="km-zbtn" id="kmZOut" aria-label="축소">−</button>' +
+    '<button type="button" class="km-zbtn reset" id="kmZReset" aria-label="원래 크기" hidden>↺</button>';
+  box.appendChild(ctrl);
+
+  var btnReset = document.getElementById('kmZReset');
+  function clampPan(){
+    if(scale <= 1.01){ tx = 0; ty = 0; return; }
+    var bw = box.clientWidth || 300, bh = box.clientHeight || 300;
+    var maxX = bw * (scale - 1) * 0.55;
+    var maxY = bh * (scale - 1) * 0.55;
+    tx = Math.max(-maxX, Math.min(maxX, tx));
+    ty = Math.max(-maxY, Math.min(maxY, ty));
+  }
+  function apply(){
+    clampPan();
+    inner.style.transform = (scale <= 1.01)
+      ? ''
+      : ('translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')');
+    box.classList.toggle('is-zoomed', scale > 1.01);
+    if(btnReset) btnReset.hidden = (scale <= 1.01);
+  }
+  function setScale(ns){
+    scale = Math.max(MIN_S, Math.min(MAX_S, ns));
+    apply();
+  }
+
+  document.getElementById('kmZIn').addEventListener('click', function(e){
+    e.stopPropagation(); setScale(scale + 0.45);
+  });
+  document.getElementById('kmZOut').addEventListener('click', function(e){
+    e.stopPropagation(); setScale(scale - 0.45);
+  });
+  btnReset.addEventListener('click', function(e){
+    e.stopPropagation(); scale = 1; tx = 0; ty = 0; apply();
+  });
+
+  var startDist = 0, startScale = 1;
+  var dragX = 0, dragY = 0, startTx = 0, startTy = 0, dragging = false;
+  function dist(t0, t1){
+    var dx = t0.clientX - t1.clientX, dy = t0.clientY - t1.clientY;
+    return Math.sqrt(dx*dx + dy*dy);
+  }
+
+  box.addEventListener('touchstart', function(e){
+    if(e.touches.length === 2){
+      startDist = dist(e.touches[0], e.touches[1]);
+      startScale = scale;
+      dragging = false;
+    } else if(e.touches.length === 1 && scale > 1.01){
+      dragging = true;
+      dragX = e.touches[0].clientX;
+      dragY = e.touches[0].clientY;
+      startTx = tx; startTy = ty;
+    }
+  }, { passive: true });
+
+  box.addEventListener('touchmove', function(e){
+    if(e.touches.length === 2 && startDist > 0){
+      e.preventDefault();
+      setScale(startScale * (dist(e.touches[0], e.touches[1]) / startDist));
+    } else if(e.touches.length === 1 && dragging && scale > 1.01){
+      e.preventDefault();
+      tx = startTx + (e.touches[0].clientX - dragX);
+      ty = startTy + (e.touches[0].clientY - dragY);
+      apply();
+    }
+  }, { passive: false });
+
+  box.addEventListener('touchend', function(e){
+    if(e.touches.length < 2) startDist = 0;
+    if(e.touches.length === 0) dragging = false;
+  }, { passive: true });
 })();
 </script>
 
