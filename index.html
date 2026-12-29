@@ -348,6 +348,10 @@ body.saved-tab .result,
 body.saved-tab #list,
 body.saved-tab #moreBtn,
 body.saved-tab .more-wrap{display:none !important}
+
+.thumb-col{flex:0 0 76px;width:76px}
+.thumb-pair{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap;width:100%}
+.thumb-pair .badge{font-size:9.5px;padding:1.5px 4.5px;line-height:1.15;white-space:nowrap}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1151,8 +1155,10 @@ body.saved-tab .more-wrap{display:none !important}
     thumbIcons.appendChild(makeBadge(folderIcon(it), 'ico'));
     if(it.bg){ thumbIcons.appendChild((function(){ var sp=makeBadge(_SVG_TICKET, 'ico'); sp.classList.add('bg-ic'); sp.title='빵겟팅'; sp.setAttribute('aria-label','빵겟팅'); return sp; })()); }
     thumbMeta.appendChild(thumbIcons);
-    if(it.enriched && it.priceLevel){ var plb = makeBadge(priceSym(it.priceLevel), it.priceLevel === '가성비' ? 'sage' : ''); plb.title = it.priceLevel; thumbMeta.appendChild(plb); }
-    if(it.enriched && it.size && it.size !== '미확인'){ var szb = makeBadge(it.size, ''); szb.title = '규모 ' + it.size; szb.style.background='#F4EFE9'; szb.style.color='#7D6452'; thumbMeta.appendChild(szb); }
+    var thumbPair = document.createElement('div'); thumbPair.className = 'thumb-pair';
+    if(it.enriched && it.priceLevel){ var plb = makeBadge(priceSym(it.priceLevel), it.priceLevel === '가성비' ? 'sage' : ''); plb.title = it.priceLevel; thumbPair.appendChild(plb); }
+    if(it.enriched && it.size && it.size !== '미확인'){ var szb = makeBadge(it.size, ''); szb.title = '규모 ' + it.size; szb.style.background='#F4EFE9'; szb.style.color='#7D6452'; thumbPair.appendChild(szb); }
+    if(thumbPair.children.length) thumbMeta.appendChild(thumbPair);
     thumbCol.appendChild(thumbMeta);
     card.appendChild(thumbCol);
 
@@ -1713,12 +1719,14 @@ body.saved-tab .more-wrap{display:none !important}
         thumbCol.appendChild(ph);
       }
       var tm = document.createElement('div'); tm.className = 'thumb-meta';
+      var tp = document.createElement('div'); tp.className = 'thumb-pair';
       if(it.priceLevel){
-        var pb = document.createElement('span'); pb.className = 'badge' + (it.priceLevel === '가성비' ? ' sage' : ''); pb.textContent = (it.priceLevel==='가성비'?'₩':it.priceLevel==='보통'?'₩₩':it.priceLevel==='프리미엄'?'₩₩₩':it.priceLevel); pb.title = it.priceLevel; tm.appendChild(pb);
+        var pb = document.createElement('span'); pb.className = 'badge' + (it.priceLevel === '가성비' ? ' sage' : ''); pb.textContent = (it.priceLevel==='가성비'?'₩':it.priceLevel==='보통'?'₩₩':it.priceLevel==='프리미엄'?'₩₩₩':it.priceLevel); pb.title = it.priceLevel; tp.appendChild(pb);
       }
       if(it.size && it.size !== '미확인'){
-        var sb = document.createElement('span'); sb.className = 'badge'; sb.style.background='#F4EFE9'; sb.style.color='#7D6452'; sb.textContent = it.size; tm.appendChild(sb);
+        var sb = document.createElement('span'); sb.className = 'badge'; sb.style.background='#F4EFE9'; sb.style.color='#7D6452'; sb.textContent = it.size; tp.appendChild(sb);
       }
+      if(tp.children.length) tm.appendChild(tp);
       thumbCol.appendChild(tm);
       card.appendChild(thumbCol);
 
