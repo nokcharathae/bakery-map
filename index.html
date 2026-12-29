@@ -304,6 +304,21 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
 .chip .cat-ic{width:15px;height:15px;display:inline-block;vertical-align:-3px}
 .chip .ui-ic{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-right:2px}
 .chip.folder{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-height:30px}
+
+.frow,.dgrp{display:flex;align-items:center;gap:8px !important;min-width:0}
+.frow.dual{gap:6px 12px !important}
+.flabel,.dgrp .flabel{flex:0 0 46px !important;width:46px;white-space:nowrap;font-size:11px;font-weight:700;color:var(--crust-soft)}
+.thumb-col{display:flex;flex-direction:column;align-items:center;gap:5px;flex:0 0 68px;width:68px}
+.thumb-col .thumb{width:64px;height:64px;flex:0 0 64px}
+.thumb-meta{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%}
+.thumb-icons{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap}
+.thumb-meta .badge{font-size:10px;padding:1.5px 6px;line-height:1.2;white-space:nowrap}
+.thumb-meta .badge.ico{padding:2px 4px;gap:1px}
+.thumb-meta .badge.ico .cat-ic{width:13px;height:13px}
+.cname .heart,.cname .foot{width:26px;height:26px;border:1.5px solid var(--line);background:#fff;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;cursor:pointer;flex:0 0 auto;color:#C8A99A}
+.cname .heart.on{background:#FFEFF2;border-color:#F0B5BF;color:#D95B6E}
+.cname .foot{opacity:1;filter:none;color:#C8B3A7}
+.cname .foot.on{background:#E5F1EA;border-color:#9EC4AF;color:#48755C}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1083,6 +1098,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     card.setAttribute('aria-label', it.name + ' 상세 보기');
 
     var emoji = it.folder === '디저트집' ? '🍰' : (it.folder === '빵·디저트' ? '🥐🍰' : '🥐');
+    var thumbCol = document.createElement('div'); thumbCol.className = 'thumb-col';
     if(it.photoUrl){
       var im = document.createElement('img');
       im.className = 'thumb';
@@ -1095,11 +1111,19 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
         var fb = document.createElement('div'); fb.className = 'thumb ph'; fb.textContent = emoji;
         if(im.parentNode) im.parentNode.replaceChild(fb, im);
       };
-      card.appendChild(im);
+      thumbCol.appendChild(im);
     } else {
       var thumb = document.createElement('div'); thumb.className = 'thumb ph'; thumb.textContent = emoji;
-      card.appendChild(thumb);
+      thumbCol.appendChild(thumb);
     }
+    var thumbMeta = document.createElement('div'); thumbMeta.className = 'thumb-meta';
+    var thumbIcons = document.createElement('div'); thumbIcons.className = 'thumb-icons';
+    thumbIcons.appendChild(makeBadge(folderIcon(it), 'ico'));
+    if(it.bg){ thumbIcons.appendChild((function(){ var sp=makeBadge(_SVG_TICKET, 'ico'); sp.classList.add('bg-ic'); sp.title='빵겟팅'; sp.setAttribute('aria-label','빵겟팅'); return sp; })()); }
+    thumbMeta.appendChild(thumbIcons);
+    if(it.enriched && it.priceLevel){ thumbMeta.appendChild(makeBadge(it.priceLevel, it.priceLevel === '가성비' ? 'sage' : '')); }
+    thumbCol.appendChild(thumbMeta);
+    card.appendChild(thumbCol);
 
     var body = document.createElement('div'); body.className = 'cbody';
     var nameRow = document.createElement('div'); nameRow.className = 'cname';
@@ -1110,9 +1134,7 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'foot-btn' + (visitOf(it.id) === 'done' ? ' on' : ''); fb.innerHTML = _SVG_FOOT_OFF; fb.setAttribute('data-act', 'done'); fb.setAttribute('aria-label', '다녀옴'); fb.title = '다녀옴';
     fb.addEventListener('click', function(ev){ ev.stopPropagation(); toggleVisit(it.id, 'done'); });
     nameRow.appendChild(fb);
-    nameRow.appendChild(makeBadge(folderIcon(it), 'ico'));
-    if(it.bg){ nameRow.appendChild((function(){ var sp=makeBadge(_SVG_TICKET, 'ico'); sp.classList.add('bg-ic'); sp.title='빵겟팅'; sp.setAttribute('aria-label','빵겟팅'); return sp; })()); }
-    if(it.enriched && it.priceLevel){ nameRow.appendChild(makeBadge(it.priceLevel, it.priceLevel === '가성비' ? 'sage' : '')); }
+
     body.appendChild(nameRow);
 
     var meta = document.createElement('div'); meta.className = 'meta';
