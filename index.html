@@ -1201,6 +1201,8 @@ html,body,button,input,select,textarea{
 
 
 #mpLbClose,#galModalClose,.mp-del{display:flex !important;align-items:center !important;justify-content:center !important;padding:0 !important;line-height:0 !important}
+
+.nmap-pin.pop .pin-dday{font-size:8.5px;font-weight:800;opacity:.92;margin-left:2px;background:rgba(255,255,255,.24);padding:1px 4px;border-radius:999px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -2570,9 +2572,22 @@ html,body,button,input,select,textarea{
           if(pp.lat < _sw.lat() - 0.02 || pp.lat > _ne.lat() + 0.02 || pp.lng < _sw.lng() - 0.02 || pp.lng > _ne.lng() + 0.02) continue;
         }
         var pLbl = String(pp.brand || pp.title || '팝업').replace(/</g,'&lt;');
+        var _pd = '';
+        if(pp && pp.end){
+          var _m = String(pp.end).match(/(\d{4})-(\d{2})-(\d{2})/);
+          if(_m){
+            var _now = new Date();
+            var _t0 = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate());
+            var _t1 = new Date(+_m[1], +_m[2]-1, +_m[3]);
+            var _df = Math.round((_t1 - _t0) / 86400000);
+            if(_df === 0) _pd = 'D-DAY';
+            else if(_df > 0) _pd = 'D-' + _df;
+          }
+        }
+        var pLblFull = _pd ? (pLbl + ' ' + _pd) : pLbl;
         var pHtml = showLabel
-          ? '<div class="nmap-pin pop">' + pLbl + '</div>'
-          : '<div class="nmap-dot pop" title="' + pLbl + '"></div>';
+          ? '<div class="nmap-pin pop">' + pLbl + (_pd ? ' <span class="pin-dday">' + _pd + '</span>' : '') + '</div>'
+          : '<div class="nmap-dot pop" title="' + pLblFull + '"></div>';
         var pMk = new naver.maps.Marker({
           position: ppos,
           map: nMap,
