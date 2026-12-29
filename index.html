@@ -325,12 +325,13 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
 .to-top-btn:active{transform:scale(.94)}
 .to-top-btn svg{width:19px;height:19px;display:block}
 
-.page-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#EFE7DC;border-radius:14px;padding:4px;margin:0 0 10px}
+.page-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#EFE7DC;border-radius:14px;padding:4px;margin:0 14px 10px}
+.page-tab .ui-ic{width:18px;height:18px}
 .page-tab{border:0;background:transparent;border-radius:10px;padding:8px 6px;font-family:inherit;font-size:13px;font-weight:700;color:#7C6250;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent}
 .page-tab.on{background:#FFFDF9;color:#4A2F1E;box-shadow:0 2px 6px rgba(74,47,30,.09)}
 .page-tab .pt-cnt{font-size:11px;font-weight:800;color:#8D6E59;background:#F3E9DC;padding:1px 6px;border-radius:999px;line-height:1.25}
 .page-tab.on .pt-cnt{background:#FFE9D6;color:#6E4325}
-.saved-page{display:flex;flex-direction:column;gap:10px;padding-bottom:32px}
+.saved-page{display:flex;flex-direction:column;gap:10px;padding:0 14px 32px}
 .saved-page[hidden]{display:none !important}
 .saved-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 4px}
 .saved-title{font-size:15px;font-weight:800;color:#4A2F1E;display:inline-flex;align-items:center;gap:6px}
@@ -363,9 +364,9 @@ body.saved-tab .more-wrap{display:none !important}
   </div>
 
   <nav class="page-tabs" id="pageTabs" aria-label="페이지 전환">
-    <button type="button" class="page-tab on" data-page="all">전체</button>
-    <button type="button" class="page-tab" data-page="want"><svg class="ui-ic" viewBox="0 0 24 24" fill="#F07C8D" stroke="#D95B6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg><span>찜</span><span class="pt-cnt" id="tabCntWant">0</span></button>
-    <button type="button" class="page-tab" data-page="done"><svg class="ui-ic" viewBox="0 0 24 24" fill="#77AA8E" stroke="#48755C" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.2" cy="13.8" rx="2.4" ry="3.8" transform="rotate(-12 8.2 13.8)"/><circle cx="6.2" cy="7.6" r=".95" fill="#48755C" stroke="none"/><circle cx="8.1" cy="6.6" r=".95" fill="#48755C" stroke="none"/><circle cx="9.9" cy="7.4" r=".85" fill="#48755C" stroke="none"/><ellipse cx="15.8" cy="15.8" rx="2.4" ry="3.8" transform="rotate(12 15.8 15.8)"/><circle cx="14.1" cy="9.4" r=".85" fill="#48755C" stroke="none"/><circle cx="15.9" cy="8.6" r=".95" fill="#48755C" stroke="none"/><circle cx="17.8" cy="9.6" r=".95" fill="#48755C" stroke="none"/></svg><span>다녀옴</span><span class="pt-cnt" id="tabCntDone">0</span></button>
+    <button type="button" class="page-tab on" data-page="all" title="전체" aria-label="전체"><svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="#6B4A35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5l5.5-2.2 6 2.2 5.5-2.2v13.2l-5.5 2.2-6-2.2-5.5 2.2V6.5z" fill="#E8F1E4"/><path d="M9 4.3v13.2M15 6.5v13.2"/></svg></button>
+    <button type="button" class="page-tab" data-page="want" title="찜" aria-label="찜"><svg class="ui-ic" viewBox="0 0 24 24" fill="#F07C8D" stroke="#D95B6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg><span class="pt-cnt" id="tabCntWant">0</span></button>
+    <button type="button" class="page-tab" data-page="done" title="다녀옴" aria-label="다녀옴"><svg class="ui-ic" viewBox="0 0 24 24" fill="#77AA8E" stroke="#48755C" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.2" cy="13.8" rx="2.4" ry="3.8" transform="rotate(-12 8.2 13.8)"/><circle cx="6.2" cy="7.6" r=".95" fill="#48755C" stroke="none"/><circle cx="8.1" cy="6.6" r=".95" fill="#48755C" stroke="none"/><circle cx="9.9" cy="7.4" r=".85" fill="#48755C" stroke="none"/><ellipse cx="15.8" cy="15.8" rx="2.4" ry="3.8" transform="rotate(12 15.8 15.8)"/><circle cx="14.1" cy="9.4" r=".85" fill="#48755C" stroke="none"/><circle cx="15.9" cy="8.6" r=".95" fill="#48755C" stroke="none"/><circle cx="17.8" cy="9.6" r=".95" fill="#48755C" stroke="none"/></svg><span class="pt-cnt" id="tabCntDone">0</span></button>
   </nav>
   <section class="saved-page" id="savedPage" hidden>
     <div class="saved-head">
