@@ -1397,6 +1397,18 @@ html,body,button,input,select,textarea{
 #regZoomInner{position:relative;width:100%;transform-origin:50% 50%;will-change:transform;}
 #regZoomInner img{width:100%;height:auto;display:block;}
 
+
+/* === Smooth Pinch-Zoom + Pan + Reset for Seoul District Map (#seoulStage) === */
+#seoulZoomViewport{
+  position:relative;overflow:hidden;border-radius:16px;
+  touch-action:pan-y;
+}
+#seoulZoomViewport.is-zoomed{touch-action:none !important;}
+#seoulZoomInner{
+  position:relative;width:100%;
+  transform-origin:50% 50%;will-change:transform;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -3638,6 +3650,113 @@ html,body,button,input,select,textarea{
     }
   }, { passive: false });
   wrap.addEventListener('touchend', function(e){
+    if(e.touches.length < 2) startDist = 0;
+    if(e.touches.length === 0) dragging = false;
+  }, { passive: true });
+})();
+</script>
+
+
+<script>
+(function(){
+  var stage = document.getElementById('seoulStage');
+  if(!stage || stage.dataset.seoulZoomBound) return;
+  stage.dataset.seoulZoomBound = '1';
+
+  var head = stage.querySelector('.reg-zoom-head');
+  var viewport = document.createElement('div');
+  viewport.id = 'seoulZoomViewport';
+  var inner = document.createElement('div');
+  inner.id = 'seoulZoomInner';
+
+  // Move everything EXCEPT .reg-zoom-head into #seoulZoomInner so map + 25 district labels scale locked together!
+  var kids = Array.prototype.slice.call(stage.children);
+  kids.forEach(function(el){
+    if(el !== head) inner.appendChild(el);
+  });
+  viewport.appendChild(inner);
+  stage.appendChild(viewport);
+
+  var scale = 1, tx = 0, ty = 0;
+  var MIN_S = 1, MAX_S = 2.8;
+
+  var ctrl = document.createElement('div');
+  ctrl.className = 'km-zoom-ctrl';
+  ctrl.innerHTML =
+    '<button type="button" class="km-zbtn" id="slZIn" aria-label="확대">+</button>' +
+    '<button type="button" class="km-zbtn" id="slZOut" aria-label="축소">−</button>' +
+    '<button type="button" class="km-zbtn reset" id="slZReset" aria-label="원래 크기" hidden>↺</button>';
+  viewport.appendChild(ctrl);
+
+  var btnReset = document.getElementById('slZReset');
+  function clampPan(){
+    if(scale <= 1.01){ tx = 0; ty = 0; return; }
+    var bw = viewport.clientWidth || 300, bh = viewport.clientHeight || 300;
+    var maxX = bw * (scale - 1) * 0.55;
+    var maxY = bh * (scale - 1) * 0.55;
+    tx = Math.max(-maxX, Math.min(maxX, tx));
+    ty = Math.max(-maxY, Math.min(maxY, ty));
+  }
+  function apply(){
+    clampPan();
+    inner.style.transform = (scale <= 1.01)
+      ? ''
+      : ('translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')');
+    viewport.classList.toggle('is-zoomed', scale > 1.01);
+    if(btnReset) btnReset.hidden = (scale <= 1.01);
+  }
+  function resetZoom(){ scale = 1; tx = 0; ty = 0; apply(); }
+  function setScale(ns){ scale = Math.max(MIN_S, Math.min(MAX_S, ns)); apply(); }
+
+  document.getElementById('slZIn').addEventListener('click', function(e){ e.stopPropagation(); setScale(scale + 0.45); });
+  document.getElementById('slZOut').addEventListener('click', function(e){ e.stopPropagation(); setScale(scale - 0.45); });
+  btnReset.addEventListener('click', function(e){ e.stopPropagation(); resetZoom(); });
+
+  var backBtn = document.getElementById('seoulBackBtn');
+  if(backBtn) backBtn.addEventListener('click', resetZoom);
+
+  // Move any later dynamically injected nodes (except head & viewport) into #seoulZoomInner
+  var mo = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      m.addedNodes.forEach(function(node){
+        if(node.nodeType === 1 && node !== head && node !== viewport && !viewport.contains(node)){
+          inner.appendChild(node);
+        }
+      });
+    });
+  });
+  mo.observe(stage, { childList: true });
+
+  var startDist = 0, startScale = 1;
+  var dragX = 0, dragY = 0, startTx = 0, startTy = 0, dragging = false;
+  function dist(t0, t1){
+    var dx = t0.clientX - t1.clientX, dy = t0.clientY - t1.clientY;
+    return Math.sqrt(dx*dx + dy*dy);
+  }
+  viewport.addEventListener('touchstart', function(e){
+    if(e.touches.length === 2){
+      startDist = dist(e.touches[0], e.touches[1]);
+      startScale = scale;
+      dragging = false;
+    } else if(e.touches.length === 1 && scale > 1.01){
+      dragging = true;
+      dragX = e.touches[0].clientX;
+      dragY = e.touches[0].clientY;
+      startTx = tx; startTy = ty;
+    }
+  }, { passive: true });
+  viewport.addEventListener('touchmove', function(e){
+    if(e.touches.length === 2 && startDist > 0){
+      e.preventDefault();
+      setScale(startScale * (dist(e.touches[0], e.touches[1]) / startDist));
+    } else if(e.touches.length === 1 && dragging && scale > 1.01){
+      e.preventDefault();
+      tx = startTx + (e.touches[0].clientX - dragX);
+      ty = startTy + (e.touches[0].clientY - dragY);
+      apply();
+    }
+  }, { passive: false });
+  viewport.addEventListener('touchend', function(e){
     if(e.touches.length < 2) startDist = 0;
     if(e.touches.length === 0) dragging = false;
   }, { passive: true });
