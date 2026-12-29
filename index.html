@@ -631,7 +631,24 @@ body.saved-tab .more-wrap{display:none !important}
     get: function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
     set: function(k,v){ try{ if(v===null||v===undefined||v==='') localStorage.removeItem(k); else localStorage.setItem(k, String(v)); }catch(e){} }
   };
-  var TYPE_FILTERS = ['소금빵','크루아상·페이스트리','식사빵·샌드위치','구움과자·휘낭시에','케이크·디저트','떡·전통과자','도넛·맘모스'];
+  var TYPE_FILTERS = ['식사빵','간식빵','샌드위치','구움과자','디저트','케이크','떡'];
+  var BREAD_CAT_KW = {
+    '식사빵': /식빵|깜빠뉴|사워도우|바게트|치아바타|포카치아|호밀|통밀|베이글|모닝빵|프레첼|르방|브리오슈|라우겐|바타르|부울|하드계열|건강빵|식사빵/,
+    '간식빵': /소금빵|크루아상|크로와상|페이스트리|페스츄리|데니쉬|퀸아망|맘모스|멜론빵|메론빵|단팥빵|소보로|소보루|크림빵|슈크림|도넛|도너츠|꽈배기|마늘빵|피자빵|야끼소바|야키소바|고로케|모카번|연유빵|명란|번|베이커리|간식빵|밤빵|호떡|팥빵|앙버터|빵집/,
+    '샌드위치': /샌드위치|잠봉|잠봉뵈르|버거|파니니|토스트|바게트샌드|반미|오픈샌드|포카치아샌드|크로크무슈|브런치|살라미|치킨샌드|에그샌드/,
+    '구움과자': /휘낭시에|피낭시에|마들렌|스콘|쿠키|까눌레|에그타르트|타르트|파운드|브라우니|갈레트|사브레|비스코티|파이|구움과자|머핀|르뱅쿠키|다쿠아즈|플로랑탱|튜일|러스크|프레즐쿠키/,
+    '디저트': /푸딩|티라미수|젤라또|아이스크림|요거트|마카롱|초콜릿|초코|약과|호두과자|붕어빵|크레페|수플레|팬케이크|빙수|와플|츄러스|바크|디저트|에끌레어|밀푀유|파블로바|카눌레|쫀득|두바이|디저트/,
+    '케이크': /케이크|케익|롤케이크|롤케익|생크림|치즈케이크|바스크|무스|쇼트케이크|티라미수케이크|딸기케이크|타르트케이크|시폰|카스테라|도지마롤|컵케이크|몽블랑/,
+    '떡': /떡|찹쌀떡|설기|인절미|약식|송편|가래떡|백설기|팥떡|쑥떡|개성주악|한과|전통과자|오란다|강정|양갱|모찌|찰떡/
+  };
+  function matchBreadCat(it, cat){
+    if(!cat) return true;
+    var rx = BREAD_CAT_KW[cat];
+    if(!rx) return true;
+    var hay = ((it.breadTypes || []).join(' ') + ' ' + (it.priceNote || '') + ' ' + (it.name || '')).toLowerCase();
+    return rx.test(hay);
+  }
+  
   var state = { folder:'전체', region:null, district:null, q:'', type:null, price:null, size:null, status:'전체', limit:24 };
   var filtered = [];
   var listEl = $('list');
@@ -983,7 +1000,7 @@ body.saved-tab .more-wrap{display:none !important}
     if(state.folder === '겟팅' && !it.bg) return false;
     if(state.region && it._area !== state.region && it.region !== state.region) return false;
     if(state.district && !((it.district || '').indexOf(state.district) >= 0)) return false;
-    if(state.type && !(it.groups && it.groups.indexOf(state.type) >= 0)) return false;
+    if(state.type && !matchBreadCat(it, state.type)) return false;
     if(state.price && it.priceLevel !== state.price) return false;
     if(state.size && it.size !== state.size) return false;
     if(state.status === '영업중' && !isOpenNow(it)) return false;
