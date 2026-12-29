@@ -977,6 +977,37 @@ body{background:#FBF6F0 !important}
   box-shadow:0 3px 10px rgba(78,52,46,.048) !important;
 }
 
+
+.map-drawer summary{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  padding:12px 14px !important;
+  font-size:13.5px !important;
+  font-weight:800 !important;
+  color:#466B56 !important;
+  list-style:none !important;
+  cursor:pointer !important;
+  background:#FFFFFF !important;
+}
+.map-drawer summary::-webkit-details-marker{display:none !important}
+.map-drawer summary::after{
+  content:'' !important;
+  width:28px !important;
+  height:28px !important;
+  border-radius:999px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23466B56' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center/16px no-repeat !important;
+  transition:transform .2s ease !important;
+}
+.map-drawer[open] summary::after{
+  transform:rotate(180deg) !important;
+}
+/* Hide older inline tiny triangle if present */
+.map-drawer summary .md-chev,.map-drawer summary .chev,.map-drawer summary .caret{display:none !important}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1448,8 +1479,9 @@ body{background:#FBF6F0 !important}
         state.district = (state.district === gu) ? null : gu;
         if(!state.district) state.region = null;
         syncRegionUI(); applyFilters();
-        var top = document.querySelector('.controls').getBoundingClientRect().top + window.scrollY - 4;
-        window.scrollTo({ top: top, behavior: 'smooth' });
+        var _mt = document.querySelector('.nmap-wrap') || document.querySelector('#naverLiveMap');
+        var top = _mt ? (_mt.getBoundingClientRect().top + window.scrollY - 10) : 0;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
       });
       pillBox.appendChild(b);
     });
@@ -2213,8 +2245,9 @@ body{background:#FBF6F0 !important}
         state.district = (state.district === k) ? null : k;
         Array.prototype.forEach.call(box.querySelectorAll('.gu-pill'), function(p){ p.classList.toggle('active', p.getAttribute('data-reg-d') === state.district); });
         syncRegionUI(); applyFilters();
-        var top = document.querySelector('.controls').getBoundingClientRect().top + window.scrollY - 4;
-        window.scrollTo({ top: top, behavior: 'smooth' });
+        var _mt = document.querySelector('.nmap-wrap') || document.querySelector('#naverLiveMap');
+        var top = _mt ? (_mt.getBoundingClientRect().top + window.scrollY - 10) : 0;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
       });
       box.appendChild(b);
     });
