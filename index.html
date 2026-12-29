@@ -631,6 +631,142 @@ body.popup-tab .list{display:flex !important;flex-direction:column !important;ga
   padding:2.5px 7px !important;
 }
 
+
+/* === Editorial Borderless Redesign (Reference-Inspired, Cream + Deep Sage #466B56) === */
+:root{
+  --bg:#FBF6F0;
+  --shadow-soft:0 5px 18px rgba(78,52,46,.055);
+  --shadow-btn:0 4px 12px rgba(78,52,46,.06);
+}
+body{background:#FBF6F0 !important}
+
+/* Borderless fluffy white cards & containers */
+.card,.pop-card2,.saved-card,.nmap-wrap,.map-drawer,.map-card{
+  border:none !important;
+  border-radius:22px !important;
+  box-shadow:var(--shadow-soft) !important;
+  background:#FFFFFF !important;
+}
+.card{padding:14px !important}
+.nmap-wrap{overflow:hidden !important}
+
+/* Soft floating tab bar */
+#pageTabs,.page-tabs{
+  border:none !important;
+  border-radius:999px !important;
+  background:rgba(255,253,249,.94) !important;
+  box-shadow:0 4px 14px rgba(78,52,46,.055) !important;
+  padding:4px !important;
+}
+#pageTabs .page-tab{
+  border:none !important;
+  border-radius:999px !important;
+}
+#pageTabs .page-tab.on{
+  background:#FFFFFF !important;
+  box-shadow:0 3px 10px rgba(78,52,46,.08) !important;
+}
+
+/* Fluffy pill search bar */
+.search{
+  border:none !important;
+  border-radius:999px !important;
+  background:#FFFFFF !important;
+  box-shadow:0 5px 18px rgba(78,52,46,.06) !important;
+  padding:6px 14px !important;
+}
+
+/* Borderless circular quick-menu category buttons */
+#folderChips .chip{
+  border:none !important;
+  border-radius:999px !important;
+  height:40px !important;
+  background:#FFFFFF !important;
+  box-shadow:var(--shadow-btn) !important;
+}
+#folderChips .chip.on{
+  background:#466B56 !important;
+  box-shadow:0 6px 16px rgba(70,107,86,.24) !important;
+}
+
+/* Soft borderless filter chips & map buttons */
+#priceChips .chip,#typeChips .chip,.nmap-btn{
+  border:none !important;
+  background:#FFFFFF !important;
+  box-shadow:0 3px 10px rgba(78,52,46,.048) !important;
+}
+#priceChips .chip.on,#typeChips .chip.on{
+  background:#466B56 !important;
+  box-shadow:0 5px 14px rgba(70,107,86,.22) !important;
+}
+.nmap-btn[aria-pressed="true"],.nmap-btn.on{
+  background:#466B56 !important;
+  color:#FFFFFF !important;
+}
+.nmap-chev{background:transparent !important;box-shadow:none !important}
+
+/* Detail Sheet: borderless soft sections + full-bleed hero overlap + sage highlight bar */
+#sheet{
+  background:#FBF6F0 !important;
+  border-radius:28px 28px 0 0 !important;
+  box-shadow:0 -10px 36px rgba(78,52,46,.14) !important;
+}
+#sheet .sheet-head{
+  border-bottom:none !important;
+  background:#FBF6F0 !important;
+}
+#sheet .sh-photo:not(.hidden){
+  margin:-6px -16px 0 !important;
+  border-radius:20px !important;
+  overflow:hidden !important;
+  box-shadow:0 8px 24px rgba(78,52,46,.10) !important;
+}
+#sheet .sh-photo:not(.hidden) img,#shPhoto{
+  border-radius:20px !important;
+  display:block !important;
+  width:100% !important;
+  max-height:260px !important;
+  object-fit:cover !important;
+}
+#sheet .sec,#sheet .sh-addr{
+  border:none !important;
+  border-radius:22px !important;
+  background:#FFFFFF !important;
+  box-shadow:0 5px 18px rgba(78,52,46,.05) !important;
+}
+#sheet #shBgSec{
+  background:#E7F0EA !important;
+  box-shadow:none !important;
+  border-radius:20px !important;
+}
+#sheet #shBgSec h3{color:#355543 !important}
+#sheet .memo,#sheet textarea{
+  border:none !important;
+  background:#F7F2EC !important;
+  border-radius:14px !important;
+}
+#sheet #sheetClose,#sheet .close-btn{
+  border:none !important;
+  background:#FFFFFF !important;
+  box-shadow:0 3px 10px rgba(78,52,46,.08) !important;
+}
+#sheet .btn-naver,#shNaver,.btn-naver{
+  border:none !important;
+  border-radius:999px !important;
+  height:50px !important;
+  box-shadow:0 8px 22px rgba(70,107,86,.24) !important;
+}
+#sheet .sh-meta-row .badge.ico{
+  border:none !important;
+  background:#FFFFFF !important;
+  box-shadow:0 2px 8px rgba(78,52,46,.05) !important;
+}
+#sheet #shBgBadge{
+  border:none !important;
+  background:#FFF2DC !important;
+  box-shadow:0 2px 8px rgba(178,118,70,.10) !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
