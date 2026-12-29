@@ -942,6 +942,41 @@ body{background:#FBF6F0 !important}
   display:block !important;
 }
 
+
+/* === Unified Borderless Editorial Sub-Maps (Seoul + All Regions) === */
+.seoul-card,.reg-stage,#seoulStage,#regZoomStage,.seoul-real-bg,#regSvgWrap{
+  border:none !important;
+  box-shadow:none !important;
+  background:#FAF5EE !important;
+  border-radius:20px !important;
+}
+.seoul-real-bg img,#regMapImg{border-radius:18px !important}
+.reg-back{
+  border:none !important;
+  background:#FFFFFF !important;
+  box-shadow:0 3px 10px rgba(78,52,46,.07) !important;
+  color:#4E342E !important;
+  font-weight:700 !important;
+}
+.reg-title{color:#466B56 !important;font-weight:800 !important}
+.seoul-pin,.seoul-chip,.reg-pin,.reg-sub-pin,.s-pin,.gu-pin{
+  font-size:9.5px !important;
+  padding:2.5px 6.5px !important;
+  border:none !important;
+  box-shadow:0 2px 8px rgba(78,52,46,.10) !important;
+  line-height:1.15 !important;
+}
+
+
+#priceChips,#typeChips,.filter-row,.chips{
+  overflow:visible !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+#priceChips .chip,#typeChips .chip{
+  box-shadow:0 3px 10px rgba(78,52,46,.048) !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -990,8 +1025,8 @@ body{background:#FBF6F0 !important}
   
 
   <div class="map-tabs" role="tablist" aria-label="지도 보기 전환">
-    <button class="map-tab on" type="button" id="tabKorea" data-map="korea">🗺️ 전국 3351곳</button>
-    <button class="map-tab" type="button" id="tabSeoul" data-map="seoul">🏙️ 서울 확대 309곳</button>
+    <button class="map-tab on" type="button" id="tabKorea" data-map="korea">전국 3351곳</button>
+    <button class="map-tab" type="button" id="tabSeoul" data-map="seoul">서울 1861곳</button>
   </div>
   <div class="chips" id="folderChips" style="margin:0 14px 8px;padding:0">
       <button class="chip folder on" type="button" data-folder="전체" title="전체" aria-label="전체"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
@@ -1033,7 +1068,7 @@ body{background:#FBF6F0 !important}
       <div class="seoul-card" id="seoulStage">
         <div class="reg-zoom-head">
           <button class="reg-back" id="seoulBackBtn" type="button">← 전국 지도</button>
-          <span class="reg-title">🏙️ 서울 구별 지도 (309곳)</span>
+          <span class="reg-title">서울 구별 지도 (<span id="seoulCntLive">1861</span>곳)</span>
         </div>
         <div class="seoul-real-bg"><img src="map-seoul.png" alt="서울 실제 지형 지도"></div>
         <svg class="seoul-svg" id="seoulSvg" viewBox="0 0 600 450" aria-label="서울 24개 구 확대 지도">
@@ -2129,7 +2164,7 @@ body{background:#FBF6F0 !important}
   function openRegionZoom(regionName){
     if(regionName === '서울'){ setMapView('seoul'); return; }
     var regItems = DATA.filter(function(it){ return it._area === regionName || it.region === regionName; });
-    $('regZoomTitle').textContent = '📍 ' + regionName + ' (' + regItems.length + '곳)';
+    $('regZoomTitle').textContent = regionName + ' (' + regItems.length + '곳)';
     var imgEl = $('regMapImg');
     if(imgEl) imgEl.src = AREA_MAP_IMG[regionName] || 'map-gyeonggi.png';
     var box = $('regPills');
@@ -2876,5 +2911,6 @@ body{background:#FBF6F0 !important}
 })();
 </script>
 
+<script>(function(){try{var d=JSON.parse((document.getElementById('data')||{}).textContent||'[]');var sc=d.filter(function(x){return x.region==='서울';}).length;var el=document.getElementById('seoulCntLive');if(el&&sc)el.textContent=sc;}catch(e){}})();</script>
 </body>
 </html>
