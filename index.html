@@ -405,6 +405,8 @@ body.saved-tab .more-wrap{display:none !important}
 .nmap-pin.bg{background:#EFF6FF !important;border-color:#2563EB !important;color:#1E40AF !important}
 .nmap-dot.pop{width:11px;height:11px;border-radius:999px;background:#E11D48;border:2px solid #fff;box-shadow:0 0 0 1.5px #BE123C}
 .nmap-pin.pop{background:#FFF1F2;border:1.6px solid #E11D48;color:#9F1239;font-size:9px;font-weight:700;padding:1.5px 6px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 6px rgba(225,29,72,.22);display:inline-flex;align-items:center;gap:2.5px}
+
+#typeChips{flex-wrap:wrap !important;overflow-x:visible !important;row-gap:5px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -529,7 +531,6 @@ body.saved-tab .more-wrap{display:none !important}
       <button class="chip folder" type="button" data-folder="카페" title="카페" aria-label="카페"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9.5h11v6.2a4.8 4.8 0 0 1-4.8 4.8H9.8A4.8 4.8 0 0 1 5 15.7V9.5z" fill="#F3E2CE"/><path d="M16 11h1.6a2.4 2.4 0 0 1 0 4.8H16"/><path d="M8.5 6.3c0-1 .7-1.4.7-2.2M12.2 6.3c0-1 .7-1.4.7-2.2"/></svg></button>
       <button class="chip folder hot" type="button" data-folder="겟팅" title="빵겟팅" aria-label="빵겟팅"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v1.6a1.9 1.9 0 0 0 0 3.8v1.6a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-1.6a1.9 1.9 0 0 0 0-3.8V8.5z" fill="#FFE6C4"/><path d="M14.2 6.8v10.4" stroke-dasharray="1.8 2" stroke="#B27646"/></svg></button>
     </div>
-    <div class="frow"><span class="flabel">빵 종류</span><div class="chips" id="typeChips"></div></div>
     <div class="frow dual">
       <div class="dgrp"><span class="flabel">가격대</span><div class="chips" id="priceChips">
         <button class="chip on" type="button" data-price="전체">전체</button>
@@ -539,6 +540,8 @@ body.saved-tab .more-wrap{display:none !important}
       </div></div>
     </div>
     <div class="result"><span class="cnt" id="resultCount"></span><button class="reset" id="resetBtn" type="button">필터 초기화</button></div>
+    <div class="frow"><span class="flabel">빵 종류</span><div class="chips" id="typeChips"></div></div>
+    
   </section>
 
   <section class="list" id="list"></section>
