@@ -3182,27 +3182,64 @@ html,body,button,input,select,textarea{
       });
     });
   }
+  function drawToJpeg(src, w, h){
+    var max = 900;
+    if(!w || !h) throw new Error('empty dims');
+    if(w > max || h > max){
+      if(w >= h){ h = Math.round(h * max / w); w = max; }
+      else { w = Math.round(w * max / h); h = max; }
+    }
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    cv.getContext('2d').drawImage(src, 0, 0, w, h);
+    return cv.toDataURL('image/jpeg', 0.80);
+  }
   function compressImage(file){
-    return new Promise(function(resolve, reject){
-      var reader = new FileReader();
-      reader.onerror = reject;
-      reader.onload = function(){
+    var p = Promise.reject(new Error('init'));
+    if(typeof createImageBitmap === 'function'){
+      p = createImageBitmap(file).then(function(bmp){
+        var out = drawToJpeg(bmp, bmp.width, bmp.height);
+        if(bmp.close) try{ bmp.close(); }catch(e){}
+        return out;
+      });
+    }
+    return p.catch(function(){
+      return new Promise(function(resolve, reject){
+        var url = URL.createObjectURL(file);
         var img = new Image();
-        img.onerror = reject;
         img.onload = function(){
-          var max = 900, w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-          if(w > max || h > max){
-            if(w >= h){ h = Math.round(h * max / w); w = max; }
-            else { w = Math.round(w * max / h); h = max; }
+          try{
+            var out = drawToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+            URL.revokeObjectURL(url);
+            resolve(out);
+          }catch(err){
+            URL.revokeObjectURL(url);
+            reject(err);
           }
-          var cv = document.createElement('canvas');
-          cv.width = w; cv.height = h;
-          cv.getContext('2d').drawImage(img, 0, 0, w, h);
-          resolve(cv.toDataURL('image/jpeg', 0.78));
         };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+        img.onerror = function(err){ URL.revokeObjectURL(url); reject(err); };
+        img.src = url;
+      });
+    }).catch(function(){
+      return new Promise(function(resolve, reject){
+        var reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = function(){
+          var res = reader.result;
+          var img = new Image();
+          img.onload = function(){
+            try{ resolve(drawToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height)); }
+            catch(e){ resolve(res); }
+          };
+          img.onerror = function(){
+            // Fallback for browsers that store image/* but cannot draw HEIC onto canvas
+            if(file.size <= 3 * 1024 * 1024 && String(res).indexOf('data:image/') === 0) resolve(res);
+            else reject(new Error('decode failed'));
+          };
+          img.src = res;
+        };
+        reader.readAsDataURL(file);
+      });
     });
   }
 
