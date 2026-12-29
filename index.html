@@ -1212,21 +1212,31 @@ body.saved-tab .more-wrap{display:none !important}
     return card;
   }
   function syncVisitButtons(scope, id){
-    var v = visitOf(id);
+    var v = visitOf(id) || '';
     Array.prototype.forEach.call(scope.querySelectorAll('[data-act]'), function(b){
-      var on = b.getAttribute('data-act') === v;
+      var on = hasVisit(v, b.getAttribute('data-act'));
       b.classList.toggle('on', on);
-      if(b.classList.contains('heart-btn')) b.innerHTML = on ? _SVG_HEART_ON : _SVG_HEART_OFF;
-      if(b.classList.contains('foot-btn')) b.innerHTML = on ? _SVG_FOOT_ON : _SVG_FOOT_OFF;
+      if(b.classList.contains('heart-btn') || b.classList.contains('heart')) b.innerHTML = on ? _SVG_HEART_ON : _SVG_HEART_OFF;
+      if(b.classList.contains('foot-btn') || b.classList.contains('foot')) b.innerHTML = on ? _SVG_FOOT_ON : _SVG_FOOT_OFF;
+    });
+    Array.prototype.forEach.call(scope.querySelectorAll('.heart'), function(h){
+      var hw = hasVisit(v, 'want');
+      h.classList.toggle('on', hw);
+      h.innerHTML = hw ? _SVG_HEART_ON : _SVG_HEART_OFF;
     });
   }
+  function hasVisit(v, type){ return v === type || v === 'both'; }
   function toggleVisit(id, type){
-    var cur = visitOf(id);
-    if(cur === type) escStore.set('visit_' + id, null); else escStore.set('visit_' + id, type);
-    var cur2 = visitOf(id);
+    var cur = visitOf(id) || '';
+    var hasW = hasVisit(cur, 'want');
+    var hasD = hasVisit(cur, 'done');
+    if(type === 'want') hasW = !hasW;
+    else if(type === 'done') hasD = !hasD;
+    var next = (hasW && hasD) ? 'both' : (hasW ? 'want' : (hasD ? 'done' : null));
+    escStore.set('visit_' + id, next);
     Array.prototype.forEach.call(document.querySelectorAll('.card[data-id="' + id + '"]'), function(c){ syncVisitButtons(c, id); });
-    if(currentId === id) syncSheetVisit(cur2);
-    if(state.status === '가고 싶음' || state.status === '다녀옴') applyFilters();
+    if(currentId === id) syncSheetVisit(next || '');
+    if(typeof window.__updateSavedTabs === 'function') window.__updateSavedTabs();
   }
 
   function renderList(reset){
@@ -1291,8 +1301,12 @@ body.saved-tab .more-wrap{display:none !important}
     shStarLbl.textContent = n ? (n + '점' + (n === 5 ? ' · 최고!' : '')) : '눌러서 별점 남기기';
   }
   function syncSheetVisit(v){
-    if(shHeart){ shHeart.classList.toggle('on', v === 'want'); shHeart.innerHTML = v === 'want' ? _SVG_HEART_ON : _SVG_HEART_OFF; shHeart.setAttribute('aria-pressed', v === 'want' ? 'true' : 'false'); }
-    if(shDone){ shDone.classList.toggle('on', v === 'done'); shDone.innerHTML = v === 'done' ? _SVG_FOOT_ON : _SVG_FOOT_OFF; shDone.innerHTML = v === 'done' ? _SVG_FOOT_ON : _SVG_FOOT_OFF; }
+    v = v || '';
+    var hw = hasVisit(v, 'want'), hd = hasVisit(v, 'done');
+    var h = document.getElementById('shHeart');
+    var d = document.getElementById('shDone');
+    if(h){ h.classList.toggle('on', hw); h.innerHTML = hw ? _SVG_HEART_ON : _SVG_HEART_OFF; h.setAttribute('aria-pressed', hw ? 'true' : 'false'); }
+    if(d){ d.classList.toggle('on', hd); d.innerHTML = hd ? _SVG_FOOT_ON : _SVG_FOOT_OFF; d.setAttribute('aria-pressed', hd ? 'true' : 'false'); }
   }
   if(shHeart) shHeart.addEventListener('click', function(){ if(currentId) toggleVisit(currentId, 'want'); });
   if(shDone) shDone.addEventListener('click', function(){ if(currentId) toggleVisit(currentId, 'done'); });
@@ -1694,8 +1708,8 @@ body.saved-tab .more-wrap{display:none !important}
     var items = allItems(), w = 0, d = 0;
     for(var i = 0; i < items.length; i++){
       var v = safeVisit(items[i].id);
-      if(v === 'want') w++;
-      else if(v === 'done') d++;
+      if(v === 'want' || v === 'both') w++;
+      if(v === 'done' || v === 'both') d++;
     }
     if(cntWant) cntWant.textContent = String(w);
     if(cntDone) cntDone.textContent = String(d);
@@ -1708,7 +1722,7 @@ body.saved-tab .more-wrap{display:none !important}
     savedTitle.innerHTML = want
       ? ('<svg class="ui-ic" viewBox="0 0 24 24" fill="#F07C8D" stroke="#D95B6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg>' + ' <span>찜한 곳 (' + counts.w + '곳)</span>')
       : ('<svg class="ui-ic" viewBox="0 0 24 24" fill="#77AA8E" stroke="#48755C" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8.2" cy="13.8" rx="2.4" ry="3.8" transform="rotate(-12 8.2 13.8)"/><circle cx="6.2" cy="7.6" r=".95" fill="#48755C" stroke="none"/><circle cx="8.1" cy="6.6" r=".95" fill="#48755C" stroke="none"/><circle cx="9.9" cy="7.4" r=".85" fill="#48755C" stroke="none"/><ellipse cx="15.8" cy="15.8" rx="2.4" ry="3.8" transform="rotate(12 15.8 15.8)"/><circle cx="14.1" cy="9.4" r=".85" fill="#48755C" stroke="none"/><circle cx="15.9" cy="8.6" r=".95" fill="#48755C" stroke="none"/><circle cx="17.8" cy="9.6" r=".95" fill="#48755C" stroke="none"/></svg>' + ' <span>다녀온 곳 (' + counts.d + '곳)</span>');
-    var list = allItems().filter(function(it){ return safeVisit(it.id) === curPage; });
+    var list = allItems().filter(function(it){ var sv = safeVisit(it.id); return sv === curPage || sv === 'both'; });
     savedList.textContent = '';
     if(!list.length){
       var empty = document.createElement('div');
@@ -1753,7 +1767,7 @@ body.saved-tab .more-wrap{display:none !important}
       (function(itemId){
         rm.addEventListener('click', function(ev){
           ev.stopPropagation();
-          try { localStorage.removeItem('visit_' + itemId); } catch(e){}
+          try { var _cv = localStorage.getItem('visit_' + itemId) || ''; if(_cv === 'both'){ localStorage.setItem('visit_' + itemId, curPage === 'want' ? 'done' : 'want'); } else { localStorage.removeItem('visit_' + itemId); } } catch(e){}
           renderSaved();
           if(typeof applyFilters === 'function') applyFilters();
         });
@@ -1806,6 +1820,7 @@ body.saved-tab .more-wrap{display:none !important}
       if(curPage !== 'all') renderSaved();
     }, 60);
   });
+  window.__updateSavedTabs = function(){ updateCounts(); if(curPage !== 'all') renderSaved(); };
   updateCounts();
 })();
 </script>
