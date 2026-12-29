@@ -954,11 +954,12 @@ body.saved-tab .more-wrap{display:none !important}
   function hoursOf(it){
     if(it.hours) return it.hours;
     var t = it.reviewSummary || '';
-    if(!t) return '';
-    var re = /(?:(?:매일|평일|주말|[일월화수목금토](?:\s*[~\-·,\/]\s*[일월화수목금토])*)\s*)?\d{1,2}:\d{2}\s*[~\-]\s*\d{1,2}:\d{2}(?:,\s*[일월화수목금토](?:\s*[~\-·,\/]\s*[일월화수목금토])*\s*\d{1,2}:\d{2}\s*[~\-]\s*\d{1,2}:\d{2})*(?:[^.\n]{0,30}?휴무)?/;
-    var m = re.exec(t);
-    if(!m) return '';
-    return m[0].replace(/\s+/g, ' ').replace(/\s*~\s*/g, '~').trim();
+    var m = t.match(/((?:월|화|수|목|금|토|일|평일|주말|매일)[^.。]{0,65}?(?:\d{1,2}:\d{2}|\d{1,2}~\d{1,2}시|\d{1,2}시|휴무|24시간|연중무휴)[^.。]{0,30})/);
+    if(m) return m[1].replace(/\s*(?:영업하며|영업한다|영업|이며|이고).*$/, '').trim();
+    var hm = t.match(/(\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2}|\d{1,2}\s*[~-]\s*\d{1,2}시|24시간|연중무휴)/);
+    if(hm) return hm[1];
+    if(it.bg && it.bg.schedule) return it.bg.schedule;
+    return '';
   }
   var _SVG_HEART_OFF = '<svg class="ui-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg>';
   var _SVG_HEART_ON  = '<svg class="ui-ic" viewBox="0 0 24 24" fill="#F07C8D" stroke="#D95B6E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3S4.2 15.2 4.2 9.4A4.4 4.4 0 0 1 12 6.8a4.4 4.4 0 0 1 7.8 2.6c0 5.8-7.8 10.9-7.8 10.9z"/></svg>';
@@ -1405,8 +1406,9 @@ body.saved-tab .more-wrap{display:none !important}
   function formatHours(h){
     if(!h) return '';
     return String(h)
-      .replace(/\s*[·/,|]\s*(?=(?:월|화|수|목|금|토|일|평일|주말|매일|공휴일|정기휴무|휴무|브레이크))/g, '\n')
-      .replace(/\s+(?=(?:월~|화~|수~|목~|금~|토~|일~|월·|화·|수·|목·|금·|토·|일·|평일|주말|매일|정기휴무))/g, '\n')
+      // Break ONLY between separate schedule segments (after a time range or 휴무/마감), keeping "토·일·월 휴무" on ONE line!
+      .replace(/(\d{1,2}:\d{2}|\d{1,2}시|휴무|마감|소진)\s*[,/|·]\s*(?=(?:월|화|수|목|금|토|일|평일|주말|매일|공휴일|정기휴무|브레이크))/g, '$1\n')
+      .replace(/\s+\/\s+/g, '\n')
       .trim();
   }
   function cleanReviewDup(rev, hrs){
