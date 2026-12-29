@@ -392,6 +392,14 @@ body.saved-tab .more-wrap{display:none !important}
 .mp-lightbox[hidden]{display:none !important}
 .mp-lightbox img{max-width:100%;max-height:85vh;border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.4)}
 .mp-lb-close{position:fixed;top:calc(16px + env(safe-area-inset-top));right:16px;width:38px;height:38px;border-radius:999px;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:20px;cursor:pointer}
+
+/* Zoom Korea map nicely by cropping empty side/top margins while keeping pins exact! */
+#viewKorea{overflow:hidden;border-radius:16px}
+#viewKorea .map-inner{position:relative;width:138%;margin:-14% 0 -17% -19%}
+/* Replace rough Seoul SVG with gorgeous real-geography map-seoul.png */
+#seoulStage .seoul-real-bg{position:relative;width:100%;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#FFFDF7}
+#seoulStage .seoul-real-bg img{width:100%;height:100%;object-fit:contain;display:block}
+#seoulStage .seoul-svg{display:none !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -450,6 +458,7 @@ body.saved-tab .more-wrap{display:none !important}
   <details class="map-drawer" id="mapDrawer"><summary><span>🗺️</span><span>전국 · 세부 지역 지도</span><span class="md-caret">▾</span></summary>
   <section class="map-card" aria-label="지역별 지도">
     <div class="map-view active" id="viewKorea">
+      <div class="map-inner">
       <img class="map-img" src="korea-map.png" alt="대한민국 지도 일러스트">
       <svg class="pin-svg" id="koreaPins" viewBox="0 0 100 133.33" preserveAspectRatio="none" aria-label="전국 531곳 좌표 핀"></svg>
       <button class="pin" type="button" data-region="서울" style="left:34%;top:26%">서울 <b>0</b></button>
@@ -461,12 +470,14 @@ body.saved-tab .more-wrap{display:none !important}
       <button class="pin" type="button" data-region="부산·울산·경남" style="left:58%;top:62.5%">부산·경남 <b>0</b></button>
       <button class="pin" type="button" data-region="제주" style="left:33.5%;top:79.5%">제주 <b>0</b></button>
     </div>
+    </div>
     <div class="map-view" id="viewSeoul">
       <div class="seoul-card" id="seoulStage">
         <div class="reg-zoom-head">
           <button class="reg-back" id="seoulBackBtn" type="button">← 전국 지도</button>
           <span class="reg-title">🏙️ 서울 구별 지도 (309곳)</span>
         </div>
+        <div class="seoul-real-bg"><img src="map-seoul.png" alt="서울 실제 지형 지도"></div>
         <svg class="seoul-svg" id="seoulSvg" viewBox="0 0 600 450" aria-label="서울 24개 구 확대 지도">
           <rect x="0" y="0" width="600" height="450" fill="#FBF7F2"/>
           <!-- Soft pastel Seoul silhouette -->
@@ -506,7 +517,7 @@ body.saved-tab .more-wrap{display:none !important}
   <section class="controls">
     <label class="search"><span style="display:inline-flex;align-items:center"><svg class="ui-ic" style="width:15px;height:15px;display:inline-block;vertical-align:-2px" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5" fill="#FFF7EC"/><path d="M16 16l4.2 4.2"/></svg></span><input id="q" type="search" inputmode="search" placeholder="빵집 이름 · 주소 · 빵 종류 검색" autocomplete="off"></label>
     <div class="chips" id="folderChips">
-      <button class="chip folder on" type="button" data-folder="전체">전체</button>
+      <button class="chip folder on" type="button" data-folder="전체" title="전체" aria-label="전체"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
       <button class="chip folder" type="button" data-folder="빵집" title="빵집" aria-label="빵집"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 15.2c1.2-4.6 5.2-7.8 8.8-7.8s7.6 3.2 8.8 7.8c.2.8-.4 1.5-1.2 1.4-2.1-.3-3.5-1.1-4.8-1.9-1.8-.9-3.8-.9-5.6 0-1.3.8-2.7 1.6-4.8 1.9-.8.1-1.4-.6-1.2-1.4z" fill="#F6D5A6"/><path d="M9.4 8.1l-.5 6.4M14.6 8.1l.5 6.4M6.6 10.6l-.1 4.6M17.4 10.6l.1 4.6"/></svg></button>
       <button class="chip folder" type="button" data-folder="디저트집" title="디저트집" aria-label="디저트집"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5h16v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6.5z" fill="#FDE3E8"/><path d="M4 11.5L13.5 7l6.5 4.5" fill="#FFF7EE"/><path d="M4 15.2h16" stroke="#E08B9B"/><circle cx="12.5" cy="6.2" r="1.8" fill="#F07C8D" stroke="#A64D5E"/></svg></button>
       <button class="chip folder" type="button" data-folder="빵·디저트" title="빵·디저트" aria-label="빵·디저트"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 15.2c1.2-4.6 5.2-7.8 8.8-7.8s7.6 3.2 8.8 7.8c.2.8-.4 1.5-1.2 1.4-2.1-.3-3.5-1.1-4.8-1.9-1.8-.9-3.8-.9-5.6 0-1.3.8-2.7 1.6-4.8 1.9-.8.1-1.4-.6-1.2-1.4z" fill="#F6D5A6"/><path d="M9.4 8.1l-.5 6.4M14.6 8.1l.5 6.4M6.6 10.6l-.1 4.6M17.4 10.6l.1 4.6"/></svg><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5h16v6.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-6.5z" fill="#FDE3E8"/><path d="M4 11.5L13.5 7l6.5 4.5" fill="#FFF7EE"/><path d="M4 15.2h16" stroke="#E08B9B"/><circle cx="12.5" cy="6.2" r="1.8" fill="#F07C8D" stroke="#A64D5E"/></svg></button>
