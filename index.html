@@ -464,6 +464,18 @@ body.saved-tab .popup-page{display:none !important}
 /* When popup chip is active on main page, keep list visible to show popup cards */
 body.popup-tab .list{display:flex !important;flex-direction:column !important;gap:10px !important}
 
+
+/* === Detail Sheet Design Unification === */
+.sh-top-actions .heart-btn,.sh-top-actions .foot-btn{border-color:transparent !important;background:rgba(244,239,233,0.65) !important;width:34px !important;height:34px !important;border-radius:999px !important;box-shadow:none !important}
+.sh-top-actions .heart-btn.on{background:#FFE9EE !important;border-color:#F0A6B6 !important}
+.sh-top-actions .foot-btn.on{background:#E7F2EC !important;border-color:#9CC8B0 !important}
+.sh-meta-row .badge.ico{background:#F7F1E8 !important;border:1px solid rgba(139,94,60,0.08) !important;border-radius:999px !important;padding:2px 7px !important;gap:3px !important}
+.sh-addr{display:flex !important;align-items:flex-start !important;gap:2px !important;color:#6E5746 !important;font-size:13px !important;line-height:1.45 !important}
+.sh-photo-box img,#shPhoto{border-radius:16px !important}
+#sheet .sec{border-top-color:rgba(139,94,60,0.09) !important}
+#sheet .kv .k{color:#8B7260 !important}
+#shTags .tag{background:#F7F1E8 !important;color:#6B4A35 !important;border:none !important;border-radius:999px !important}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1501,7 +1513,7 @@ body.popup-tab .list{display:flex !important;flex-direction:column !important;ga
     shFolder.className = 'badge ico';
     shFolder.title = (it.folder || '') + (it.isCafe ? ' · 카페' : '');
     shMeta.textContent = [it.region, it.district].filter(Boolean).join(' · ');
-    shAddress.textContent = '📍 ' + it.address;
+    shAddress.innerHTML = '<svg class="ui-ic" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;margin-right:3px;flex:0 0 auto" viewBox="0 0 24 24" fill="none" stroke="#B8524A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21z" fill="#FFE0DC"/><circle cx="12" cy="10.5" r="2.2" fill="#FFFDF9"/></svg><span></span>'; shAddress.querySelector('span').textContent = it.address;
     if(it.photoUrl){
       shPhotoBox.classList.remove('hidden');
       shPhoto.alt = it.name + ' 대표 사진';
