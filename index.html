@@ -593,10 +593,10 @@ body.saved-tab .more-wrap{display:none !important}
       <div id="shTags" class="tags" style="margin-top:0;margin-bottom:8px"></div>
       <div class="kv"><span class="k">가격대</span><span class="v"><span id="shPrice" style="display:inline-flex;align-items:center;vertical-align:middle"></span></span></div>
       <div class="kv"><span class="k">규모</span><span class="v" id="shSize"></span></div>
-      <div class="kv"><span class="k">영업시간</span><span class="v" id="shHours"></span></div>
+      <div class="kv"><span class="k">영업시간</span><span class="v" id="shHours" style="white-space:pre-line;line-height:1.48"></span></div>
       <div class="kv" id="shMenuRow"><span class="k">메뉴</span><span class="v" id="shPriceNote"></span></div>
       <div class="kv hidden" id="shWaitRow"><span class="k">웨이팅</span><span class="v" id="shWait"></span></div>
-      <div class="kv hidden" id="shSoldRow"><span class="k">품절 시간</span><span class="v" id="shSold"></span></div>
+      <div class="kv hidden" id="shSoldRow"><span class="k">품절시간</span><span class="v" id="shSold"></span></div>
       <div class="kv"><span class="k">후기</span><span class="v" id="shReview"></span></div>
       <div class="kv hidden" id="shEnrNote"><span class="k">안내</span><span class="v muted">아직 조사하지 않은 곳이라 상세 정보가 없어요. 이름·주소·지도만 저장된 상태예요.</span></div>
     </div>
@@ -1402,15 +1402,23 @@ body.saved-tab .more-wrap{display:none !important}
   });
 
   window.addEventListener('openBakerySheet', function(ev){ if(ev && ev.detail) openSheet(ev.detail); });
+  function formatHours(h){
+    if(!h) return '';
+    return String(h)
+      .replace(/\s*[·/,|]\s*(?=(?:월|화|수|목|금|토|일|평일|주말|매일|공휴일|정기휴무|휴무|브레이크))/g, '\n')
+      .replace(/\s+(?=(?:월~|화~|수~|목~|금~|토~|일~|월·|화·|수·|목·|금·|토·|일·|평일|주말|매일|정기휴무))/g, '\n')
+      .trim();
+  }
   function cleanReviewDup(rev, hrs){
     if(!rev) return '';
-    var s = rev;
-    if(hrs){
-      // Remove duplicate sentences that just repeat the operating hours
-      s = s.replace(/[^.。]*(?:매일|월~|화~|수~|목~|금~|토~|일~|\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2})[^.。]*영업[^.。]*[.。]?\s*/g, '');
-      s = s.replace(/영업시간[^.。]*[.。]?\s*/g, '');
-    }
-    return s.replace(/\s{2,}/g, ' ').trim();
+    var s = String(rev);
+    // Remove clauses/sentences that repeat operating hours or regular closed days
+    s = s.replace(/[^.。]*(?:\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2}|\d{1,2}시\s*[~-]\s*\d{1,2}시|정기\s*휴무|휴무일|영업시간|연중무휴|24시간)[^.。]*(?:[.。]|$)/g, ' ');
+    s = s.replace(/(?:월|화|수|목|금|토|일|평일|주말|매일)(?:\s*[·~,-]\s*(?:월|화|수|목|금|토|일))*\s*휴무[^.。,]*/g, ' ');
+    s = s.replace(/\(\s*점심시간[^)]*\)/g, ' ');
+    s = s.replace(/[,·\s]*이며\s*/g, ' ');
+    s = s.replace(/\s{2,}/g, ' ').replace(/^[,·\s]+|[,·\s]+$/g, '').trim();
+    return s;
   }
   function openSheet(id){
     var it = null;
@@ -1440,7 +1448,7 @@ body.saved-tab .more-wrap{display:none !important}
       shPrice.innerHTML = it.priceLevel ? priceCoins(it.priceLevel) : '미확인';
       shSize.textContent = it.size || '미확인';
       shPriceNote.textContent = it.priceNote || '정보 없음'; var _mr=document.getElementById('shMenuRow'); if(_mr) _mr.classList.toggle('hidden', !it.priceNote); var _wr=document.getElementById('shWaitRow'), _wv=document.getElementById('shWait'); if(_wr&&_wv){ _wv.textContent=it.waiting||''; _wr.classList.toggle('hidden', !it.waiting); } var _sr=document.getElementById('shSoldRow'), _sv=document.getElementById('shSold'); if(_sr&&_sv){ _sv.textContent=it.soldout||''; _sr.classList.toggle('hidden', !it.soldout); }
-      shHours.textContent = hoursOf(it) || '정보 없음';
+      shHours.textContent = formatHours(hoursOf(it)) || '정보 없음';
       shReview.textContent = it.reviewSummary || '후기 정보 없음';
       shEnrNote.classList.add('hidden');
       shTags.classList.toggle('hidden', !(it.breadTypes && it.breadTypes.length));
