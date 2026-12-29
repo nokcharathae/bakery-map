@@ -778,6 +778,50 @@ body{background:#FBF6F0 !important}
   box-shadow:0 3px 10px rgba(78,52,46,.05) !important;
 }
 
+
+/* === Detail Sheet: Hide Title, Float Circle X Over Hero Photo, Minimal Top Space === */
+#sheet{position:relative !important}
+#sheet .sheet-head{
+  position:relative !important;
+  height:18px !important;
+  min-height:18px !important;
+  padding:8px 16px 0 !important;
+  margin:0 !important;
+  background:transparent !important;
+  border:none !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  z-index:20 !important;
+}
+#sheet .sheet-head .ttl{display:none !important}
+#sheet #sheetClose,#sheet .close-btn{
+  position:fixed !important;
+  top:auto !important;
+  right:14px !important;
+  z-index:30 !important;
+  background:rgba(255,255,255,0.92) !important;
+  backdrop-filter:blur(6px) !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  box-shadow:0 4px 14px rgba(0,0,0,0.14) !important;
+  border:none !important;
+}
+#sheet .sheet-body{
+  position:relative !important;
+  padding-top:4px !important;
+}
+#sheet .sh-photo:not(.hidden){
+  margin:0 -16px 4px !important;
+  border-radius:18px !important;
+}
+/* Use sheet-scoped positioning for X button so it floats cleanly inside the sheet over the photo! */
+#sheet .sheet-head{position:sticky !important;top:0 !important}
+#sheet #sheetClose,#sheet .close-btn{
+  position:absolute !important;
+  top:14px !important;
+  right:14px !important;
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
