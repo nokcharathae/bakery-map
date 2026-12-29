@@ -1390,6 +1390,13 @@ html,body,button,input,select,textarea{
 .km-zbtn.reset{font-size:13px;}
 .km-zbtn[hidden]{display:none !important;}
 
+
+/* === Smooth Pinch-Zoom + Pan + Reset for ALL Detailed Region Maps (#regSvgWrap) === */
+#regSvgWrap{overflow:hidden !important;border-radius:16px !important;touch-action:pan-y !important;}
+#regSvgWrap.is-zoomed{touch-action:none !important;}
+#regZoomInner{position:relative;width:100%;transform-origin:50% 50%;will-change:transform;}
+#regZoomInner img{width:100%;height:auto;display:block;}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -1467,7 +1474,7 @@ html,body,button,input,select,textarea{
   <section class="map-card" aria-label="지역별 지도">
     <div class="map-view active" id="viewKorea">
       <div class="map-inner">
-      <img class="map-img" src="korea-map.png?v=clean2" alt="대한민국 지도 일러스트">
+      <img class="map-img" src="korea-map.png?v=borders3" alt="대한민국 지도 일러스트">
       <svg class="pin-svg" id="koreaPins" viewBox="0 0 100 133.33" preserveAspectRatio="none" aria-label="전국 3998곳 좌표 핀"></svg>
       <button class="pin" type="button" data-region="서울" style="left:34%;top:26%">서울 <b>0</b></button>
       <button class="pin" type="button" data-region="경기·인천" style="left:16.5%;top:34.5%">경기·인천 <b>0</b></button>
@@ -1701,21 +1708,21 @@ html,body,button,input,select,textarea{
     '제주': 'map-jeju.png'
   };
   var AREA_POS = {
-    '인천': [34.5, 31.5, true],
-    '서울': [43.5, 29.5, true],
-    '경기': [46.5, 35.5, false],
-    '강원': [60.0, 28.0, false],
-    '세종': [47.5, 44.0, true],
-    '충청': [37.5, 44.5, false],
-    '대전': [49.5, 49.5, true],
-    '경북': [64.5, 44.5, false],
-    '대구': [63.0, 53.5, true],
-    '전북': [37.5, 56.0, false],
-    '전주': [46.5, 56.5, true],
-    '광주': [39.5, 62.5, true],
-    '전남': [36.5, 68.5, false],
-    '경남': [55.5, 61.5, false],
-    '부산': [67.0, 61.5, true],
+    '인천': [30.8, 31.4, true],
+    '서울': [41.8, 27.6, true],
+    '경기': [45.2, 34.4, false],
+    '강원': [61.5, 26.8, false],
+    '세종': [46.5, 42.5, true],
+    '충청': [34.5, 44.2, false],
+    '대전': [48.5, 49.0, true],
+    '경북': [64.2, 43.2, false],
+    '대구': [62.5, 53.0, true],
+    '전북': [35.4, 55.6, false],
+    '전주': [47.2, 56.4, true],
+    '광주': [38.5, 63.0, true],
+    '전남': [34.5, 70.0, false],
+    '경남': [54.6, 61.5, false],
+    '부산': [68.4, 61.5, true],
     '제주': [33.3, 84.9, false]
   };
   DATA.forEach(function(it){ it._area = getArea(it); it.region = it._area; });
@@ -3524,6 +3531,113 @@ html,body,button,input,select,textarea{
   }, { passive: false });
 
   box.addEventListener('touchend', function(e){
+    if(e.touches.length < 2) startDist = 0;
+    if(e.touches.length === 0) dragging = false;
+  }, { passive: true });
+})();
+</script>
+
+
+<script>
+(function(){
+  var wrap = document.getElementById('regSvgWrap');
+  if(!wrap || wrap.dataset.regZoomBound) return;
+  wrap.dataset.regZoomBound = '1';
+
+  // Wrap existing map img + dynamic pin layer inside #regZoomInner so pins move locked with image!
+  var inner = document.createElement('div');
+  inner.id = 'regZoomInner';
+  while(wrap.firstChild){
+    inner.appendChild(wrap.firstChild);
+  }
+  wrap.appendChild(inner);
+
+  var scale = 1, tx = 0, ty = 0;
+  var MIN_S = 1, MAX_S = 2.8;
+
+  var ctrl = document.createElement('div');
+  ctrl.className = 'km-zoom-ctrl';
+  ctrl.innerHTML =
+    '<button type="button" class="km-zbtn" id="rgZIn" aria-label="확대">+</button>' +
+    '<button type="button" class="km-zbtn" id="rgZOut" aria-label="축소">−</button>' +
+    '<button type="button" class="km-zbtn reset" id="rgZReset" aria-label="원래 크기" hidden>↺</button>';
+  wrap.appendChild(ctrl);
+
+  var btnReset = document.getElementById('rgZReset');
+  function clampPan(){
+    if(scale <= 1.01){ tx = 0; ty = 0; return; }
+    var bw = wrap.clientWidth || 300, bh = wrap.clientHeight || 300;
+    var maxX = bw * (scale - 1) * 0.55;
+    var maxY = bh * (scale - 1) * 0.55;
+    tx = Math.max(-maxX, Math.min(maxX, tx));
+    ty = Math.max(-maxY, Math.min(maxY, ty));
+  }
+  function apply(){
+    clampPan();
+    inner.style.transform = (scale <= 1.01)
+      ? ''
+      : ('translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')');
+    wrap.classList.toggle('is-zoomed', scale > 1.01);
+    if(btnReset) btnReset.hidden = (scale <= 1.01);
+  }
+  function resetZoom(){ scale = 1; tx = 0; ty = 0; apply(); }
+  function setScale(ns){ scale = Math.max(MIN_S, Math.min(MAX_S, ns)); apply(); }
+
+  document.getElementById('rgZIn').addEventListener('click', function(e){ e.stopPropagation(); setScale(scale + 0.45); });
+  document.getElementById('rgZOut').addEventListener('click', function(e){ e.stopPropagation(); setScale(scale - 0.45); });
+  btnReset.addEventListener('click', function(e){ e.stopPropagation(); resetZoom(); });
+
+  var backBtn = document.getElementById('regBackBtn');
+  if(backBtn) backBtn.addEventListener('click', resetZoom);
+
+  // Move any dynamically added sibling buttons (outside #regZoomInner) into #regZoomInner automatically
+  var mo = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      m.addedNodes.forEach(function(node){
+        if(node.nodeType === 1 && node !== inner && node !== ctrl && !inner.contains(node)){
+          inner.appendChild(node);
+        }
+      });
+    });
+  });
+  mo.observe(wrap, { childList: true });
+
+  // Also reset zoom whenever region image src changes
+  var img = document.getElementById('regMapImg');
+  if(img){
+    new MutationObserver(resetZoom).observe(img, { attributes: true, attributeFilter: ['src'] });
+  }
+
+  var startDist = 0, startScale = 1;
+  var dragX = 0, dragY = 0, startTx = 0, startTy = 0, dragging = false;
+  function dist(t0, t1){
+    var dx = t0.clientX - t1.clientX, dy = t0.clientY - t1.clientY;
+    return Math.sqrt(dx*dx + dy*dy);
+  }
+  wrap.addEventListener('touchstart', function(e){
+    if(e.touches.length === 2){
+      startDist = dist(e.touches[0], e.touches[1]);
+      startScale = scale;
+      dragging = false;
+    } else if(e.touches.length === 1 && scale > 1.01){
+      dragging = true;
+      dragX = e.touches[0].clientX;
+      dragY = e.touches[0].clientY;
+      startTx = tx; startTy = ty;
+    }
+  }, { passive: true });
+  wrap.addEventListener('touchmove', function(e){
+    if(e.touches.length === 2 && startDist > 0){
+      e.preventDefault();
+      setScale(startScale * (dist(e.touches[0], e.touches[1]) / startDist));
+    } else if(e.touches.length === 1 && dragging && scale > 1.01){
+      e.preventDefault();
+      tx = startTx + (e.touches[0].clientX - dragX);
+      ty = startTy + (e.touches[0].clientY - dragY);
+      apply();
+    }
+  }, { passive: false });
+  wrap.addEventListener('touchend', function(e){
     if(e.touches.length < 2) startDist = 0;
     if(e.touches.length === 0) dragging = false;
   }, { passive: true });
