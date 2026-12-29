@@ -517,6 +517,37 @@ body.popup-tab .list{display:flex !important;flex-direction:column !important;ga
 #sheet .star-lbl,
 #sheet .rate-lbl{line-height:1 !important;margin:0 !important;padding:0 !important;display:inline-flex !important;align-items:center !important}
 
+
+/* === Unified Deep Sage Accent Palette (#466B56) === */
+:root{--sage:#466B56;--sage-soft:#EAF1EC}
+.chip.on,
+.chip.folder.on,
+#folderChips .chip.on,
+#priceChips .chip.on,
+#typeChips .chip.on{
+  background:#466B56 !important;
+  border-color:#466B56 !important;
+  color:#FFFFFF !important;
+}
+#folderChips .chip.on svg{stroke:#FFFFFF !important}
+#folderChips .chip.on svg [fill="#F6D5A6"],
+#folderChips .chip.on svg [fill="#FDE3E8"],
+#folderChips .chip.on svg [fill="#F3E2CE"],
+#folderChips .chip.on svg [fill="#FFE6C4"],
+#folderChips .chip.on svg [fill="#FFE7CC"]{fill:rgba(255,255,255,.22) !important}
+#sheet .sec h3{color:#466B56 !important}
+#sheet .btn-naver,
+#shNaver,
+.btn-naver{
+  background:#466B56 !important;
+  border-color:#466B56 !important;
+  color:#FFFFFF !important;
+  box-shadow:0 4px 12px rgba(70,107,86,.22) !important;
+}
+#sheet .btn-naver svg circle,
+#shNaver svg circle{fill:#A8D8BA !important}
+.reset{color:#466B56 !important}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -580,7 +611,7 @@ body.popup-tab .list{display:flex !important;flex-direction:column !important;ga
     </div>
     <div id="naverLiveMap"></div>
   </section>
-  <details class="map-drawer" id="mapDrawer"><summary><span>🗺️</span><span>전국 지도</span><span class="md-caret">▾</span></summary>
+  <details class="map-drawer" id="mapDrawer"><summary><span><svg class="ui-ic" style="width:17px;height:17px;display:inline-block;vertical-align:-3px" viewBox="0 0 24 24" fill="none" stroke="#466B56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5l5.5-2.2 6 2.2 5.5-2.2v13.2l-5.5 2.2-6-2.2-5.5 2.2V6.5z" fill="#E8F1E4"/><path d="M9 4.3v13.2M15 6.5v13.2"/></svg></span><span>전국 지도</span><span class="md-caret">▾</span></summary>
   <section class="map-card" aria-label="지역별 지도">
     <div class="map-view active" id="viewKorea">
       <div class="map-inner">
@@ -1533,14 +1564,23 @@ body.popup-tab .list{display:flex !important;flex-direction:column !important;ga
       .replace(/\s+\/\s+/g, '\n')
       .trim();
   }
+  function cleanSoldout(s){
+    if(!s) return '';
+    return String(s)
+      .replace(/^(?:월|화|수|목|금|토|일|평일|주말|매일)(?:\s*[·~,\s-]\s*(?:월|화|수|목|금|토|일))*\s*휴무(?:이며|이고|이고,|이며,|\s*[·,])\s*/g, '')
+      .replace(/^\s*[,·]+\s*/, '')
+      .trim();
+  }
   function cleanReviewDup(rev, hrs){
     if(!rev) return '';
     var s = String(rev);
-    // Remove clauses/sentences that repeat operating hours or regular closed days
-    s = s.replace(/[^.。]*(?:\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2}|\d{1,2}시\s*[~-]\s*\d{1,2}시|정기\s*휴무|휴무일|영업시간|연중무휴|24시간)[^.。]*(?:[.。]|$)/g, ' ');
-    s = s.replace(/(?:월|화|수|목|금|토|일|평일|주말|매일)(?:\s*[·~,-]\s*(?:월|화|수|목|금|토|일))*\s*휴무[^.。,]*/g, ' ');
+    // Split sentence by sentence, drop any sentence containing hours or closed-day patterns
+    var parts = s.split(/(?<=[.。!！?？])\s+/);
+    var kept = parts.filter(function(p){
+      return !/(?:\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2}|\d{1,2}\s*[~-]\s*\d{1,2}시|\d{1,2}시\s*[~-]\s*\d{1,2}시|정기\s*휴무|휴무일|영업시간|연중무휴|24시간|(?:월|화|수|목|금|토|일)(?:\s*[·~,\s-]\s*(?:월|화|수|목|금|토|일))+\s*휴무)/.test(p);
+    });
+    s = kept.join(' ');
     s = s.replace(/\(\s*점심시간[^)]*\)/g, ' ');
-    s = s.replace(/[,·\s]*이며\s*/g, ' ');
     s = s.replace(/\s{2,}/g, ' ').replace(/^[,·\s]+|[,·\s]+$/g, '').trim();
     return s;
   }
