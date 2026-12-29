@@ -512,22 +512,22 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     '제주': 'map-jeju.png'
   };
   var AREA_POS = {
-    '인천': [24, 24, true],
-    '서울': [41, 21, true],
-    '경기': [49, 30, false],
-    '강원': [68, 22, false],
-    '세종': [36, 44, true],
-    '충청': [26, 49, false],
-    '대전': [45, 51, true],
-    '경북': [67, 46, false],
-    '대구': [64, 56, true],
-    '전북': [24, 62, false],
-    '전주': [40, 62, true],
-    '광주': [30, 72, true],
-    '전남': [28, 82, false],
-    '경남': [55, 69, false],
-    '부산': [72, 74, true],
-    '제주': [32, 91, false]
+    '인천': [34.5, 31.5, true],
+    '서울': [43.5, 29.5, true],
+    '경기': [46.5, 35.5, false],
+    '강원': [60.0, 28.0, false],
+    '세종': [47.5, 44.0, true],
+    '충청': [37.5, 44.5, false],
+    '대전': [49.5, 49.5, true],
+    '경북': [64.5, 44.5, false],
+    '대구': [63.0, 53.5, true],
+    '전북': [37.5, 56.0, false],
+    '전주': [46.5, 56.5, true],
+    '광주': [39.5, 62.5, true],
+    '전남': [36.5, 68.5, false],
+    '경남': [55.5, 61.5, false],
+    '부산': [67.0, 61.5, true],
+    '제주': [33.3, 84.9, false]
   };
   DATA.forEach(function(it){ it._area = getArea(it); it.region = it._area; });
   var areaCounts = {};
