@@ -822,6 +822,36 @@ body{background:#FBF6F0 !important}
   right:14px !important;
 }
 
+
+/* === Visited Page Bread Photo Gallery Strip & Full-Screen Modal === */
+.done-gal-wrap{margin:2px 0 14px;display:none}
+.done-gal-wrap.show{display:block}
+.done-gal-head{display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px}
+.done-gal-title{font-size:13px;font-weight:700;color:#466B56}
+.done-gal-cnt{font-size:11.5px;font-weight:600;color:#8B7260}
+.done-gal-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dg-tile{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#EFE7DC;cursor:pointer;box-shadow:0 4px 12px rgba(78,52,46,.07)}
+.dg-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.dg-cap{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;background:linear-gradient(transparent,rgba(36,24,18,.68));color:#fff;font-size:10.5px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.dg-more{border:none;padding:0;background:#4E3B31;color:#FFFDF9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-weight:800;font-size:15px}
+.dg-more small{font-size:10px;font-weight:600;opacity:.85}
+.done-gal-empty{background:#FFFFFF;border-radius:18px;padding:14px 16px;box-shadow:0 4px 14px rgba(78,52,46,.05);font-size:12.5px;color:#8B7260;text-align:center}
+/* Full-screen gallery modal */
+.gal-modal{position:fixed;inset:0;z-index:1200;background:#FBF6F0;display:none;flex-direction:column;overflow:hidden}
+.gal-modal.open{display:flex}
+.gal-m-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;background:#FBF6F0;flex:0 0 auto}
+.gal-m-title{font-weight:800;font-size:17px;color:#4E342E}
+.gal-m-title span{color:#466B56;font-size:14px;font-weight:700;margin-left:5px}
+.gal-m-close{width:36px;height:36px;border-radius:999px;border:none;background:#FFFFFF;box-shadow:0 3px 10px rgba(78,52,46,.1);font-size:16px;color:#4E342E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.gal-m-body{flex:1 1 auto;overflow-y:auto;padding:4px 14px 36px;-webkit-overflow-scrolling:touch}
+.gal-m-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:600px){.gal-m-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gm-card{background:#FFFFFF;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(78,52,46,.06);cursor:pointer}
+.gm-card img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.gm-meta{padding:8px 10px 9px}
+.gm-name{font-size:13px;font-weight:700;color:#4E342E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-sub{font-size:11px;color:#8B7260;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -846,6 +876,14 @@ body{background:#FBF6F0 !important}
   <section class="saved-page" id="savedPage" hidden>
     <div class="saved-head">
       <div class="saved-title" id="savedTitle"></div>
+    </div>
+    
+    <div class="done-gal-wrap" id="doneGalWrap">
+      <div class="done-gal-head">
+        <span class="done-gal-title">내 빵 사진</span>
+        <span class="done-gal-cnt" id="doneGalCnt"></span>
+      </div>
+      <div id="doneGalSlot"></div>
     </div>
     <div class="saved-list" id="savedList"></div>
   </section>
@@ -1858,6 +1896,7 @@ body{background:#FBF6F0 !important}
     s = s.replace(/\s{2,}/g, ' ').replace(/^[,·\s]+|[,·\s]+$/g, '').trim();
     return s;
   }
+  window.openSheet = openSheet;
   function openSheet(id){
     var it = null;
     for(var i = 0; i < DATA.length; i++){ if(DATA[i].id === id){ it = DATA[i]; break; } }
@@ -2102,7 +2141,7 @@ body{background:#FBF6F0 !important}
         if(!lat || !lng || isNaN(lat) || isNaN(lng)) continue;
         valid.push(it);
       }
-      if(cntEl) cntEl.textContent = valid.length;
+      if(cntEl) cntEl.textContent = (state.folder === '팝업' && typeof POPUPS !== 'undefined') ? POPUPS.filter(function(p){ return popStatus(p).rank < 3; }).length : valid.length;
       // Show lightweight dot markers when zooming out (> 160), cute name pills when zoomed in
       var z = nMap.getZoom();
       var bounds = new naver.maps.LatLngBounds();
@@ -2413,7 +2452,7 @@ body{background:#FBF6F0 !important}
     var pp = document.getElementById('popupPage');
     if(pp){ pp.hidden = !isPopup; if(isPopup && window.__renderPopDrawer) window.__renderPopDrawer(); }
     savedPage.hidden = !isSaved;
-    if(isSaved) renderSaved();
+    if(isSaved) renderSaved(); if(window.__renderDoneGallery) window.__renderDoneGallery(p === 'done');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   tabs.addEventListener('click', function(ev){
@@ -2560,5 +2599,192 @@ body{background:#FBF6F0 !important}
   });
 })();
 </script>
+
+<div class="gal-modal" id="galModal" aria-hidden="true" role="dialog" aria-label="내 빵 사진 전체 갤러리">
+  <div class="gal-m-head">
+    <div class="gal-m-title">내 빵 사진 <span id="galModalCnt"></span></div>
+    <button type="button" class="gal-m-close" id="galModalClose" aria-label="갤러리 닫기">✕</button>
+  </div>
+  <div class="gal-m-body">
+    <div class="gal-m-grid" id="galModalGrid"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var DB_NAME = 'bakeryMapPhotosV1';
+  var STORE = 'photos';
+  function getAllGalleryPhotos(){
+    return new Promise(function(resolve){
+      if(!window.indexedDB) return resolve([]);
+      try {
+        var req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = function(){
+          var db = req.result;
+          if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = function(){
+          try {
+            var db = req.result;
+            if(!db.objectStoreNames.contains(STORE)) return resolve([]);
+            var tx = db.transaction(STORE, 'readonly');
+            var gr = tx.objectStore(STORE).getAll();
+            gr.onsuccess = function(){
+              var recs = gr.result || [];
+              var out = [];
+              recs.forEach(function(rec){
+                var sid = String(rec.id || '');
+                (rec.list || []).forEach(function(p, idx){
+                  var src = (typeof p === 'string') ? p : (p.dataUrl || p.src || p.url || '');
+                  if(!src) return;
+                  var ts = (typeof p === 'object' && p) ? (p.ts || p.createdAt || p.at || 0) : 0;
+                  out.push({ shopId: sid, src: src, ts: ts, idx: idx });
+                });
+              });
+              out.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+              resolve(out);
+            };
+            gr.onerror = function(){ resolve([]); };
+          } catch(e){ resolve([]); }
+        };
+        req.onerror = function(){ resolve([]); };
+      } catch(e){ resolve([]); }
+    });
+  }
+  function getShopMap(){
+    var map = {};
+    try {
+      var el = document.getElementById('data');
+      var arr = el ? JSON.parse(el.textContent || '[]') : [];
+      for(var i = 0; i < arr.length; i++){
+        map[String(arr[i].id)] = arr[i];
+      }
+    } catch(e){}
+    return map;
+  }
+  function fmtDate(ts){
+    if(!ts) return '';
+    try {
+      var d = new Date(ts);
+      if(isNaN(d.getTime())) return '';
+      return d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0');
+    } catch(e){ return ''; }
+  }
+  function openShopById(sid){
+    try {
+      if(window.openSheet){
+        var sm = getShopMap();
+        if(sm[sid]) window.openSheet(sm[sid]);
+      } else {
+        // Fallback: click card in DOM if present
+        var cards = document.querySelectorAll('[data-shop-id="' + sid + '"]');
+        if(cards.length) cards[0].click();
+      }
+    } catch(e){}
+  }
+  var modal = document.getElementById('galModal');
+  var modalGrid = document.getElementById('galModalGrid');
+  var modalCnt = document.getElementById('galModalCnt');
+  var closeBtn = document.getElementById('galModalClose');
+  function closeModal(){
+    if(!modal) return;
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+  function openModal(photos, shopMap){
+    if(!modal || !modalGrid) return;
+    modalGrid.textContent = '';
+    if(modalCnt) modalCnt.textContent = photos.length + '장';
+    photos.forEach(function(p){
+      var shop = shopMap[p.shopId] || {};
+      var card = document.createElement('div');
+      card.className = 'gm-card';
+      var img = document.createElement('img');
+      img.src = p.src;
+      img.alt = (shop.name || '내 빵 사진');
+      img.loading = 'lazy';
+      card.appendChild(img);
+      var meta = document.createElement('div');
+      meta.className = 'gm-meta';
+      var nm = document.createElement('div');
+      nm.className = 'gm-name';
+      nm.textContent = shop.name || '저장된 빵집';
+      meta.appendChild(nm);
+      var subTxt = [shop.region, shop.district].filter(Boolean).join(' · ');
+      var dt = fmtDate(p.ts);
+      if(dt) subTxt = subTxt ? (subTxt + ' · ' + dt) : dt;
+      if(subTxt){
+        var sb = document.createElement('div');
+        sb.className = 'gm-sub';
+        sb.textContent = subTxt;
+        meta.appendChild(sb);
+      }
+      card.appendChild(meta);
+      card.addEventListener('click', function(){
+        closeModal();
+        openShopById(p.shopId);
+      });
+      modalGrid.appendChild(card);
+    });
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    try { history.pushState({ galOpen: true }, ''); } catch(e){}
+  }
+  if(closeBtn) closeBtn.addEventListener('click', closeModal);
+  window.addEventListener('popstate', function(){
+    if(modal && modal.classList.contains('open')) closeModal();
+  });
+
+  window.__renderDoneGallery = function(show){
+    var wrap = document.getElementById('doneGalWrap');
+    var slot = document.getElementById('doneGalSlot');
+    var cnt = document.getElementById('doneGalCnt');
+    if(!wrap || !slot) return;
+    if(!show){ wrap.classList.remove('show'); return; }
+    wrap.classList.add('show');
+    getAllGalleryPhotos().then(function(photos){
+      var shopMap = getShopMap();
+      slot.textContent = '';
+      if(cnt) cnt.textContent = photos.length ? (photos.length + '장') : '';
+      if(!photos.length){
+        var emp = document.createElement('div');
+        emp.className = 'done-gal-empty';
+        emp.textContent = '다녀온 곳 상세 페이지에서 내 빵 사진을 올리면 여기에 모여요!';
+        slot.appendChild(emp);
+        return;
+      }
+      var strip = document.createElement('div');
+      strip.className = 'done-gal-strip';
+      var shown = photos.slice(0, 3);
+      shown.forEach(function(p){
+        var shop = shopMap[p.shopId] || {};
+        var tile = document.createElement('div');
+        tile.className = 'dg-tile';
+        var img = document.createElement('img');
+        img.src = p.src;
+        img.alt = shop.name || '내 빵 사진';
+        tile.appendChild(img);
+        if(shop.name){
+          var cap = document.createElement('div');
+          cap.className = 'dg-cap';
+          cap.textContent = shop.name;
+          tile.appendChild(cap);
+        }
+        tile.addEventListener('click', function(){ openModal(photos, shopMap); });
+        strip.appendChild(tile);
+      });
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'dg-tile dg-more';
+      var rem = photos.length - 3;
+      more.innerHTML = rem > 0 ? ('<span>+' + rem + '</span><small>전체 보기</small>') : ('<span>' + photos.length + '장</span><small>전체 보기</small>');
+      more.addEventListener('click', function(){ openModal(photos, shopMap); });
+      strip.appendChild(more);
+      slot.appendChild(strip);
+    });
+  };
+})();
+</script>
+
 </body>
 </html>
