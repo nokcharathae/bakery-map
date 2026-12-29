@@ -1032,8 +1032,8 @@ body.popup-tab .pop-drawer{background:linear-gradient(180deg,#FBF6FF 0%,#FFFDF9 
     });
     acts.appendChild(d);
     body.appendChild(acts);
-    syncVisitButtons(card, it.id);
     card.appendChild(body);
+    syncVisitButtons(card, it.id);
 
     card.addEventListener('click', function(){ openSheet(it.id); });
     card.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openSheet(it.id); } });
