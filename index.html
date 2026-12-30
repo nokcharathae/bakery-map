@@ -2034,6 +2034,15 @@ html.fs-map #topFloat #folderChips .chip.on,
 .nmap-pin.round-pin.cat-dessert.is-selected .rp-circle{box-shadow:0 0 0 4px rgba(126,79,196,.28),0 4px 12px rgba(46,31,24,.22) !important}
 .nmap-pin.round-pin.is-selected .rp-circle{box-shadow:0 0 0 4px rgba(46,139,87,.26),0 4px 12px rgba(46,31,24,.22) !important}
 .nmap-pin.round-pin.is-wish.is-selected .rp-circle{box-shadow:none !important;filter:drop-shadow(0 0 5px rgba(240,71,111,.58)) drop-shadow(0 3px 7px rgba(46,31,24,.22)) !important}
+
+/* Permanently hide + / - zoom control on main live map */
+#nmapZoomCtrl,
+html.fs-map #nmapZoomCtrl,
+body #nmapZoomCtrl{
+  display:none !important;
+  visibility:hidden !important;
+  pointer-events:none !important;
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
