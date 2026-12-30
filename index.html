@@ -5045,14 +5045,42 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
     document.body.appendChild(sheet);
 
     var curState = 'peek';
-    function setSheetState(st){
+    var listHistDepth = 0;
+    function setSheetState(st, fromPop){
+      var prev = curState;
       curState = st;
       sheet.classList.remove('state-half', 'state-full');
       document.documentElement.classList.toggle('sheet-open', st !== 'peek');
       if(st === 'half'){ sheet.classList.add('state-half'); toggleTxt.textContent = '더 크게 보기'; }
       else if(st === 'full'){ sheet.classList.add('state-full'); toggleTxt.textContent = '지도 보기'; }
       else { toggleTxt.textContent = '위로 올려 보기'; }
+      if(!fromPop && st !== prev){
+        var targetDepth = (st === 'full') ? 2 : (st === 'half' ? 1 : 0);
+        try{
+          while(listHistDepth < targetDepth){
+            listHistDepth++;
+            history.pushState({ listSheetLevel: listHistDepth }, '');
+          }
+          if(listHistDepth > targetDepth){
+            var backSteps = listHistDepth - targetDepth;
+            listHistDepth = targetDepth;
+            history.go(-backSteps);
+          }
+        }catch(e){}
+      }
     }
+    window.addEventListener('popstate', function(){
+      var detailSh = document.getElementById('sheet');
+      var galM = document.getElementById('galModal');
+      if((detailSh && detailSh.classList.contains('open')) || (galM && galM.classList.contains('open'))) return;
+      if(curState === 'full'){
+        listHistDepth = 1;
+        setSheetState('half', true);
+      } else if(curState === 'half'){
+        listHistDepth = 0;
+        setSheetState('peek', true);
+      }
+    });
     function syncBadge(){
       var res = document.querySelector('#listSheetScroll .result');
       var txt = '';
