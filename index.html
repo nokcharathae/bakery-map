@@ -1889,44 +1889,31 @@ html, body{touch-action:pan-x pan-y !important;overscroll-behavior:none}
   100%{transform:translate(-50%,-13px) scale(1.28)}
 }
 
-/* Centered floating selected-region pill right above #listSheet */
 #regionActivePill{
-  position:fixed;left:50%;transform:translateX(-50%);
-  bottom:calc(146px + env(safe-area-inset-bottom,0px));
-  z-index:515;
+  position:absolute !important;
+  left:50% !important;
+  bottom:calc(100% + 8px) !important;
+  top:auto !important;
+  transform:translateX(-50%) !important;
+  z-index:615 !important;
   display:none;align-items:center;gap:5px;
-  padding:6px 12px 6px 14px;border-radius:999px;border:0;
-  background:rgba(70,107,86,.95);color:#FFFFFF;
-  font-size:12px;font-weight:700;letter-spacing:-0.2px;
-  box-shadow:0 3px 12px rgba(46,31,24,.18);
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  padding:6px 12px 6px 14px;border-radius:999px;border:none;
+  background:#466B56;color:#FFFFFF;
+  font-size:12.5px;font-weight:700;letter-spacing:-0.2px;
+  box-shadow:0 4px 14px rgba(70,107,86,.30);
+  backdrop-filter:blur(10px);
   cursor:pointer;white-space:nowrap;
-  transition:opacity .18s ease,transform .18s ease;
+  transition:opacity .16s ease,transform .16s ease !important;
 }
 #regionActivePill.show{display:inline-flex !important}
-#regionActivePill:active{transform:translateX(-50%) scale(.96)}
+#regionActivePill:active{transform:translateX(-50%) scale(.96) !important}
 #regionActivePill .rap-x{
   display:inline-flex;align-items:center;justify-content:center;
   width:15px;height:15px;border-radius:999px;
   background:rgba(255,255,255,.22);margin-left:1px;
 }
 html.fs-map.subpage-open #regionActivePill{display:none !important}
-
-#regionActivePill{
-  z-index:615 !important;
-  transition:bottom .28s cubic-bezier(.22,.82,.26,1),opacity .18s ease,transform .18s ease !important;
-}
-body:has(#listSheet.state-half) #regionActivePill{
-  bottom:calc(55dvh + 8px) !important;
-  opacity:1 !important;pointer-events:auto !important;
-}
-body:has(#listSheet.state-full) #regionActivePill{
-  bottom:calc(86dvh + 8px) !important;
-  opacity:1 !important;pointer-events:auto !important;
-}
-
-/* Hide +/- zoom control on main fullscreen live map */
-#nmapZoomCtrl{display:none !important}
+#listSheet{overflow:visible !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -4885,9 +4872,17 @@ body:has(#listSheet.state-full) #regionActivePill{
   pill.type = 'button';
   pill.setAttribute('aria-label', '선택한 동네 해제');
   pill.innerHTML = '<span id="rapTxt"></span><span class="rap-x"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>';
-  document.body.appendChild(pill);
+  function __mountPill(){
+    var _ls = document.getElementById('listSheet');
+    if(_ls && pill.parentNode !== _ls){ _ls.appendChild(pill); }
+    else if(!_ls && !pill.parentNode){ document.body.appendChild(pill); }
+  }
+  __mountPill();
+  setTimeout(__mountPill, 150);
+  setTimeout(__mountPill, 600);
 
   window.__syncRegionPill = function(st){
+    if(typeof __mountPill === 'function') __mountPill();
     var txtEl = document.getElementById('rapTxt');
     var r = st && st.region;
     var d = st && st.district;
