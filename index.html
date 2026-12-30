@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#FBF7F2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -1851,6 +1851,12 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
   font-size:11.5px !important;
   font-weight:700 !important;
   -webkit-text-stroke:3px #FFFFFF !important;
+}
+
+/* Block accidental browser/app pinch-zoom; keep zoom strictly inside map containers */
+html, body{touch-action:pan-x pan-y !important;overscroll-behavior:none}
+#naverLiveMap, #naverLiveMap *, #viewKorea .map-inner, #seoulZoomInner, #regZoomInner{
+  touch-action:none !important;
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -4780,6 +4786,24 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
   sh.addEventListener('scroll', function(){
     if(sh.scrollTop > 18 && !sh.classList.contains('is-expanded')) sh.classList.add('is-expanded');
   }, { passive: true });
+})();
+</script>
+<script>
+(function(){
+  function inMap(el){
+    return el && el.closest && !!el.closest('#naverLiveMap, #viewKorea, #seoulStage, #regSvgWrap, #mpLb, #galModal');
+  }
+  document.addEventListener('touchmove', function(e){
+    if(e.touches && e.touches.length > 1 && !inMap(e.target)){
+      e.preventDefault();
+    }
+  }, {passive:false});
+  document.addEventListener('gesturestart', function(e){
+    if(!inMap(e.target)) e.preventDefault();
+  }, {passive:false});
+  document.addEventListener('gesturechange', function(e){
+    if(!inMap(e.target)) e.preventDefault();
+  }, {passive:false});
 })();
 </script>
 </body>
