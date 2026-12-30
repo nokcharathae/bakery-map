@@ -3311,13 +3311,19 @@ html,body,button,input,select,textarea{
         var im = document.createElement('img');
         im.src = src; im.alt = '사진 ' + (idx + 1);
         im.onerror = function(){
-          if(typeof src === 'string' && /^data:image\/(heic|heif)/i.test(src)){
+          if(typeof src === 'string' && src.indexOf('data:') === 0){
             im.onerror = null;
             convertHeicToJpeg(dataUrlToBlob(src)).then(function(jpg){
               im.src = jpg;
               var fixed = list.slice(); fixed[idx] = jpg;
               savePhotos(shopId, fixed);
-            }).catch(function(){});
+            }).catch(function(){
+              im.style.display = 'none';
+              var hint = document.createElement('div');
+              hint.textContent = '× 후 재업로드';
+              hint.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#8D6E63;background:#F5EFE6;text-align:center;padding:4px;line-height:1.2';
+              item.insertBefore(hint, item.firstChild);
+            });
           }
         };
         item.appendChild(im);
@@ -3376,6 +3382,18 @@ html,body,button,input,select,textarea{
     lb.addEventListener('click', function(ev){ if(ev.target === lb) lb.hidden = true; });
   }
 
+  window.__repairBrokenPhoto = function(shopId, src, imgEl){
+    if(typeof src !== 'string' || src.indexOf('data:') !== 0 || !imgEl) return;
+    imgEl.onerror = null;
+    convertHeicToJpeg(dataUrlToBlob(src)).then(function(jpg){
+      imgEl.src = jpg;
+      return getPhotos(shopId).then(function(list){
+        var changed = false;
+        var next = list.map(function(x){ if(x === src){ changed = true; return jpg; } return x; });
+        if(changed) return savePhotos(shopId, next);
+      });
+    }).catch(function(){});
+  };
   window.addEventListener('bakerySheetOpened', function(ev){
     if(ev && ev.detail){
       var _sh = document.getElementById('sheet');
@@ -3489,6 +3507,7 @@ html,body,button,input,select,textarea{
       img.src = p.src;
       img.alt = (shop.name || '사진');
       img.loading = 'lazy';
+      img.onerror = function(){ if(window.__repairBrokenPhoto) window.__repairBrokenPhoto(p.shopId, p.src, img); };
       card.appendChild(img);
       var meta = document.createElement('div');
       meta.className = 'gm-meta';
@@ -3549,6 +3568,7 @@ html,body,button,input,select,textarea{
         var img = document.createElement('img');
         img.src = p.src;
         img.alt = shop.name || '사진';
+        img.onerror = function(){ if(window.__repairBrokenPhoto) window.__repairBrokenPhoto(p.shopId, p.src, img); };
         tile.appendChild(img);
         if(shop.name){
           var cap = document.createElement('div');
@@ -3573,7 +3593,7 @@ html,body,button,input,select,textarea{
 </script>
 
 <script>(function(){try{var d=JSON.parse((document.getElementById('data')||{}).textContent||'[]');var sc=d.filter(function(x){return x.region==='서울';}).length;var el=document.getElementById('seoulCntLive');if(el&&sc)el.textContent=sc;}catch(e){}})();</script>
-<p class="foot-stats">빵집 <b>1472</b> · 디저트집 <b>562</b> · 빵·디저트 <b>1964</b> · 총 <b>3998</b>곳</p>
+<p class="foot-stats">빵집 <b>1472</b> · 디저트집 <b>562</b> · 빵·디저트 <b>1964</b> · 총 <b>3999</b>곳</p>
 
 <script>
 (function(){
