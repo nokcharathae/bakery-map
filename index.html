@@ -3519,6 +3519,7 @@ html:not(.fs-booting) #fsBootSplash {
     }
     if(!fromPop && window.__sheetHist){
       window.__sheetHist = false;
+      window.__popHandledAt = Date.now();
       try{ history.back(); }catch(e){}
     } else {
       window.__sheetHist = false;
@@ -5108,7 +5109,7 @@ html:not(.fs-booting) #fsBootSplash {
       }
     }
     window.addEventListener('popstate', function(){
-      if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 120) return;
+      if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 300) return;
       var detailSh = document.getElementById('sheet');
       var galM = document.getElementById('galModal');
       if((detailSh && detailSh.classList.contains('open')) || (galM && galM.classList.contains('open'))) return;
@@ -5704,7 +5705,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   }
 
   window.addEventListener('popstate', function(e){
-    if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 120) return;
+    if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 300) return;
     var st = e.state;
     // Ignore when any sheet/modal/listSheet is handling this pop
     var detailSh = document.getElementById('sheet');
