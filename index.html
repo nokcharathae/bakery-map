@@ -3099,7 +3099,7 @@ html.fs-map #appUpdateBar{bottom:calc(82px + env(safe-area-inset-bottom,0px)) !i
       try { var _pel = document.getElementById('popups'); if(_pel) _popList = JSON.parse(_pel.textContent); } catch(e){}
       var _popBase = (typeof POPUP_BASE !== 'undefined') ? POPUP_BASE : '2026-12-29';
       var _popSvg = '<svg class="ui-ic" style="width:11px;height:11px;display:inline-block;vertical-align:-1px" viewBox="0 0 24 24" fill="none" stroke="#BE123C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2" fill="#FFE4E6"/><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 7.5v2.5H3V7.5z" fill="#FFF1F2"/><path d="M12 6v14"/></svg>';
-      var _showPopOnMap = (typeof state === 'undefined' || !state.folder || state.folder === '전체' || state.folder === '팝업');
+      var _showPopOnMap = !window.__nmapWishOnly && (typeof state === 'undefined' || !state.folder || state.folder === '전체' || state.folder === '팝업');
       for(var pi=0; _showPopOnMap && pi<_popList.length; pi++){
         var pp = _popList[pi];
         if(!pp.lat || !pp.lng) continue;
