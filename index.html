@@ -5578,16 +5578,8 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       var hide = false;
       var targetY = lastY;
 
-      if(onOtherTab){
+      if(onOtherTab || shOpen){
         hide = true;
-      } else if(shOpen){
-        if(sh.classList.contains('is-expanded')){
-          hide = true;
-        } else {
-          var r = sh.getBoundingClientRect();
-          if(r.top < 140) hide = true;
-          else targetY = Math.max(66, r.top - cachedFabH - 10);
-        }
       } else if(ls){
         if(ls.classList.contains('state-full')){
           hide = true;
