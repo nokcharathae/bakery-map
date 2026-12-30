@@ -2600,6 +2600,7 @@ html.fs-map.subpage-open #regionActivePill{display:none !important}
     if(state.district && !((it.district || '').indexOf(state.district) >= 0)) return false;
     if(state.type && !matchBreadCat(it, state.type)) return false;
     if(window.__nmapLuckyOnly && !(window.__LUCKYMEAL_MAP && window.__LUCKYMEAL_MAP[String(it.id)])) return false;
+    if(window.__nmapLuckyOnly && !(window.__LUCKYMEAL_MAP && window.__LUCKYMEAL_MAP[String(it.id)])) return false;
     if(state.price && it.priceLevel !== state.price) return false;
     if(state.size && it.size !== state.size) return false;
     if(state.status === '영업중' && !isOpenNow(it)) return false;
