@@ -2043,6 +2043,51 @@ body #nmapZoomCtrl{
   visibility:hidden !important;
   pointer-events:none !important;
 }
+
+/* === Collapsible top category row behind #topFilterToggleBtn (minimal top bar!) === */
+#topFilterToggleBtn{
+  width:38px;height:38px;flex:0 0 38px;border-radius:999px;
+  border:none !important;
+  background:rgba(255,253,249,.96) !important;
+  color:#466B56;
+  box-shadow:0 4px 14px rgba(46,31,24,.10), 0 1px 3px rgba(46,31,24,.05) !important;
+  display:flex;align-items:center;justify-content:center;
+  padding:0;position:relative;cursor:pointer;
+}
+#topFilterToggleBtn.on{
+  background:#466B56 !important;
+  color:#FFFFFF !important;
+  box-shadow:0 4px 14px rgba(70,107,86,.26) !important;
+}
+#topFilterToggleBtn.has-filter::after{
+  content:'';position:absolute;top:6px;right:6px;width:6.5px;height:6.5px;
+  border-radius:999px;background:#FF621A;box-shadow:0 0 0 1.5px #FFFFFF;
+}
+html.fs-map #topFloat #folderChips{
+  max-height:0 !important;
+  opacity:0 !important;
+  padding:0 2px !important;
+  margin:0 !important;
+  transform:translateY(-6px);
+  pointer-events:none !important;
+  overflow:hidden !important;
+  transition:max-height .22s ease, opacity .18s ease, transform .2s ease, padding .2s ease !important;
+}
+html.fs-map #topFloat.filters-open #folderChips{
+  max-height:60px !important;
+  opacity:1 !important;
+  padding:8px 2px 10px !important;
+  transform:translateY(0);
+  pointer-events:auto !important;
+  overflow:visible !important;
+}
+html.fs-map #rightRail{
+  top:calc(62px + env(safe-area-inset-top,0px)) !important;
+  transition:top .22s ease !important;
+}
+html.fs-map.top-filters-open #rightRail{
+  top:calc(112px + env(safe-area-inset-top,0px)) !important;
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -5259,6 +5304,46 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       }
     }
   }, true);
+})();
+</script>
+<script>
+(function(){
+  var SLIDER_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
+    + '<line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.2" fill="currentColor" stroke="none"/>'
+    + '<line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2.2" fill="currentColor" stroke="none"/>'
+    + '<line x1="4" y1="17" x2="20" y2="17"/><circle cx="10.5" cy="17" r="2.2" fill="currentColor" stroke="none"/></svg>';
+
+  function syncDot(){
+    var b = document.getElementById('topFilterToggleBtn');
+    if(!b) return;
+    var activeNonAll = document.querySelector('#folderChips .chip.on:not([data-folder="전체"])');
+    b.classList.toggle('has-filter', !!activeNonAll);
+  }
+  function mountToggle(){
+    var row = document.getElementById('topFloatRow');
+    var tf = document.getElementById('topFloat');
+    if(!row || !tf || document.getElementById('topFilterToggleBtn')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'topFilterToggleBtn';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', '가게 종류 필터 열기/닫기');
+    btn.setAttribute('title', '필터');
+    btn.innerHTML = SLIDER_SVG;
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      var open = tf.classList.toggle('filters-open');
+      document.documentElement.classList.toggle('top-filters-open', open);
+      btn.classList.toggle('on', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    row.appendChild(btn);
+    syncDot();
+    setInterval(syncDot, 350);
+  }
+  mountToggle();
+  setTimeout(mountToggle, 120);
+  setTimeout(mountToggle, 500);
 })();
 </script>
 </body>
