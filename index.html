@@ -1912,9 +1912,17 @@ html, body{touch-action:pan-x pan-y !important;overscroll-behavior:none}
 }
 html.fs-map.subpage-open #regionActivePill{display:none !important}
 
-body:has(#listSheet.state-half) #regionActivePill,
+#regionActivePill{
+  z-index:615 !important;
+  transition:bottom .28s cubic-bezier(.22,.82,.26,1),opacity .18s ease,transform .18s ease !important;
+}
+body:has(#listSheet.state-half) #regionActivePill{
+  bottom:calc(55dvh + 8px) !important;
+  opacity:1 !important;pointer-events:auto !important;
+}
 body:has(#listSheet.state-full) #regionActivePill{
-  opacity:0 !important;pointer-events:none !important;
+  bottom:calc(86dvh + 8px) !important;
+  opacity:1 !important;pointer-events:auto !important;
 }
 </style>
 <link rel="manifest" href="manifest.webmanifest">
