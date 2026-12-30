@@ -1996,6 +1996,18 @@ html.fs-map #topFloat #folderChips .chip.on,
 #shLuckyCard{
   box-shadow:0 2px 10px rgba(46,31,24,.06) !important;
 }
+
+/* Unified borderless scroll-to-top button visible above #savedPage / #popupPage */
+#toTopBtn.to-top-btn{
+  z-index:870 !important;
+  right:14px !important;
+  bottom:calc(82px + env(safe-area-inset-bottom,0px)) !important;
+  width:40px !important;height:40px !important;
+  border:none !important;
+  background:rgba(255,253,249,.95) !important;
+  color:#466B56 !important;
+  box-shadow:0 4px 14px rgba(46,31,24,.12), 0 1px 3px rgba(46,31,24,.06) !important;
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -3661,12 +3673,29 @@ html.fs-map #topFloat #folderChips .chip.on,
 (function(){
   var btn = document.getElementById('toTopBtn');
   if(!btn) return;
+  function getActiveScroller(){
+    var sp = document.getElementById('savedPage');
+    if(sp && !sp.hidden && getComputedStyle(sp).display !== 'none') return sp;
+    var pp = document.getElementById('popupPage');
+    if(pp && !pp.hidden && getComputedStyle(pp).display !== 'none') return pp;
+    return null;
+  }
   function upd(){
-    var y = window.scrollY || document.documentElement.scrollTop || 0;
-    btn.classList.toggle('show', y > 420);
+    var sc = getActiveScroller();
+    var y = sc ? (sc.scrollTop || 0) : (window.scrollY || document.documentElement.scrollTop || 0);
+    btn.classList.toggle('show', y > (sc ? 220 : 420));
   }
   window.addEventListener('scroll', upd, { passive: true });
-  btn.addEventListener('click', function(){ window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  ['savedPage', 'popupPage'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('scroll', upd, { passive: true });
+  });
+  setInterval(upd, 350);
+  btn.addEventListener('click', function(){
+    var sc = getActiveScroller();
+    if(sc) sc.scrollTo({ top: 0, behavior: 'smooth' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
   upd();
 })();
 </script>
