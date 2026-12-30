@@ -5055,16 +5055,14 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
       else if(st === 'full'){ sheet.classList.add('state-full'); toggleTxt.textContent = '지도 보기'; }
       else { toggleTxt.textContent = '위로 올려 보기'; }
       if(!fromPop && st !== prev){
-        var targetDepth = (st === 'full') ? 2 : (st === 'half' ? 1 : 0);
+        var targetDepth = (st === 'peek') ? 0 : 1;
         try{
-          while(listHistDepth < targetDepth){
-            listHistDepth++;
-            history.pushState({ listSheetLevel: listHistDepth }, '');
-          }
-          if(listHistDepth > targetDepth){
-            var backSteps = listHistDepth - targetDepth;
-            listHistDepth = targetDepth;
-            history.go(-backSteps);
+          if(targetDepth === 1 && listHistDepth === 0){
+            listHistDepth = 1;
+            history.pushState({ listSheetOpen: true }, '');
+          } else if(targetDepth === 0 && listHistDepth === 1){
+            listHistDepth = 0;
+            history.go(-1);
           }
         }catch(e){}
       }
@@ -5073,10 +5071,7 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
       var detailSh = document.getElementById('sheet');
       var galM = document.getElementById('galModal');
       if((detailSh && detailSh.classList.contains('open')) || (galM && galM.classList.contains('open'))) return;
-      if(curState === 'full'){
-        listHistDepth = 1;
-        setSheetState('half', true);
-      } else if(curState === 'half'){
+      if(curState !== 'peek'){
         listHistDepth = 0;
         setSheetState('peek', true);
       }
