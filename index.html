@@ -1876,10 +1876,10 @@ html, body{touch-action:pan-x pan-y !important;overscroll-behavior:none}
   width:23px !important;height:23px !important;flex:0 0 23px !important;
 }
 .nmap-pin.round-pin.pop .rp-circle > svg{
-  width:12px !important;height:12px !important;
+  width:10.5px !important;height:10.5px !important;
 }
 .nmap-pin.round-pin .rp-paw-badge{
-  width:12px !important;height:12px !important;top:-4px !important;right:-5px !important;
+  width:10.5px !important;height:10.5px !important;top:-4px !important;right:-5px !important;
 }
 .nmap-pin.round-pin .rp-paw-badge svg{
   width:7.5px !important;height:7.5px !important;
@@ -1951,12 +1951,12 @@ html.fs-map.subpage-open #regionActivePill{display:none !important}
   background:transparent !important;
   border:none !important;
   box-shadow:none !important;
-  width:25px !important;height:24px !important;flex:0 0 25px !important;
+  width:21px !important;height:20px !important;flex:0 0 21px !important;
   overflow:visible !important;
   filter:drop-shadow(0 2px 4px rgba(46,31,24,.18)) drop-shadow(0 0.5px 1px rgba(46,31,24,.12));
 }
 .nmap-pin.round-pin.is-wish .rp-circle > svg.rp-heart-shape{
-  width:25px !important;height:24px !important;display:block !important;
+  width:21px !important;height:20px !important;display:block !important;
 }
 .nmap-pin.round-pin.is-wish.is-selected .rp-circle{
   box-shadow:none !important;
@@ -1969,11 +1969,11 @@ html.fs-map.subpage-open #regionActivePill{display:none !important}
   background:transparent !important;
   border:none !important;
   box-shadow:none !important;
-  width:12px !important;height:12px !important;
+  width:10.5px !important;height:10.5px !important;
   display:flex !important;align-items:center !important;justify-content:center !important;
   filter:drop-shadow(0 1px 2px rgba(46,31,24,.22));
 }
-.nmap-dot.is-wish svg{width:12px;height:12px;display:block}
+.nmap-dot.is-wish svg{width:10.5px;height:10.5px;display:block}
 
 /* === Unified borderless + soft glass shadow aesthetic across ALL floating UI === */
 #topFloatRow .search,
@@ -3487,8 +3487,8 @@ html.fs-map #topFloat #folderChips .chip.on,
         var _svgIc = (it.folder==='빵집') ? _icBakery : ((it.folder==='디저트집') ? _icDessert : _icBoth);
         var _paw = _isD ? '<svg style="width:9.5px;height:9.5px;flex:0 0 9.5px;display:inline-block" viewBox="0 0 24 24" fill="#466B56" stroke="#FFFFFF" stroke-width="1.2" aria-label="방문함"><path d="M12 12.2c-2.6 0-5 2.2-5 4.4 0 1.7 1.3 2.9 2.9 2.9.9 0 1.5-.4 2.1-.4s1.2.4 2.1.4c1.6 0 2.9-1.2 2.9-2.9 0-2.2-2.4-4.4-5-4.4z"/><ellipse cx="6.2" cy="10.2" rx="1.65" ry="2.1" transform="rotate(-18 6.2 10.2)"/><ellipse cx="9.8" cy="7.2" rx="1.65" ry="2.15" transform="rotate(-6 9.8 7.2)"/><ellipse cx="14.2" cy="7.2" rx="1.65" ry="2.15" transform="rotate(6 14.2 7.2)"/><ellipse cx="17.8" cy="10.2" rx="1.65" ry="2.1" transform="rotate(18 17.8 10.2)"/></svg>' : '';
         var _cl = (state.status==='영업중' && window.__closingLabel) ? window.__closingLabel(it) : '';
-        var _wishHeartPin = '<svg class="rp-heart-shape" viewBox="0 0 26 24" width="25" height="24" aria-hidden="true"><path d="M13 21.8s-10.2-6.2-10.2-13.1C2.8 4.9 5.6 2.2 9.1 2.2c1.9 0 3.2.9 3.9 2.2.7-1.3 2-2.2 3.9-2.2 3.5 0 6.3 2.7 6.3 6.5 0 6.9-10.2 13.1-10.2 13.1z" fill="#E06478" stroke="#FFFFFF" stroke-width="1.9" stroke-linejoin="round"/></svg>';
-        var _wishDotSvg = '<div class="nmap-dot is-wish" title="' + String(it.name||'').replace(/"/g,'&quot;') + '"><svg viewBox="0 0 26 24" width="12" height="12"><path d="M13 21.8s-10.2-6.2-10.2-13.1C2.8 4.9 5.6 2.2 9.1 2.2c1.9 0 3.2.9 3.9 2.2.7-1.3 2-2.2 3.9-2.2 3.5 0 6.3 2.7 6.3 6.5 0 6.9-10.2 13.1-10.2 13.1z" fill="#E06478" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg></div>';
+        var _wishHeartPin = '<svg class="rp-heart-shape" viewBox="0 0 26 24" width="21" height="20" aria-hidden="true"><path d="M13 21.8s-10.2-6.2-10.2-13.1C2.8 4.9 5.6 2.2 9.1 2.2c1.9 0 3.2.9 3.9 2.2.7-1.3 2-2.2 3.9-2.2 3.5 0 6.3 2.7 6.3 6.5 0 6.9-10.2 13.1-10.2 13.1z" fill="#E06478" stroke="#FFFFFF" stroke-width="1.9" stroke-linejoin="round"/></svg>';
+        var _wishDotSvg = '<div class="nmap-dot is-wish" title="' + String(it.name||'').replace(/"/g,'&quot;') + '"><svg viewBox="0 0 26 24" width="10.5" height="10.5"><path d="M13 21.8s-10.2-6.2-10.2-13.1C2.8 4.9 5.6 2.2 9.1 2.2c1.9 0 3.2.9 3.9 2.2.7-1.3 2-2.2 3.9-2.2 3.5 0 6.3 2.7 6.3 6.5 0 6.9-10.2 13.1-10.2 13.1z" fill="#E06478" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/></svg></div>';
         var _pinInnerIc = _isW ? _wishHeartPin : _svgIc;
         var iconHtml = (showLabel || _isSel)
           ? ('<div class="nmap-pin round-pin ' + cls + '"><span class="rp-circle">' + _pinInnerIc + (_isD ? '<span class="rp-paw-badge"><svg viewBox="0 0 24 24" width="9" height="9" fill="#466B56"><path d="M12 12.2c-2.6 0-5 2.2-5 4.4 0 1.7 1.3 2.9 2.9 2.9.9 0 1.5-.4 2.1-.4s1.2.4 2.1.4c1.6 0 2.9-1.2 2.9-2.9 0-2.2-2.4-4.4-5-4.4z"/><ellipse cx="6.2" cy="10.2" rx="1.65" ry="2.1" transform="rotate(-18 6.2 10.2)"/><ellipse cx="9.8" cy="7.2" rx="1.65" ry="2.15" transform="rotate(-6 9.8 7.2)"/><ellipse cx="14.2" cy="7.2" rx="1.65" ry="2.15" transform="rotate(6 14.2 7.2)"/><ellipse cx="17.8" cy="10.2" rx="1.65" ry="2.1" transform="rotate(18 17.8 10.2)"/></svg></span>' : '') + '</span>' + ((_labelOk[it.id] || _isSel) ? ('<span class="rp-lbl">' + pinName.replace(/</g,'&lt;') + '</span>' + (_cl ? ('<span class="rp-close">' + _cl + '</span>') : '')) : '') + '</div>')
