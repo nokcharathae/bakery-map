@@ -2227,7 +2227,7 @@ html.fs-map #sheetFabStack{
   position:fixed !important;
   right:12px !important;
   bottom:auto !important;
-  top:auto !important;
+  top:auto;
   z-index:930 !important;
   transition:opacity .18s ease, transform .22s cubic-bezier(.22,.82,.26,1) !important;
 }
@@ -5576,6 +5576,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     var ls = document.getElementById('listSheet');
     var vh = window.innerHeight || document.documentElement.clientHeight;
 
+    var fabH = fab.offsetHeight || 84;
     if(shOpen){
       // When detail sheet is expanded to full, do NOT follow up — fade out!
       if(sh.classList.contains('is-expanded')){
@@ -5583,8 +5584,12 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
         return;
       }
       var r = sh.getBoundingClientRect();
+      if(r.top < 140){
+        fab.classList.add('fab-hidden');
+        return;
+      }
       fab.classList.remove('fab-hidden');
-      fab.style.top = Math.max(66, Math.round(r.top - 96)) + 'px';
+      fab.style.setProperty('top', Math.max(66, Math.round(r.top - fabH - 10)) + 'px', 'important');
       return;
     }
 
@@ -5594,8 +5599,12 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
         return;
       }
       var lr = ls.getBoundingClientRect();
+      if(lr.top < 140){
+        fab.classList.add('fab-hidden');
+        return;
+      }
       fab.classList.remove('fab-hidden');
-      fab.style.top = Math.max(66, Math.round(lr.top - 96)) + 'px';
+      fab.style.setProperty('top', Math.max(66, Math.round(lr.top - fabH - 10)) + 'px', 'important');
     }
   }
   syncSheetFab();
