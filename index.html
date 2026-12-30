@@ -3233,12 +3233,26 @@ html,body,button,input,select,textarea{
       img.src = url;
     });
   }
+  var _heicToReady = null;
+  function loadHeicTo(){
+    if(_heicToReady) return _heicToReady;
+    var dynImport = new Function('u', 'return import(u)');
+    _heicToReady = dynImport('https://cdn.jsdelivr.net/npm/heic-to/dist/heic-to.js');
+    _heicToReady.catch(function(){ _heicToReady = null; });
+    return _heicToReady;
+  }
   function convertHeicToJpeg(file){
-    return loadHeic2Any().then(function(fn){
-      return fn({ blob: file, toType: 'image/jpeg', quality: 0.82 });
-    }).then(function(out){
-      var b = Array.isArray(out) ? out[0] : out;
+    return loadHeicTo().then(function(mod){
+      return mod.heicTo({ blob: file, type: 'image/jpeg', quality: 0.85 });
+    }).then(function(b){
       return blobToJpeg(b);
+    }).catch(function(){
+      return loadHeic2Any().then(function(fn){
+        return fn({ blob: file, toType: 'image/jpeg', quality: 0.82 });
+      }).then(function(out){
+        var b = Array.isArray(out) ? out[0] : out;
+        return blobToJpeg(b);
+      });
     });
   }
   function dataUrlToBlob(dataUrl){
