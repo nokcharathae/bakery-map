@@ -2951,7 +2951,7 @@ html,body,button,input,select,textarea{
         window.__nmapWishOnly = !window.__nmapWishOnly;
         nmapWishBtn.classList.toggle('on', window.__nmapWishOnly);
         nmapWishBtn.setAttribute('aria-pressed', window.__nmapWishOnly ? 'true' : 'false');
-        syncNaverMarkers(window.__nmapSrcList || DATA, window.__nmapWishOnly);
+        syncNaverMarkers(window.__nmapSrcList || DATA, false);
         setNote(window.__nmapWishOnly ? '찜한 곳만 지도에 보여요!' : '');
       });
     }
