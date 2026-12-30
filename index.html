@@ -1455,6 +1455,30 @@ html,body,button,input,select,textarea{
 #nmapOpenBtn.on .open-ic{stroke:#2F5943 !important;fill:#DCEAE1 !important}
 @keyframes nmapSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .nmap-spin{animation:nmapSpin .75s linear infinite}
+
+/* Floating bottom tab bar (Naver Map style) */
+body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important}
+#pageTabs.page-tabs{
+  position:fixed !important;
+  left:50% !important;
+  right:auto !important;
+  bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
+  transform:translateX(-50%) !important;
+  width:min(calc(100% - 24px), 460px) !important;
+  margin:0 !important;
+  padding:5px 6px !important;
+  border-radius:999px !important;
+  background:rgba(255,253,249,.92) !important;
+  -webkit-backdrop-filter:blur(18px) !important;
+  backdrop-filter:blur(18px) !important;
+  border:1px solid rgba(231,220,207,.85) !important;
+  box-shadow:0 8px 28px rgba(78,52,46,.14),0 2px 6px rgba(78,52,46,.05) !important;
+  z-index:820 !important;
+}
+#pageTabs .page-tab{border-radius:999px !important}
+.to-top-btn{bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
+.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
+#appUpdateBar{bottom:calc(86px + env(safe-area-inset-bottom,0px)) !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
