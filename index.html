@@ -1911,6 +1911,11 @@ html, body{touch-action:pan-x pan-y !important;overscroll-behavior:none}
   background:rgba(255,255,255,.22);margin-left:1px;
 }
 html.fs-map.subpage-open #regionActivePill{display:none !important}
+
+body:has(#listSheet.state-half) #regionActivePill,
+body:has(#listSheet.state-full) #regionActivePill{
+  opacity:0 !important;pointer-events:none !important;
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -2475,8 +2480,7 @@ html.fs-map.subpage-open #regionActivePill{display:none !important}
     qTimer = setTimeout(function(){ state.q = qEl.value.trim().toLowerCase(); applyFilters(); }, 160);
   });
   $('resetBtn').addEventListener('click', function(){
-    state.region = null; state.district = null; state.q = ''; state.type = null; state.price = null; state.size = null; state.status = '전체';
-    qEl.value = '';
+    state.type = null; state.price = null; state.size = null;
     Array.prototype.forEach.call(document.querySelectorAll('#priceChips .chip'), function(x){ x.classList.toggle('on', x.getAttribute('data-price') === '전체'); });
     Array.prototype.forEach.call(document.querySelectorAll('#sizeChips .chip'), function(x){ x.classList.toggle('on', x.getAttribute('data-size') === '전체'); });
     Array.prototype.forEach.call(document.querySelectorAll('#statusChips .chip'), function(x){ x.classList.toggle('on', x.getAttribute('data-status') === '전체'); });
@@ -2594,12 +2598,7 @@ html.fs-map.subpage-open #regionActivePill{display:none !important}
     }
     var _rb = document.getElementById('resetBtn');
     if(_rb){
-      var _hasF = !!(
-        (state.folders && state.folders.length) ||
-        (state.folder && state.folder !== '전체') ||
-        state.region || state.district || state.type || state.price || state.size ||
-        (state.status && state.status !== '전체') || (state.q && String(state.q).trim())
-      );
+      var _hasF = !!(state.type || state.price || state.size);
       _rb.classList.toggle('is-idle', !_hasF);
       _rb.disabled = !_hasF;
     }
@@ -4879,17 +4878,19 @@ html.fs-map.subpage-open #regionActivePill{display:none !important}
 
   window.__syncRegionPill = function(st){
     var txtEl = document.getElementById('rapTxt');
-    var ls = document.getElementById('listSheet');
-    var isExpanded = ls && (ls.classList.contains('state-half') || ls.classList.contains('state-full'));
     var r = st && st.region;
     var d = st && st.district;
-    if(!r || isExpanded){
+    if(!r){
       pill.classList.remove('show');
       return;
     }
     var lbl = d ? (r + ' ' + d) : r;
     if(txtEl) txtEl.textContent = lbl;
     pill.classList.add('show');
+    var _ls2 = document.getElementById('listSheet');
+    var _exp2 = _ls2 && (_ls2.classList.contains('state-half') || _ls2.classList.contains('state-full'));
+    pill.style.opacity = _exp2 ? '0' : '1';
+    pill.style.pointerEvents = _exp2 ? 'none' : 'auto';
   };
 
   pill.addEventListener('click', function(e){
