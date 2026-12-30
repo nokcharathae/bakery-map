@@ -2279,6 +2279,57 @@ html:not(.fs-booting) #fsBootSplash {
   pointer-events: none;
 }
 </style>
+<style id="qaBorderlessPolish20261231">
+/* Unified borderless polish across saved list, detail sheet, more button, and region map pins */
+#savedList button.chip,
+.saved-card button.chip {
+  border: none !important;
+  background: #F3EDE4 !important;
+  color: #6E5F55 !important;
+  box-shadow: none !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+}
+#savedList button.chip:active,
+.saved-card button.chip:active {
+  background: #E8DFD3 !important;
+}
+#moreBtn {
+  border: none !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 2px 10px rgba(46, 31, 24, .08), 0 1px 2px rgba(46, 31, 24, .05) !important;
+}
+.foot-btn, .foot-btn.on,
+.wish-btn, .wish-btn.on,
+#shDone, #shDone.on,
+#shWish, #shWish.on {
+  border: none !important;
+}
+.foot-btn.on, #shDone.on {
+  box-shadow: 0 2px 8px rgba(46, 139, 87, .14) !important;
+}
+.wish-btn.on, #shWish.on {
+  box-shadow: 0 2px 8px rgba(240, 71, 111, .16) !important;
+}
+#regionPopupCard .pin,
+#regionPopupCard .pin.city,
+#regionPopup .pin,
+#regionPopup .pin.city {
+  border: none !important;
+  box-shadow: 0 3px 10px rgba(46, 31, 24, .14), 0 1px 2px rgba(46, 31, 24, .08) !important;
+}
+#regionPopupCard .pin.on,
+#regionPopup .pin.on {
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(70, 107, 86, .28) !important;
+}
+body.saved-tab #sheetFabStack,
+body.popup-tab #sheetFabStack,
+#sheetFabStack[style*="opacity: 0"] {
+  pointer-events: none !important;
+}
+</style>
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true">
@@ -4957,7 +5008,7 @@ html:not(.fs-booting) #fsBootSplash {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261230-2104';
+  var APP_VERSION = '20261231-0824';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
