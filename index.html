@@ -3412,7 +3412,7 @@ body:has(#listSheet.state-full) #regionActivePill{
           zIndex: (_isSel ? 999 : (_isW ? 120 : (_isD ? 110 : (_labelOk[it.id] ? 80 : 40)))),
           icon: {
             content: iconHtml,
-            anchor: showLabel ? new naver.maps.Point(26, 9) : new naver.maps.Point(5, 5)
+            anchor: (showLabel || _isSel) ? new naver.maps.Point(0, 0) : new naver.maps.Point(5, 5)
           }
         });
         naver.maps.Event.addListener(mk, 'click', (function(id){ return function(){ openSheet(id); }; })(it.id));
