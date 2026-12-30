@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#FBF7F2">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
@@ -2289,8 +2292,8 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
   
 
   <div class="map-tabs" role="tablist" aria-label="지도 보기 전환">
-    <button class="map-tab on" type="button" id="tabKorea" data-map="korea">전국 3999곳</button>
-    <button class="map-tab" type="button" id="tabSeoul" data-map="seoul">서울 1861곳</button>
+    <button class="map-tab on" type="button" id="tabKorea" data-map="korea">전국 8761곳</button>
+    <button class="map-tab" type="button" id="tabSeoul" data-map="seoul">서울 6623곳</button>
   </div>
   <div class="chips" id="folderChips" style="margin:0 14px 8px;padding:0">
       <button class="chip folder on" type="button" data-folder="전체" title="전체" aria-label="전체"><svg class="cat-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button>
@@ -2317,7 +2320,7 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
     <div class="map-view active" id="viewKorea">
       <div class="map-inner">
       <img class="map-img" src="korea-map.png?v=borders3" alt="대한민국 지도 일러스트">
-      <svg class="pin-svg" id="koreaPins" viewBox="0 0 100 133.33" preserveAspectRatio="none" aria-label="전국 3999곳 좌표 핀"></svg>
+      <svg class="pin-svg" id="koreaPins" viewBox="0 0 100 133.33" preserveAspectRatio="none" aria-label="전국 8761곳 좌표 핀"></svg>
       <button class="pin" type="button" data-region="서울" style="left:34%;top:26%">서울 <b>0</b></button>
       <button class="pin" type="button" data-region="경기·인천" style="left:16.5%;top:34.5%">경기·인천 <b>0</b></button>
       <button class="pin" type="button" data-region="강원" style="left:61%;top:21.5%">강원 <b>0</b></button>
@@ -4939,6 +4942,7 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
     dismissedSig = bar.getAttribute('data-sig') || null;
     bar.classList.remove('show');
   });
+  window.addEventListener('pageshow', function(e){ if(e.persisted){ try{ checkUpdate(); }catch(err){} } });
   btnNow.addEventListener('click', function(){
     btnNow.textContent = '이동 중…';
     btnNow.disabled = true;
