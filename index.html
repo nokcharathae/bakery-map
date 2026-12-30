@@ -2008,6 +2008,20 @@ html.fs-map #topFloat #folderChips .chip.on,
   color:#466B56 !important;
   box-shadow:0 4px 14px rgba(46,31,24,.12), 0 1px 3px rgba(46,31,24,.06) !important;
 }
+
+/* Compact search input caret height centered inside 38px pill */
+#topFloatRow .search{
+  display:flex !important;
+  align-items:center !important;
+}
+#topFloatRow .search input{
+  height:20px !important;
+  line-height:20px !important;
+  font-size:13.5px !important;
+  padding:0 !important;
+  margin:0 !important;
+  vertical-align:middle !important;
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -5202,6 +5216,28 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       renderLuckyCard(cur);
     }
   }, 180);
+})();
+</script>
+<script>
+(function(){
+  function blurIfOutside(e){
+    var ae = document.activeElement;
+    if(!ae || ae.tagName !== 'INPUT') return;
+    if(!ae.closest || !ae.closest('.search')) return;
+    var t = e.target;
+    if(t && t.closest && t.closest('.search')) return;
+    ae.blur();
+  }
+  document.addEventListener('touchstart', blurIfOutside, { passive: true, capture: true });
+  document.addEventListener('pointerdown', blurIfOutside, { passive: true, capture: true });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){
+      var ae = document.activeElement;
+      if(ae && ae.tagName === 'INPUT' && ae.closest && ae.closest('.search')){
+        ae.blur();
+      }
+    }
+  }, true);
 })();
 </script>
 </body>
