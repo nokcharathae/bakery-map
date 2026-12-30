@@ -3194,7 +3194,68 @@ html,body,button,input,select,textarea{
     cv.getContext('2d').drawImage(src, 0, 0, w, h);
     return cv.toDataURL('image/jpeg', 0.80);
   }
+  var _heicReady = null;
+  function loadHeic2Any(){
+    if(typeof window.heic2any === 'function') return Promise.resolve(window.heic2any);
+    if(_heicReady) return _heicReady;
+    _heicReady = new Promise(function(resolve, reject){
+      var sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+      sc.onload = function(){
+        if(typeof window.heic2any === 'function') resolve(window.heic2any);
+        else reject(new Error('heic2any missing'));
+      };
+      sc.onerror = function(){ _heicReady = null; reject(new Error('heic2any load failed')); };
+      document.head.appendChild(sc);
+    });
+    return _heicReady;
+  }
+  function isHeicFile(file){
+    var t = (file && file.type || '').toLowerCase();
+    var n = (file && file.name || '').toLowerCase();
+    return t.indexOf('heic') !== -1 || t.indexOf('heif') !== -1 || /\.heic$|\.heif$/i.test(n);
+  }
+  function blobToJpeg(blob){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var out = drawToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+          URL.revokeObjectURL(url);
+          resolve(out);
+        }catch(err){
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+      img.onerror = function(err){ URL.revokeObjectURL(url); reject(err); };
+      img.src = url;
+    });
+  }
+  function convertHeicToJpeg(file){
+    return loadHeic2Any().then(function(fn){
+      return fn({ blob: file, toType: 'image/jpeg', quality: 0.82 });
+    }).then(function(out){
+      var b = Array.isArray(out) ? out[0] : out;
+      return blobToJpeg(b);
+    });
+  }
+  function dataUrlToBlob(dataUrl){
+    var parts = dataUrl.split(',');
+    var mimeMatch = parts[0].match(/:(.*?);/);
+    var mime = mimeMatch ? mimeMatch[1] : 'image/heic';
+    var bin = atob(parts[1]);
+    var u8 = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
   function compressImage(file){
+    if(isHeicFile(file)){
+      return convertHeicToJpeg(file).catch(function(){
+        return blobToJpeg(file);
+      });
+    }
     var p = Promise.reject(new Error('init'));
     if(typeof createImageBitmap === 'function'){
       p = createImageBitmap(file).then(function(bmp){
@@ -3204,22 +3265,9 @@ html,body,button,input,select,textarea{
       });
     }
     return p.catch(function(){
-      return new Promise(function(resolve, reject){
-        var url = URL.createObjectURL(file);
-        var img = new Image();
-        img.onload = function(){
-          try{
-            var out = drawToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
-            URL.revokeObjectURL(url);
-            resolve(out);
-          }catch(err){
-            URL.revokeObjectURL(url);
-            reject(err);
-          }
-        };
-        img.onerror = function(err){ URL.revokeObjectURL(url); reject(err); };
-        img.src = url;
-      });
+      return blobToJpeg(file);
+    }).catch(function(){
+      return convertHeicToJpeg(file);
     }).catch(function(){
       return new Promise(function(resolve, reject){
         var reader = new FileReader();
@@ -3229,13 +3277,9 @@ html,body,button,input,select,textarea{
           var img = new Image();
           img.onload = function(){
             try{ resolve(drawToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height)); }
-            catch(e){ resolve(res); }
+            catch(e){ reject(e); }
           };
-          img.onerror = function(){
-            // Fallback for browsers that store image/* but cannot draw HEIC onto canvas
-            if(file.size <= 3 * 1024 * 1024 && String(res).indexOf('data:image/') === 0) resolve(res);
-            else reject(new Error('decode failed'));
-          };
+          img.onerror = function(){ reject(new Error('decode failed')); };
           img.src = res;
         };
         reader.readAsDataURL(file);
@@ -3259,13 +3303,23 @@ html,body,button,input,select,textarea{
     if(!shopId) return;
     getPhotos(shopId).then(function(list){
       if(activeShopId !== shopId) return;
-      if(lbl) lbl.textContent = list.length ? ('내 빵 사진 (' + list.length + ')') : '사진';
+      if(lbl) lbl.textContent = list.length ? ('사진 (' + list.length + ')') : '사진';
       grid.textContent = '';
       list.forEach(function(src, idx){
         var item = document.createElement('div');
         item.className = 'mp-item';
         var im = document.createElement('img');
         im.src = src; im.alt = '사진 ' + (idx + 1);
+        im.onerror = function(){
+          if(typeof src === 'string' && /^data:image\/(heic|heif)/i.test(src)){
+            im.onerror = null;
+            convertHeicToJpeg(dataUrlToBlob(src)).then(function(jpg){
+              im.src = jpg;
+              var fixed = list.slice(); fixed[idx] = jpg;
+              savePhotos(shopId, fixed);
+            }).catch(function(){});
+          }
+        };
         item.appendChild(im);
         item.addEventListener('click', function(){
           if(lb && lbImg){ lbImg.src = src; lb.hidden = false; }
