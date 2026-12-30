@@ -1687,6 +1687,27 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
 /* Wishlist ALWAYS wins over category color */
 .nmap-pin.is-wish{background:#FFF0F3 !important;border-color:#E06478 !important;color:#B84258 !important}
 .nmap-pin.is-wish .pin-close{color:#C24A63 !important}
+
+/* Sleek single-line inline closing-time micro-pill on open map pins */
+.nmap-pin.has-close{
+  flex-direction:row !important;align-items:center !important;gap:3px !important;
+  padding:2px 3.5px 2px 6.5px !important;line-height:1.15 !important;
+}
+.nmap-pin.has-close .pin-row{display:inline-flex;align-items:center;gap:1.5px}
+.nmap-pin .pin-close{
+  font-size:8px !important;font-weight:800 !important;letter-spacing:-0.15px !important;
+  padding:1.5px 4.5px !important;border-radius:999px !important;margin:0 !important;
+  background:rgba(70,107,86,.11) !important;color:#355945 !important;line-height:1.05 !important;
+}
+.nmap-pin.cat-bakery .pin-close{background:rgba(122,90,62,.13) !important;color:#5B412A !important}
+.nmap-pin.cat-dessert .pin-close{background:rgba(141,114,168,.14) !important;color:#5D4575 !important}
+.nmap-pin.is-wish .pin-close{background:rgba(224,100,120,.14) !important;color:#B84258 !important}
+
+/* Keep peek bottom sheet super clean without half-cut filter chips behind tab bar */
+#listSheet:not(.state-half):not(.state-full) #listSheetScroll{
+  opacity:0 !important;pointer-events:none !important;transition:opacity .15s ease;
+}
+#listSheet #listSheetScroll{transition:opacity .2s ease}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -2324,7 +2345,7 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
     var hm = txt.match(/(\d{1,2}):(\d{2})\s*[~-]\s*(\d{1,2}):(\d{2})/);
     if(!hm) return '';
     var ch = hm[3].length === 1 ? ('0' + hm[3]) : hm[3];
-    return '~' + ch + ':' + hm[4];
+    return ch + ':' + hm[4];
   }
   window.__closingLabel = closingLabel;
   function visitOf(id){ return escStore.get('visit_' + id); }
