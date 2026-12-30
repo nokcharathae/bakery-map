@@ -4527,7 +4527,7 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
     var sheet = document.createElement('section');
     sheet.id = 'listSheet';
     sheet.setAttribute('aria-label', '빵집 목록');
-    sheet.innerHTML = '<div id="listSheetHandle"><div class="ls-bar"></div><div class="ls-head"><span id="listSheetTitle">빵집 목록 <span id="listSheetBadge"></span></span><div class="ls-scope-toggle" role="tablist" aria-label="목록 범위"><button type="button" class="ls-scope-btn active" id="lsScopeMap">이 지도 안</button><button type="button" class="ls-scope-btn" id="lsScopeAll">전체</button></div><span id="listSheetToggleTxt">위로 올려 보기</span></div></div><div id="listSheetScroll"></div>';
+    sheet.innerHTML = '<div id="listSheetHandle"><div class="ls-bar"></div><div class="ls-head"><span id="listSheetTitle">빵집 목록 <span id="listSheetBadge"></span></span><div class="ls-scope-toggle" role="tablist" aria-label="목록 범위"><button type="button" class="ls-scope-btn active" id="lsScopeMap">화면</button><button type="button" class="ls-scope-btn" id="lsScopeAll">전체</button></div><span id="listSheetToggleTxt">위로 올려 보기</span></div></div><div id="listSheetScroll"></div>';
     var scrollArea = sheet.querySelector('#listSheetScroll');
     var handle = sheet.querySelector('#listSheetHandle');
     var badge = sheet.querySelector('#listSheetBadge');
