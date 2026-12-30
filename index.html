@@ -3166,6 +3166,42 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
         inView = bgArr.concat(restArr).slice(0, MAX_PINS);
       }
       var showLabel = z >= 13 || (z >= 12 && inView.length <= 45);
+      // Smart priority label collision detection (all round pins stay visible, overlapping text labels hide!)
+      var _labelOk = {};
+      var _proj = nMap.getProjection ? nMap.getProjection() : null;
+      if(showLabel && _proj && _proj.fromCoordToOffset){
+        var _ranked = inView.slice().sort(function(a, b){
+          var va = '', vb2 = '';
+          try{ va = localStorage.getItem('visit_' + a.id) || ''; }catch(e){}
+          try{ vb2 = localStorage.getItem('visit_' + b.id) || ''; }catch(e){}
+          var pa = (va==='wish'||va==='both') ? 3000 : ((va==='done') ? 2000 : 0);
+          var pb = (vb2==='wish'||vb2==='both') ? 3000 : ((vb2==='done') ? 2000 : 0);
+          pa += (Number(a.naverRating)||0)*40 + (Number(a.kakaoRating)||0)*30 + Math.min(Number(a.naverReviewCount)||0, 500)*0.2 + (a.bg ? 25 : 0);
+          pb += (Number(b.naverRating)||0)*40 + (Number(b.kakaoRating)||0)*30 + Math.min(Number(b.naverReviewCount)||0, 500)*0.2 + (b.bg ? 25 : 0);
+          return pb - pa;
+        });
+        var _boxes = [];
+        for(var ri = 0; ri < _ranked.length; ri++){
+          var _rit = _ranked[ri];
+          var _off = _proj.fromCoordToOffset(new naver.maps.LatLng(Number(_rit.lat), Number(_rit.lng)));
+          if(!_off) continue;
+          var _len = Math.min(Array.from(String(_rit.name || '')).length, 7);
+          var _lw = Math.max(46, _len * 11 + 12);
+          var _hasCl = (state.status === '영업중' && window.__closingLabel && window.__closingLabel(_rit));
+          var _lh = _hasCl ? 30 : 17;
+          var _bx1 = _off.x - _lw / 2, _bx2 = _off.x + _lw / 2;
+          var _by1 = _off.y + 13, _by2 = _by1 + _lh;
+          var _hit = false;
+          for(var bi2 = 0; bi2 < _boxes.length; bi2++){
+            var _b = _boxes[bi2];
+            if(_bx1 < _b[2] && _bx2 > _b[0] && _by1 < _b[3] && _by2 > _b[1]){ _hit = true; break; }
+          }
+          if(!_hit){
+            _labelOk[_rit.id] = true;
+            _boxes.push([_bx1, _by1, _bx2, _by2]);
+          }
+        }
+      }
       inView.forEach(function(it){
         var pos = new naver.maps.LatLng(Number(it.lat), Number(it.lng));
         var _vv='';try{_vv=localStorage.getItem('visit_'+it.id)||'';}catch(e){} var _catCls = (it.folder==='빵집') ? 'cat-bakery' : ((it.folder==='디저트집') ? 'cat-dessert' : 'cat-both'); var _dotCol = (_vv==='wish'||_vv==='both') ? '#E06478' : ((it.folder==='빵집') ? '#7A5A3E' : ((it.folder==='디저트집') ? '#8D72A8' : '#48755C')); var cls = _catCls + ((_vv==='wish'||_vv==='both') ? ' is-wish' : '');
@@ -3180,12 +3216,13 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
         var _paw = _isD ? '<svg style="width:9.5px;height:9.5px;flex:0 0 9.5px;display:inline-block" viewBox="0 0 24 24" fill="#466B56" stroke="#FFFFFF" stroke-width="1.2" aria-label="방문함"><path d="M12 12.2c-2.6 0-5 2.2-5 4.4 0 1.7 1.3 2.9 2.9 2.9.9 0 1.5-.4 2.1-.4s1.2.4 2.1.4c1.6 0 2.9-1.2 2.9-2.9 0-2.2-2.4-4.4-5-4.4z"/><ellipse cx="6.2" cy="10.2" rx="1.65" ry="2.1" transform="rotate(-18 6.2 10.2)"/><ellipse cx="9.8" cy="7.2" rx="1.65" ry="2.15" transform="rotate(-6 9.8 7.2)"/><ellipse cx="14.2" cy="7.2" rx="1.65" ry="2.15" transform="rotate(6 14.2 7.2)"/><ellipse cx="17.8" cy="10.2" rx="1.65" ry="2.1" transform="rotate(18 17.8 10.2)"/></svg>' : '';
         var _cl = (state.status==='영업중' && window.__closingLabel) ? window.__closingLabel(it) : '';
         var iconHtml = showLabel
-          ? ('<div class="nmap-pin round-pin ' + cls + '"><span class="rp-circle">' + _svgIc + (_isD ? '<span class="rp-paw-badge"><svg viewBox="0 0 24 24" width="9" height="9" fill="#466B56"><path d="M12 12.2c-2.6 0-5 2.2-5 4.4 0 1.7 1.3 2.9 2.9 2.9.9 0 1.5-.4 2.1-.4s1.2.4 2.1.4c1.6 0 2.9-1.2 2.9-2.9 0-2.2-2.4-4.4-5-4.4z"/><ellipse cx="6.2" cy="10.2" rx="1.65" ry="2.1" transform="rotate(-18 6.2 10.2)"/><ellipse cx="9.8" cy="7.2" rx="1.65" ry="2.15" transform="rotate(-6 9.8 7.2)"/><ellipse cx="14.2" cy="7.2" rx="1.65" ry="2.15" transform="rotate(6 14.2 7.2)"/><ellipse cx="17.8" cy="10.2" rx="1.65" ry="2.1" transform="rotate(18 17.8 10.2)"/></svg></span>' : '') + '</span><span class="rp-lbl">' + pinName.replace(/</g,'&lt;') + '</span>' + (_cl ? ('<span class="rp-close">' + _cl + '</span>') : '') + '</div>')
+          ? ('<div class="nmap-pin round-pin ' + cls + '"><span class="rp-circle">' + _svgIc + (_isD ? '<span class="rp-paw-badge"><svg viewBox="0 0 24 24" width="9" height="9" fill="#466B56"><path d="M12 12.2c-2.6 0-5 2.2-5 4.4 0 1.7 1.3 2.9 2.9 2.9.9 0 1.5-.4 2.1-.4s1.2.4 2.1.4c1.6 0 2.9-1.2 2.9-2.9 0-2.2-2.4-4.4-5-4.4z"/><ellipse cx="6.2" cy="10.2" rx="1.65" ry="2.1" transform="rotate(-18 6.2 10.2)"/><ellipse cx="9.8" cy="7.2" rx="1.65" ry="2.15" transform="rotate(-6 9.8 7.2)"/><ellipse cx="14.2" cy="7.2" rx="1.65" ry="2.15" transform="rotate(6 14.2 7.2)"/><ellipse cx="17.8" cy="10.2" rx="1.65" ry="2.1" transform="rotate(18 17.8 10.2)"/></svg></span>' : '') + '</span>' + (_labelOk[it.id] ? ('<span class="rp-lbl">' + pinName.replace(/</g,'&lt;') + '</span>' + (_cl ? ('<span class="rp-close">' + _cl + '</span>') : '')) : '') + '</div>')
           : '<div style="width:10px;height:10px;border-radius:999px;background:' + _dotCol + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)"></div>';
         var mk = new naver.maps.Marker({
           position: pos,
           map: nMap,
           title: it.name,
+          zIndex: (_isW ? 120 : (_isD ? 110 : (_labelOk[it.id] ? 80 : 40))),
           icon: {
             content: iconHtml,
             anchor: showLabel ? new naver.maps.Point(26, 9) : new naver.maps.Point(5, 5)
