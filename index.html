@@ -4895,10 +4895,8 @@ body:has(#listSheet.state-full) #regionActivePill{
     var lbl = d ? (r + ' ' + d) : r;
     if(txtEl) txtEl.textContent = lbl;
     pill.classList.add('show');
-    var _ls2 = document.getElementById('listSheet');
-    var _exp2 = _ls2 && (_ls2.classList.contains('state-half') || _ls2.classList.contains('state-full'));
-    pill.style.opacity = _exp2 ? '0' : '1';
-    pill.style.pointerEvents = _exp2 ? 'none' : 'auto';
+    pill.style.opacity = '1';
+    pill.style.pointerEvents = 'auto';
   };
 
   pill.addEventListener('click', function(e){
