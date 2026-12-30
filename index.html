@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="fs-map fs-booting">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -2251,8 +2251,43 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style id="fsBootStyle">
+html.fs-booting, html.fs-booting body {
+  background: #F5CE6F !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html.fs-booting body > *:not(#fsBootSplash) {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+#fsBootSplash {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #F5CE6F;
+  transition: opacity .2s ease;
+}
+html:not(.fs-booting) #fsBootSplash {
+  opacity: 0;
+  pointer-events: none;
+}
+</style>
 </head>
 <body>
+<div id="fsBootSplash" aria-hidden="true">
+  <svg width="88" height="88" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M50 8C31.2 8 16 23.1 16 41.8C16 64.9 50 92 50 92C50 92 84 64.9 84 41.8C84 23.1 68.8 8 50 8Z" fill="#3B241A"/>
+    <path d="M30 46C31.2 35.5 39.7 28 50 28C60.3 28 68.8 35.5 70 46C65.4 45.2 61.8 46.8 59.5 49.5C57.1 46.5 53.7 45 50 45C46.3 45 42.9 46.5 40.5 49.5C38.2 46.8 34.6 45.2 30 46Z" fill="#F5CE6F"/>
+    <path d="M42.2 29.2L44.6 45.8M57.8 29.2L55.4 45.8M34.5 34.8L39.8 47.4M65.5 34.8L60.2 47.4" stroke="#3B241A" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>
+</div>
 <div class="app">
   <div class="top">
     <div class="brand"><h1 style="display:none">전국 빵지도</h1></div>
@@ -4985,6 +5020,7 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
     if(!nmapWrap || !controls || !listEl || !searchLabel) return;
 
     document.documentElement.classList.add('fs-map');
+    setTimeout(function(){ document.documentElement.classList.remove('fs-booting'); setTimeout(function(){ var sp = document.getElementById('fsBootSplash'); if(sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 260); }, 180);
 
     // 1. Build floating top bar (search pill + map icon button + category chips)
     var topFloat = document.createElement('div');
