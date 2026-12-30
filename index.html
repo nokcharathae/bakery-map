@@ -3497,6 +3497,7 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
   }
   window.addEventListener('popstate', function(){
     if(sheet.classList.contains('open') || currentId){
+      window.__popHandledAt = Date.now();
       closeSheet(true);
     }
   });
@@ -4493,7 +4494,10 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
   }
   if(closeBtn) closeBtn.addEventListener('click', closeModal);
   window.addEventListener('popstate', function(){
-    if(modal && modal.classList.contains('open')) closeModal();
+    if(modal && modal.classList.contains('open')){
+      window.__popHandledAt = Date.now();
+      closeModal();
+    }
   });
 
   window.__renderDoneGallery = function(show){
@@ -5068,10 +5072,12 @@ html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
       }
     }
     window.addEventListener('popstate', function(){
+      if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 120) return;
       var detailSh = document.getElementById('sheet');
       var galM = document.getElementById('galModal');
       if((detailSh && detailSh.classList.contains('open')) || (galM && galM.classList.contains('open'))) return;
       if(curState !== 'peek'){
+        window.__popHandledAt = Date.now();
         listHistDepth = 0;
         setSheetState('peek', true);
       }
@@ -5662,6 +5668,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   }
 
   window.addEventListener('popstate', function(e){
+    if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 120) return;
     var st = e.state;
     // Ignore when any sheet/modal/listSheet is handling this pop
     var detailSh = document.getElementById('sheet');
