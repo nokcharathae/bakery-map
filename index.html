@@ -1440,6 +1440,12 @@ html,body,button,input,select,textarea{
 
 
 #savedList .thumb-pair, #savedPage .thumb-pair { display: none !important; }
+
+#appUpdateBar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9999;display:none;align-items:center;gap:10px;padding:10px 12px 10px 15px;border-radius:999px;background:#466B56;color:#FFFBF5;box-shadow:0 8px 24px rgba(45,68,54,.28);font-size:13px;font-weight:600;white-space:nowrap;max-width:calc(100vw - 28px)}
+#appUpdateBar.show{display:flex}
+#appUpdateBar button{border:0;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+#appUpdateLater{background:rgba(255,255,255,.16);color:#FFFBF5}
+#appUpdateNow{background:#FFFBF5;color:#466B56}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -3965,5 +3971,61 @@ html,body,button,input,select,textarea{
 })();
 </script>
 
+
+<div id="appUpdateBar" role="dialog" aria-live="polite">
+  <span>새 버전이 업데이트됐어요!</span>
+  <button type="button" id="appUpdateLater">나중에</button>
+  <button type="button" id="appUpdateNow">업데이트</button>
+</div>
+<script>
+(function(){
+  var bar = document.getElementById('appUpdateBar');
+  var btnLater = document.getElementById('appUpdateLater');
+  var btnNow = document.getElementById('appUpdateNow');
+  if(!bar || !btnLater || !btnNow) return;
+  var baseSig = null;
+  var dismissedSig = null;
+  function getSig(res){
+    var et = res.headers.get('etag') || '';
+    var lm = res.headers.get('last-modified') || '';
+    return (et || lm || '').trim();
+  }
+  function checkUpdate(){
+    if(!/^https?:/i.test(location.protocol)) return;
+    fetch(location.pathname + '?_chk=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+      .then(function(res){
+        if(!res.ok) return;
+        var sig = getSig(res);
+        if(!sig) return;
+        if(!baseSig){ baseSig = sig; return; }
+        if(sig !== baseSig && sig !== dismissedSig){
+          bar.classList.add('show');
+          bar.setAttribute('data-sig', sig);
+        }
+      }).catch(function(){});
+  }
+  btnLater.addEventListener('click', function(){
+    dismissedSig = bar.getAttribute('data-sig') || null;
+    bar.classList.remove('show');
+  });
+  btnNow.addEventListener('click', function(){
+    btnNow.textContent = '이동 중…';
+    btnNow.disabled = true;
+    var go = function(){
+      location.replace(location.pathname + '?u=' + Date.now() + (location.hash || ''));
+    };
+    if(window.caches && caches.keys){
+      caches.keys().then(function(keys){ return Promise.all(keys.map(function(k){ return caches.delete(k); })); }).then(go, go);
+    } else {
+      go();
+    }
+  });
+  setTimeout(checkUpdate, 1500);
+  setInterval(checkUpdate, 180000);
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible') checkUpdate();
+  });
+})();
+</script>
 </body>
 </html>
