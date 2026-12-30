@@ -2088,6 +2088,38 @@ html.fs-map #rightRail{
 html.fs-map.top-filters-open #rightRail{
   top:calc(112px + env(safe-area-inset-top,0px)) !important;
 }
+
+/* === Unify #regionPopupCard / .gu-pill / #regionBackBtn with borderless + #466B56 design === */
+#regionPopupCard{
+  border:none !important;
+  box-shadow:0 -8px 30px rgba(46,31,24,.16) !important;
+}
+#regionPopupCard .gu-pill,
+.gu-pill{
+  border:none !important;
+  background:rgba(255,253,249,.95) !important;
+  box-shadow:0 2px 7px rgba(46,31,24,.11), 0 0.5px 1.5px rgba(46,31,24,.06) !important;
+  color:#4A3528 !important;
+}
+#regionPopupCard .gu-pill b,
+.gu-pill b{color:#466B56 !important}
+#regionPopupCard .gu-pill.active,
+.gu-pill.active{
+  background:#466B56 !important;
+  border:none !important;
+  color:#FFFFFF !important;
+  box-shadow:0 3px 10px rgba(70,107,86,.30) !important;
+}
+#regionPopupCard .gu-pill.active b,
+.gu-pill.active b{color:#E8F3EC !important}
+#regionPopupCard .back-btn,
+#regionPopupCard button#backKorea,
+#regionPopupCard #regionPopupClose{
+  border:none !important;
+  background:rgba(255,253,249,.95) !important;
+  box-shadow:0 2px 8px rgba(46,31,24,.10) !important;
+  color:#466B56 !important;
+}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
