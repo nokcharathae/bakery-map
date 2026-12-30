@@ -2221,15 +2221,15 @@ html.fs-map #topFloat #folderChips > button.on svg [fill="#D5EBDC"]{
 html.fs-map #listSheet.state-full #sheetFabStack{
   opacity:0 !important;
   pointer-events:none !important;
-  transform:translateY(14px) !important;
 }
 html.fs-map #sheetFabStack{
   position:fixed !important;
   right:12px !important;
+  top:0 !important;
   bottom:auto !important;
-  top:auto;
   z-index:930 !important;
-  transition:opacity .18s ease, transform .22s cubic-bezier(.22,.82,.26,1) !important;
+  will-change:transform, opacity;
+  transition:opacity .16s ease !important;
 }
 html.fs-map #sheetFabStack.fab-hidden{
   opacity:0 !important;
@@ -5556,60 +5556,62 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
 </script>
 <script>
 (function(){
+  var lastY = -9999;
+  var lastHidden = null;
+  var cachedFabH = 84;
   function syncSheetFab(){
     var fab = document.getElementById('sheetFabStack');
-    if(!fab) return;
-    // Move to body once so fixed positioning is never clipped by sheet transforms
-    if(fab.parentNode !== document.body) document.body.appendChild(fab);
+    if(fab){
+      if(fab.parentNode !== document.body) document.body.appendChild(fab);
+      var h = fab.offsetHeight;
+      if(h > 0) cachedFabH = h;
 
-    var sp = document.getElementById('savedPage');
-    var pp = document.getElementById('popupPage');
-    var onOtherTab = (sp && !sp.hidden && getComputedStyle(sp).display !== 'none')
-                  || (pp && !pp.hidden && getComputedStyle(pp).display !== 'none');
-    if(onOtherTab){
-      fab.classList.add('fab-hidden');
-      return;
+      var sp = document.getElementById('savedPage');
+      var pp = document.getElementById('popupPage');
+      var onOtherTab = (sp && !sp.hidden && sp.style.display !== 'none')
+                    || (pp && !pp.hidden && pp.style.display !== 'none');
+
+      var sh = document.getElementById('sheet');
+      var shOpen = sh && sh.classList.contains('open');
+      var ls = document.getElementById('listSheet');
+
+      var hide = false;
+      var targetY = lastY;
+
+      if(onOtherTab){
+        hide = true;
+      } else if(shOpen){
+        if(sh.classList.contains('is-expanded')){
+          hide = true;
+        } else {
+          var r = sh.getBoundingClientRect();
+          if(r.top < 140) hide = true;
+          else targetY = Math.max(66, r.top - cachedFabH - 10);
+        }
+      } else if(ls){
+        if(ls.classList.contains('state-full')){
+          hide = true;
+        } else {
+          var lr = ls.getBoundingClientRect();
+          if(lr.top < 140) hide = true;
+          else targetY = Math.max(66, lr.top - cachedFabH - 10);
+        }
+      } else {
+        hide = true;
+      }
+
+      if(hide !== lastHidden){
+        fab.classList.toggle('fab-hidden', hide);
+        lastHidden = hide;
+      }
+      if(!hide && Math.abs(targetY - lastY) > 0.25){
+        fab.style.transform = 'translate3d(0,' + targetY.toFixed(1) + 'px,0)';
+        lastY = targetY;
+      }
     }
-
-    var sh = document.getElementById('sheet');
-    var shOpen = sh && sh.classList.contains('open');
-    var ls = document.getElementById('listSheet');
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-
-    var fabH = fab.offsetHeight || 84;
-    if(shOpen){
-      // When detail sheet is expanded to full, do NOT follow up — fade out!
-      if(sh.classList.contains('is-expanded')){
-        fab.classList.add('fab-hidden');
-        return;
-      }
-      var r = sh.getBoundingClientRect();
-      if(r.top < 140){
-        fab.classList.add('fab-hidden');
-        return;
-      }
-      fab.classList.remove('fab-hidden');
-      fab.style.setProperty('top', Math.max(66, Math.round(r.top - fabH - 10)) + 'px', 'important');
-      return;
-    }
-
-    if(ls){
-      if(ls.classList.contains('state-full')){
-        fab.classList.add('fab-hidden');
-        return;
-      }
-      var lr = ls.getBoundingClientRect();
-      if(lr.top < 140){
-        fab.classList.add('fab-hidden');
-        return;
-      }
-      fab.classList.remove('fab-hidden');
-      fab.style.setProperty('top', Math.max(66, Math.round(lr.top - fabH - 10)) + 'px', 'important');
-    }
+    requestAnimationFrame(syncSheetFab);
   }
-  syncSheetFab();
-  setInterval(syncSheetFab, 120);
-  window.addEventListener('resize', syncSheetFab, { passive: true });
+  requestAnimationFrame(syncSheetFab);
 })();
 </script>
 </body>
