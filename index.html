@@ -4763,6 +4763,56 @@ html.fs-map.subpage-open #regionActivePill{display:none !important}
       else setSheetState('peek');
     });
 
+    // Pull-down gesture inside #listSheetScroll (when scrolled to top) to collapse sheet naturally!
+    var sdStartY = 0, sdStartTop = 0, sdStartTy = 0, sdCurTy = 0, sdActive = false, sdBlocked = false;
+    scrollArea.addEventListener('touchstart', function(e){
+      if(e.touches.length !== 1 || curState === 'peek'){ sdBlocked = true; sdActive = false; return; }
+      sdStartY = e.touches[0].clientY;
+      sdStartTop = scrollArea.scrollTop || 0;
+      sdStartTy = getSnapY(curState);
+      sdCurTy = sdStartTy;
+      sdActive = false;
+      sdBlocked = (sdStartTop > 2);
+    }, { passive: true });
+    scrollArea.addEventListener('touchmove', function(e){
+      if(sdBlocked || e.touches.length !== 1) return;
+      var dy = e.touches[0].clientY - sdStartY;
+      if(!sdActive){
+        if(dy < -6){ sdBlocked = true; return; }
+        if(dy > 8 && (scrollArea.scrollTop || 0) <= 0){
+          sdActive = true;
+          sheet.classList.add('dragging');
+        } else {
+          return;
+        }
+      }
+      if(sdActive){
+        if(e.cancelable) e.preventDefault();
+        var maxTy = getSnapY('peek');
+        sdCurTy = Math.max(0, Math.min(maxTy, sdStartTy + Math.max(0, dy - 8)));
+        sheet.style.transform = 'translateY(' + sdCurTy + 'px)';
+      }
+    }, { passive: false });
+    function finishScrollDrag(){
+      if(!sdActive){ sdBlocked = false; return; }
+      var dy = sdCurTy - sdStartTy;
+      sheet.classList.remove('dragging');
+      sheet.style.transform = '';
+      sdActive = false;
+      sdBlocked = false;
+      if(dy > 170){
+        setSheetState('peek');
+      } else if(dy > 52){
+        setSheetState(curState === 'full' ? 'half' : 'peek');
+      } else {
+        setSheetState(curState);
+      }
+    }
+    scrollArea.addEventListener('touchend', finishScrollDrag, { passive: true });
+    scrollArea.addEventListener('touchcancel', finishScrollDrag, { passive: true });
+    scrollArea.style.overscrollBehaviorY = 'contain';
+
+
     // Lift sheet to half when searching or changing price/type filter
     var qEl = document.getElementById('q');
     if(qEl){
