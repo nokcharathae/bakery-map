@@ -1676,6 +1676,17 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
 .nmap-pin.is-wish{background:#FFF0F3 !important;border-color:#E06478 !important;color:#B84258 !important}
 .nmap-pin.is-wish .pin-close{color:#C24A63 !important}
 .nmap-dot.is-wish{background:#E06478 !important;border-color:#FFFDF9 !important}
+
+/* Semantic bakery/dessert/both map pin palette (reservation unified with category) */
+.nmap-pin.cat-bakery{background:#FAF1E6 !important;border-color:#7A5A3E !important;color:#5B412A !important}
+.nmap-pin.cat-bakery .pin-close{color:#7A5A3E !important}
+.nmap-pin.cat-dessert{background:#F4EFFA !important;border-color:#8D72A8 !important;color:#5D4575 !important}
+.nmap-pin.cat-dessert .pin-close{color:#7A5EA0 !important}
+.nmap-pin.cat-both{background:#EDF5EE !important;border-color:#48755C !important;color:#2E6142 !important}
+.nmap-pin.cat-both .pin-close{color:#466B56 !important}
+/* Wishlist ALWAYS wins over category color */
+.nmap-pin.is-wish{background:#FFF0F3 !important;border-color:#E06478 !important;color:#B84258 !important}
+.nmap-pin.is-wish .pin-close{color:#C24A63 !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -3085,11 +3096,11 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
       var showLabel = z >= 13 || (z >= 12 && inView.length <= 45);
       inView.forEach(function(it){
         var pos = new naver.maps.LatLng(Number(it.lat), Number(it.lng));
-        var _vv='';try{_vv=localStorage.getItem('visit_'+it.id)||'';}catch(e){} var cls = (it.bg ? 'bg' : (it.enriched ? 'enr' : '')) + ((_vv==='wish'||_vv==='both') ? ' is-wish' : '');
+        var _vv='';try{_vv=localStorage.getItem('visit_'+it.id)||'';}catch(e){} var _catCls = (it.folder==='빵집') ? 'cat-bakery' : ((it.folder==='디저트집') ? 'cat-dessert' : 'cat-both'); var _dotCol = (_vv==='wish'||_vv==='both') ? '#E06478' : ((it.folder==='빵집') ? '#7A5A3E' : ((it.folder==='디저트집') ? '#8D72A8' : '#48755C')); var cls = _catCls + ((_vv==='wish'||_vv==='both') ? ' is-wish' : '');
         var _rawName = String(it.name || ''); var _chars = Array.from(_rawName); var pinName = _chars.length > 6 ? _chars.slice(0, 6).join('') + '…' : _rawName;
         var iconHtml = showLabel
           ? ((function(){var _cl=(state.status==='영업중'&&window.__closingLabel)?window.__closingLabel(it):'';var _nm=pinName.replace(/</g,'&lt;');var _bd=((function(){var v='';try{v=localStorage.getItem('visit_'+it.id)||'';}catch(e){}var _out=''; if(v==='done'||v==='both') _out+='<svg style="width:10px;height:10px;flex:0 0 10px;margin-left:1.5px;display:inline-block" viewBox="0 0 24 24" fill="#48755C" stroke="#2F5943" stroke-width="1.2" aria-label="방문함"><path d="M12 12.2c-2.6 0-5 2.2-5 4.4 0 1.7 1.3 2.9 2.9 2.9.9 0 1.5-.4 2.1-.4s1.2.4 2.1.4c1.6 0 2.9-1.2 2.9-2.9 0-2.2-2.4-4.4-5-4.4z"/><ellipse cx="6.2" cy="10.2" rx="1.65" ry="2.1" transform="rotate(-18 6.2 10.2)"/><ellipse cx="9.8" cy="7.2" rx="1.65" ry="2.15" transform="rotate(-6 9.8 7.2)"/><ellipse cx="14.2" cy="7.2" rx="1.65" ry="2.15" transform="rotate(6 14.2 7.2)"/><ellipse cx="17.8" cy="10.2" rx="1.65" ry="2.1" transform="rotate(18 17.8 10.2)"/></svg>'; return _out;})());if(_cl) return '<div class="nmap-pin has-close ' + cls + '"><span class="pin-row">' + _nm + _bd + '</span><span class="pin-close">' + _cl + '</span></div>';return '<div class="nmap-pin ' + cls + '">' + _nm + _bd + '</div>';})())
-          : '<div style="width:9px;height:9px;border-radius:999px;background:' + ((_vv==='wish'||_vv==='both') ? '#E06478' : '#48755C') + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)"></div>';
+          : '<div style="width:9px;height:9px;border-radius:999px;background:' + _dotCol + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)"></div>';
         var mk = new naver.maps.Marker({
           position: pos,
           map: nMap,
