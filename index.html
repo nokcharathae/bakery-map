@@ -2907,8 +2907,8 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
   window.openSheet = openSheet;
   function openSheet(id){
     window.__selectedShopId = id;
-    if(window.__nMap && typeof syncNaverMarkers === 'function'){
-      try{ syncNaverMarkers((state.folder === '팝업') ? [] : filtered, false); }catch(e){}
+    if(window.__nMap && typeof window.__syncNaverMarkers === 'function'){
+      try{ window.__syncNaverMarkers((state.folder === '팝업') ? [] : filtered, false); }catch(e){}
     }
     var it = null;
     for(var i = 0; i < DATA.length; i++){ if(DATA[i].id === id){ it = DATA[i]; break; } }
@@ -3015,8 +3015,8 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
   }
   function closeSheet(fromPop){
     window.__selectedShopId = null;
-    if(window.__nMap && typeof syncNaverMarkers === 'function'){
-      try{ syncNaverMarkers((state.folder === '팝업') ? [] : filtered, false); }catch(e){}
+    if(window.__nMap && typeof window.__syncNaverMarkers === 'function'){
+      try{ window.__syncNaverMarkers((state.folder === '팝업') ? [] : filtered, false); }catch(e){}
     }
     if(!fromPop && window.__sheetHist){
       window.__sheetHist = false;
@@ -3169,6 +3169,7 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
       markers = [];
     }
     function syncNaverMarkers(list, fit){
+      window.__syncNaverMarkers = syncNaverMarkers;
       window.__nmapSrcList = list;
       clearMarkers();
       var valid = [];
@@ -3266,7 +3267,7 @@ html.fs-map .sheet-backdrop{background:rgba(46,31,24,.14) !important}
         var _cl = (state.status==='영업중' && window.__closingLabel) ? window.__closingLabel(it) : '';
         var iconHtml = showLabel
           ? ('<div class="nmap-pin round-pin ' + cls + '"><span class="rp-circle">' + _svgIc + (_isD ? '<span class="rp-paw-badge"><svg viewBox="0 0 24 24" width="9" height="9" fill="#466B56"><path d="M12 12.2c-2.6 0-5 2.2-5 4.4 0 1.7 1.3 2.9 2.9 2.9.9 0 1.5-.4 2.1-.4s1.2.4 2.1.4c1.6 0 2.9-1.2 2.9-2.9 0-2.2-2.4-4.4-5-4.4z"/><ellipse cx="6.2" cy="10.2" rx="1.65" ry="2.1" transform="rotate(-18 6.2 10.2)"/><ellipse cx="9.8" cy="7.2" rx="1.65" ry="2.15" transform="rotate(-6 9.8 7.2)"/><ellipse cx="14.2" cy="7.2" rx="1.65" ry="2.15" transform="rotate(6 14.2 7.2)"/><ellipse cx="17.8" cy="10.2" rx="1.65" ry="2.1" transform="rotate(18 17.8 10.2)"/></svg></span>' : '') + '</span>' + ((_labelOk[it.id] || _isSel) ? ('<span class="rp-lbl">' + pinName.replace(/</g,'&lt;') + '</span>' + (_cl ? ('<span class="rp-close">' + _cl + '</span>') : '')) : '') + '</div>')
-          : '<div style="width:10px;height:10px;border-radius:999px;background:' + _dotCol + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.28)"></div>';
+          : '<div style="width:' + (_isSel ? '15px' : '10px') + ';height:' + (_isSel ? '15px' : '10px') + ';border-radius:999px;background:' + _dotCol + ';border:2.5px solid #fff;box-shadow:' + (_isSel ? '0 0 0 4px rgba(70,107,86,.26),0 2px 6px rgba(0,0,0,.22)' : '0 1px 4px rgba(0,0,0,.28)') + '"></div>';
         var mk = new naver.maps.Marker({
           position: pos,
           map: nMap,
