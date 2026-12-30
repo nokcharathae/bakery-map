@@ -3024,7 +3024,7 @@ html.fs-map #appUpdateBar{bottom:calc(82px + env(safe-area-inset-bottom,0px)) !i
       // Show lightweight dot markers when zooming out (> 160), cute name pills when zoomed in
       var z = nMap.getZoom();
       var bounds = new naver.maps.LatLngBounds();
-      if(fit){
+      if(fit && !window.__nmapKeepView){
         for(var bi=0; bi<valid.length; bi++){
           bounds.extend(new naver.maps.LatLng(Number(valid[bi].lat), Number(valid[bi].lng)));
         }
@@ -3071,7 +3071,7 @@ html.fs-map #appUpdateBar{bottom:calc(82px + env(safe-area-inset-bottom,0px)) !i
         naver.maps.Event.addListener(mk, 'click', (function(id){ return function(){ openSheet(id); }; })(it.id));
         markers.push(mk);
       });
-      if(fit && valid.length > 0){
+      if(fit && !window.__nmapKeepView && valid.length > 0){
         if(valid.length === 1){
           nMap.setCenter(new naver.maps.LatLng(Number(valid[0].lat), Number(valid[0].lng)));
           nMap.setZoom(15);
@@ -3163,7 +3163,9 @@ html.fs-map #appUpdateBar{bottom:calc(82px + env(safe-area-inset-bottom,0px)) !i
         state.status = (state.status === '영업중') ? '전체' : '영업중';
         Array.prototype.forEach.call(document.querySelectorAll('#statusChips .chip'), function(x){ x.classList.toggle('on', x.getAttribute('data-status') === state.status); });
         window.__syncNmapOpenBtn();
+        window.__nmapKeepView = true;
         applyFilters();
+        setTimeout(function(){ window.__nmapKeepView = false; }, 100);
       });
     }
     var _allBtn = $('nmapAllBtn'); if(_allBtn) _allBtn.addEventListener('click', function(){ syncNaverMarkers(DATA, true); });
