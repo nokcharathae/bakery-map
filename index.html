@@ -2801,6 +2801,7 @@ html,body,button,input,select,textarea{
       markers = [];
     }
     function syncNaverMarkers(list, fit){
+      window.__nmapSrcList = list;
       clearMarkers();
       var valid = [];
       for(var i=0;i<list.length;i++){
@@ -2944,7 +2945,7 @@ html,body,button,input,select,textarea{
         window.__nmapWishOnly = !window.__nmapWishOnly;
         nmapWishBtn.classList.toggle('on', window.__nmapWishOnly);
         nmapWishBtn.setAttribute('aria-pressed', window.__nmapWishOnly ? 'true' : 'false');
-        syncNaverMarkers(lastFiltered || DATA, window.__nmapWishOnly);
+        syncNaverMarkers(window.__nmapSrcList || DATA, window.__nmapWishOnly);
         setNote(window.__nmapWishOnly ? '찜한 곳만 지도에 보여요!' : '');
       });
     }
