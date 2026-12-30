@@ -5681,13 +5681,17 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   // Double-back-to-exit guard on Android/mobile web app root screen
   var armed = false;
   var armTimer = null;
-  var baseUrl = location.href;
-  try{
-    if(!history.state || !history.state.__appRootGuard){
-      history.replaceState({ __appRootBase: true }, '');
-      history.pushState({ __appRootGuard: true }, '');
-    }
-  }catch(e){}
+  function ensureGuard(){
+    try{
+      if(!history.state || !history.state.__appRootGuard){
+        if(!history.state || !history.state.__appRootBase){
+          history.replaceState({ __appRootBase: true }, '');
+        }
+        history.pushState({ __appRootGuard: true }, '');
+      }
+    }catch(e){}
+  }
+  ensureGuard();
 
   function showExitToast(){
     var el = document.getElementById('exitBackToast');
@@ -5695,19 +5699,26 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       el = document.createElement('div');
       el.id = 'exitBackToast';
       el.setAttribute('role', 'status');
-      el.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10050;padding:10px 18px;border-radius:999px;background:rgba(46,31,24,.9);color:#FFFBF5;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 8px 22px rgba(46,31,24,.24);opacity:0;pointer-events:none;transition:opacity .18s ease;';
+      el.style.cssText = 'position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10050;padding:10px 18px;border-radius:999px;background:rgba(46,31,24,.92);color:#FFFBF5;font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 8px 22px rgba(46,31,24,.24);opacity:0;pointer-events:none;transition:opacity .16s ease;';
       el.textContent = '뒤로가기를 한 번 더 누르면 종료돼요';
       document.body.appendChild(el);
     }
     el.style.opacity = '1';
     clearTimeout(window.__exitToastHide);
-    window.__exitToastHide = setTimeout(function(){ el.style.opacity = '0'; }, 1900);
+    window.__exitToastHide = setTimeout(function(){ el.style.opacity = '0'; }, 2400);
   }
 
   window.addEventListener('popstate', function(e){
+    // If already armed, let the 2nd Back press exit immediately!
+    if(armed){
+      armed = false;
+      clearTimeout(armTimer);
+      try{ window.close(); }catch(err){}
+      try{ history.back(); }catch(err){}
+      return;
+    }
     if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 300) return;
-    var st = e.state;
-    // Ignore when any sheet/modal/listSheet is handling this pop
+
     var detailSh = document.getElementById('sheet');
     var galM = document.getElementById('galModal');
     var listSh = document.getElementById('listSheet');
@@ -5715,19 +5726,15 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     if((detailSh && detailSh.classList.contains('open')) || (galM && galM.classList.contains('open')) || listOpen){
       return;
     }
-    // Only intercept when landing on __appRootBase
-    if(st && st.__appRootBase){
-      if(armed){
-        armed = false;
-        clearTimeout(armTimer);
-        try{ history.back(); }catch(err){}
-        return;
-      }
+
+    var st = e.state;
+    // Intercept when popping back to root base (or null state on root screen)
+    if(!st || st.__appRootBase){
       armed = true;
       showExitToast();
       try{ history.pushState({ __appRootGuard: true }, ''); }catch(err){}
       clearTimeout(armTimer);
-      armTimer = setTimeout(function(){ armed = false; }, 2000);
+      armTimer = setTimeout(function(){ armed = false; }, 2500);
     }
   });
 })();
