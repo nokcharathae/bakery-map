@@ -1527,7 +1527,7 @@ html,body,button,input,select,textarea{
         <button class="nmap-btn nmap-chev" id="nmapToggleBtn" type="button" aria-label="지도 접기" title="지도 접기" style="padding:4px 6px;display:inline-flex;align-items:center;justify-content:center;border:none;background:transparent"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="transition:transform .2s ease"><path d="M6 15l6-6 6 6"/></svg></button>
       </div>
     </div>
-    <div id="naverLiveMap"></div>
+    <div class="nmap-stage" style="position:relative"><div id="naverLiveMap"></div><div class="km-zoom-ctrl" id="nmapZoomCtrl"><button type="button" class="km-zbtn" id="nmapZoomIn" aria-label="확대">+</button><button type="button" class="km-zbtn" id="nmapZoomOut" aria-label="축소">−</button></div></div>
   </section>
   <details class="map-drawer" id="mapDrawer"><summary><span><svg class="ui-ic" style="width:17px;height:17px;display:inline-block;vertical-align:-3px" viewBox="0 0 24 24" fill="none" stroke="#466B56" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5l5.5-2.2 6 2.2 5.5-2.2v13.2l-5.5 2.2-6-2.2-5.5 2.2V6.5z" fill="#E8F1E4"/><path d="M9 4.3v13.2M15 6.5v13.2"/></svg></span><span>동네 선택</span><span class="md-caret">▾</span></summary>
   <section class="map-card" aria-label="지역별 지도">
@@ -2797,8 +2797,7 @@ html,body,button,input,select,textarea{
       center: new naver.maps.LatLng(37.5563, 126.865),
       zoom: 12,
       minZoom: 6,
-      zoomControl: true,
-      zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT }
+      zoomControl: false
     });
     var markers = [];
     var meMarker = null;
@@ -2955,6 +2954,9 @@ html,body,button,input,select,textarea{
         setNote(window.__nmapWishOnly ? '찜한 곳만 지도에 보여요!' : '');
       });
     }
+    var _nzi = $('nmapZoomIn'), _nzo = $('nmapZoomOut');
+    if(_nzi) _nzi.addEventListener('click', function(ev){ ev.stopPropagation(); var z = nMap.getZoom(); if(z < 20) nMap.setZoom(z + 1, true); });
+    if(_nzo) _nzo.addEventListener('click', function(ev){ ev.stopPropagation(); var z = nMap.getZoom(); if(z > 6) nMap.setZoom(z - 1, true); });
     var nmapOpenBtn = $('nmapOpenBtn');
     if(nmapOpenBtn){
       nmapOpenBtn.addEventListener('click', function(){
