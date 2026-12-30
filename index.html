@@ -1534,7 +1534,7 @@ html.fs-map #topFloat #folderChips{
 }
 html.fs-map #topFloat #folderChips::-webkit-scrollbar{display:none}
 html.fs-map #topFloat #folderChips .chip{
-  width:38px !important;height:38px !important;flex:0 0 38px !important;
+  width:38px !important;min-width:38px !important;max-width:38px !important;height:38px !important;flex:0 0 38px !important;
   box-shadow:0 3px 12px rgba(78,52,46,.11) !important;
   background:rgba(255,253,249,.95) !important;
 }
@@ -2096,7 +2096,7 @@ html.fs-map.subpage-open #regionActivePill{display:none !important}
     <p class="more-info" id="moreInfo"></p>
   </div>
 
-  <p class="foot">데이터: 네이버 지도 저장 빵·디저트 531곳 + 공개 지도·리뷰로 발굴한 빵·디저트 가게 3,468곳 (중복 0, 2026.12 기준).<br>
+  <p class="foot">데이터: 네이버 지도 저장 빵·디저트 531곳 + 공개 지도·리뷰로 발굴한 빵·디저트 가게 8,230곳 (중복 0, 2026.12 기준).<br>
   상세 정보(빵 종류·가격대·규모·영업시간·후기)는 공개 리뷰와 지도 정보를 확인해 정리한 내용이라 방문 전에 달라질 수 있어요.<br>
   ‘상세 미확인’으로 표시된 곳은 아직 조사하지 않은 곳이에요.<br>
   <svg class="ui-ic" style="width:12px;height:12px;display:inline-block;vertical-align:-2px" viewBox="0 0 24 24" fill="none" stroke="#8B5E3C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2" fill="#FFE7CC"/><path d="M3 7.5a1.5 1.5 0 0 1 1.5-1.5h15A1.5 1.5 0 0 1 21 7.5v2.5H3V7.5z" fill="#FFF2E1"/><path d="M12 6v14" stroke="#E07B8C" stroke-width="2"/></svg> 팝업 정보는 2026.12.30 기준 공개 자료로 확인한 내용이며, 매일 오전 10시에 업데이트돼요.</p>
@@ -2600,7 +2600,6 @@ html.fs-map.subpage-open #regionActivePill{display:none !important}
     if(state.district && !((it.district || '').indexOf(state.district) >= 0)) return false;
     if(state.type && !matchBreadCat(it, state.type)) return false;
     if(window.__nmapLuckyOnly && !(window.__LUCKYMEAL_MAP && window.__LUCKYMEAL_MAP[String(it.id)])) return false;
-    if(window.__nmapLuckyOnly && !(window.__LUCKYMEAL_MAP && window.__LUCKYMEAL_MAP[String(it.id)])) return false;
     if(state.price && it.priceLevel !== state.price) return false;
     if(state.size && it.size !== state.size) return false;
     if(state.status === '영업중' && !isOpenNow(it)) return false;
@@ -2954,6 +2953,7 @@ html.fs-map.subpage-open #regionActivePill{display:none !important}
     return filtered;
   }
   window.__refreshListView = function(){ state.limit = 40; renderList(true); };
+  window.__applyFilters = function(){ if(typeof applyFilters === 'function') applyFilters(); };
   function renderList(reset){
     var disp = getDisplayList();
     if(reset){ listEl.textContent = ''; }
@@ -5026,7 +5026,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.id = 'nmapLuckyBtn';
-    btn.className = 'nmap-btn';
+    btn.className = 'nmap-btn nmap-ic-btn';
     btn.setAttribute('aria-pressed', 'false');
     btn.setAttribute('aria-label', '럭키밀 입점 가게만 보기');
     btn.setAttribute('title', '럭키밀 (481곳)');
@@ -5035,12 +5035,16 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       window.__nmapLuckyOnly = !window.__nmapLuckyOnly;
       btn.classList.toggle('on', window.__nmapLuckyOnly);
       btn.setAttribute('aria-pressed', window.__nmapLuckyOnly ? 'true' : 'false');
+      window.__nmapKeepView = true;
+      if(typeof window.__applyFilters === 'function'){
+        try{ window.__applyFilters(); }catch(e){}
+      } else if(typeof window.__refreshListView === 'function'){
+        try{ window.__refreshListView(); }catch(e){}
+      }
       if(typeof window.__syncNaverMarkers === 'function'){
         try{ window.__syncNaverMarkers(window.__nmapSrcList || DATA, false); }catch(e){}
       }
-      if(typeof window.__refreshListView === 'function'){
-        try{ window.__refreshListView(); }catch(e){}
-      }
+      setTimeout(function(){ window.__nmapKeepView = false; }, 120);
     });
     rail.appendChild(btn);
   }
