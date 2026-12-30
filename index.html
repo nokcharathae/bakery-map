@@ -4959,31 +4959,50 @@ html.fs-map #topFloat #folderChips .chip.on,
 (function(){
   var sh = document.getElementById('sheet');
   if(!sh) return;
-  var sy = 0, sExpanded = false, touched = false;
+  var sy = 0, sExpanded = false, touched = false, lockGesture = false;
   window.addEventListener('bakerySheetOpened', function(){
     sh.classList.remove('is-expanded');
     sh.scrollTop = 0;
+    lockGesture = false;
   });
   sh.addEventListener('touchstart', function(e){
     if(e.touches.length !== 1) return;
+    // Let text inputs/buttons inside work normally
     sy = e.touches[0].clientY;
     sExpanded = sh.classList.contains('is-expanded');
     touched = true;
+    lockGesture = false;
   }, { passive: true });
   sh.addEventListener('touchmove', function(e){
     if(!touched || e.touches.length !== 1) return;
+    if(e.target && e.target.closest && e.target.closest('textarea, input')) return;
     var dy = e.touches[0].clientY - sy;
-    if(!sExpanded && dy < -36){
-      sh.classList.add('is-expanded');
-      touched = false;
-    } else if(sExpanded && sh.scrollTop <= 2 && dy > 44){
-      sh.classList.remove('is-expanded');
-      touched = false;
+    // During the gesture that expands the half sheet, NEVER scroll inner content!
+    if(lockGesture){
+      if(e.cancelable) e.preventDefault();
+      sh.scrollTop = 0;
+      return;
     }
-  }, { passive: true });
-  sh.addEventListener('touchend', function(){ touched = false; }, { passive: true });
+    if(!sExpanded && dy < -4){
+      if(e.cancelable) e.preventDefault();
+      sh.scrollTop = 0;
+      if(dy < -24){
+        sh.classList.add('is-expanded');
+        lockGesture = true;
+      }
+    } else if(sExpanded && sh.scrollTop <= 2 && dy > 28){
+      if(e.cancelable) e.preventDefault();
+      sh.classList.remove('is-expanded');
+      lockGesture = true;
+    }
+  }, { passive: false });
+  function endTouch(){ touched = false; lockGesture = false; }
+  sh.addEventListener('touchend', endTouch, { passive: true });
+  sh.addEventListener('touchcancel', endTouch, { passive: true });
   sh.addEventListener('scroll', function(){
-    if(sh.scrollTop > 18 && !sh.classList.contains('is-expanded')) sh.classList.add('is-expanded');
+    if(!sh.classList.contains('is-expanded') && sh.scrollTop > 0){
+      sh.scrollTop = 0;
+    }
   }, { passive: true });
 })();
 </script>
