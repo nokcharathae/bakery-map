@@ -1479,6 +1479,182 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important}
 .to-top-btn{bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
 .toast{bottom:calc(88px + env(safe-area-inset-bottom,0px)) !important}
 #appUpdateBar{bottom:calc(86px + env(safe-area-inset-bottom,0px)) !important}
+
+/* === FULL-SCREEN NAVER MAP SHELL === */
+html.fs-map, html.fs-map body{height:100% !important;overflow:hidden !important;margin:0 !important;padding:0 !important}
+html.fs-map .app{max-width:none !important;padding:0 !important;margin:0 !important}
+html.fs-map .top{display:none !important}
+html.fs-map .map-tabs, html.fs-map .dist-chip-bar, html.fs-map .foot{display:none !important}
+
+/* 1. Full-screen live Naver Map */
+html.fs-map #nmapWrap{
+  position:fixed !important;inset:0 !important;width:100vw !important;height:100dvh !important;
+  margin:0 !important;padding:0 !important;border-radius:0 !important;border:0 !important;box-shadow:none !important;
+  z-index:1 !important;background:#EFE9E0 !important;overflow:hidden !important;
+}
+html.fs-map #nmapWrap .nmap-bar{display:none !important}
+html.fs-map #nmapWrap .nmap-stage{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important}
+html.fs-map #naverLiveMap{
+  width:100% !important;height:100% !important;border-radius:0 !important;clip-path:none !important;
+}
+html.fs-map #nmapNote{display:none !important}
+
+/* 2. Floating top search + category chips */
+#topFloat{
+  position:fixed;left:0;right:0;top:0;z-index:520;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0;
+  display:flex;flex-direction:column;gap:8px;
+  pointer-events:none;
+}
+#topFloat > *{pointer-events:auto}
+#topFloatRow{display:flex;align-items:center;gap:8px;width:100%}
+#topFloatRow .search{
+  flex:1 1 auto !important;min-width:0 !important;margin:0 !important;
+  background:rgba(255,253,249,.96) !important;
+  border:1px solid rgba(231,220,207,.9) !important;
+  border-radius:999px !important;
+  padding:9px 14px !important;
+  box-shadow:0 4px 16px rgba(78,52,46,.12) !important;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+#openRegionPopupBtn{
+  flex:0 0 42px;width:42px;height:42px;border-radius:999px;
+  border:1px solid rgba(231,220,207,.9);
+  background:rgba(255,253,249,.96);
+  color:#466B56;
+  display:inline-flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 16px rgba(78,52,46,.12);
+  cursor:pointer;padding:0;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+#openRegionPopupBtn.has-region{background:#E8F0EB;border-color:#9EC4AF}
+html.fs-map #topFloat #folderChips{
+  margin:0 !important;padding:2px 0 !important;gap:6px !important;
+  justify-content:flex-start !important;overflow-x:auto !important;scrollbar-width:none;
+}
+html.fs-map #topFloat #folderChips::-webkit-scrollbar{display:none}
+html.fs-map #topFloat #folderChips .chip{
+  width:38px !important;height:38px !important;flex:0 0 38px !important;
+  box-shadow:0 3px 12px rgba(78,52,46,.11) !important;
+  background:rgba(255,253,249,.95) !important;
+}
+html.fs-map #topFloat #folderChips .chip.on{
+  background:#466B56 !important;color:#FFFBF5 !important;
+}
+
+/* 3. Floating right-side map icon rail */
+#rightRail{
+  position:fixed;right:12px;top:calc(108px + env(safe-area-inset-top,0px));z-index:510;
+  display:flex;flex-direction:column;gap:8px;
+}
+#rightRail .nmap-ic-btn{
+  width:38px !important;height:38px !important;border-radius:999px !important;
+  background:rgba(255,253,249,.95) !important;
+  border:1px solid rgba(231,220,207,.9) !important;
+  box-shadow:0 4px 14px rgba(78,52,46,.13) !important;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+
+/* 4. Custom + / - zoom buttons neatly above bottom sheet peek */
+html.fs-map #nmapZoomCtrl{
+  position:fixed !important;right:12px !important;
+  bottom:calc(162px + env(safe-area-inset-bottom,0px)) !important;
+  z-index:505 !important;gap:6px !important;
+  transition:opacity .2s ease;
+}
+html.fs-map #nmapZoomCtrl .km-zbtn{
+  width:36px !important;height:36px !important;
+  box-shadow:0 4px 14px rgba(78,52,46,.14) !important;
+}
+html.fs-map.sheet-open #nmapZoomCtrl{opacity:0 !important;pointer-events:none !important}
+
+/* 5. Draggable sliding bottom sheet for filters + list */
+#listSheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:600;
+  height:86dvh;max-width:720px;margin:0 auto;
+  background:#FBF7F2;
+  border-radius:24px 24px 0 0;
+  box-shadow:0 -6px 28px rgba(78,52,46,.14);
+  display:flex;flex-direction:column;
+  transform:translateY(calc(86dvh - 142px - env(safe-area-inset-bottom,0px)));
+  transition:transform .28s cubic-bezier(.22,.82,.26,1);
+  will-change:transform;
+}
+#listSheet.dragging{transition:none !important}
+#listSheet.state-half{transform:translateY(calc(86dvh - 55dvh))}
+#listSheet.state-full{transform:translateY(0)}
+#listSheetHandle{
+  flex:0 0 auto;padding:8px 16px 8px;
+  cursor:grab;touch-action:none;user-select:none;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+#listSheetHandle .ls-bar{width:38px;height:4px;border-radius:999px;background:#D6C8B8}
+#listSheetHandle .ls-head{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+#listSheetTitle{font-size:14px;font-weight:800;color:#4E342E;display:inline-flex;align-items:center;gap:6px}
+#listSheetBadge{
+  font-size:11.5px;font-weight:700;color:#466B56;
+  background:#E8F0EB;padding:2px 8px;border-radius:999px;
+}
+#listSheetToggleTxt{font-size:11.5px;color:#8D7B6B;font-weight:600}
+#listSheetScroll{
+  flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:0 12px calc(92px + env(safe-area-inset-bottom,0px));
+}
+html.fs-map #listSheetScroll .controls{
+  margin:0 0 8px !important;padding:10px 10px 8px !important;
+  border-radius:16px !important;background:#FFFDF9 !important;border:1px solid #EFE5D8 !important;
+}
+html.fs-map #listSheetScroll .controls .search{display:none !important}
+html.fs-map #listSheetScroll .list{padding:0 !important;margin:0 !important}
+
+/* 6. Region popup modal wrapping existing #mapDrawer */
+#regionPopupOverlay{
+  position:fixed;inset:0;z-index:960;
+  background:rgba(46,31,24,.38);
+  display:none;align-items:flex-end;justify-content:center;
+  padding:16px 0 0;
+}
+#regionPopupOverlay.open{display:flex}
+#regionPopupCard{
+  width:100%;max-width:720px;max-height:84dvh;
+  background:#FBF7F2;border-radius:24px 24px 0 0;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 -8px 32px rgba(46,31,24,.22);
+}
+#regionPopupHead{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px 8px;border-bottom:1px solid #EFE5D8;background:#FFFDF9;
+}
+#regionPopupHead span{font-size:15px;font-weight:800;color:#4E342E}
+#regionPopupClose{
+  width:34px;height:34px;border-radius:999px;border:0;background:#F3ECE2;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+#regionPopupBody{
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:8px 8px calc(24px + env(safe-area-inset-bottom,0px));
+}
+#regionPopupBody #mapDrawer{margin:0 !important;border:0 !important;background:transparent !important;box-shadow:none !important}
+#regionPopupBody #mapDrawer > summary{display:none !important}
+
+/* 7. Tab overlays (팝업 / 찜 / 방문) sit cleanly over full-screen map */
+html.fs-map #savedPage, html.fs-map #popupPage{
+  position:fixed !important;inset:0 !important;z-index:840 !important;
+  background:#FBF7F2 !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch;
+  padding-top:calc(14px + env(safe-area-inset-top,0px)) !important;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)) !important;
+}
+html.fs-map #pageTabs.page-tabs{z-index:900 !important}
+html.fs-map .sheet-backdrop{z-index:980 !important}
+html.fs-map .sheet{z-index:1000 !important}
+html.fs-map .to-top-btn{display:none !important}
+html.fs-map.subpage-open #topFloat,
+html.fs-map.subpage-open #rightRail,
+html.fs-map.subpage-open #listSheet,
+html.fs-map.subpage-open #nmapZoomCtrl{display:none !important}
+html.fs-map #appUpdateBar{bottom:calc(82px + env(safe-area-inset-bottom,0px)) !important;z-index:950 !important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF7F2">
@@ -4078,6 +4254,194 @@ body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px)) !important}
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState === 'visible') checkUpdate();
   });
+})();
+</script>
+
+<script>
+(function initFullMapShell(){
+  try{
+    var nmapWrap = document.getElementById('nmapWrap');
+    var folderChips = document.getElementById('folderChips');
+    var controls = document.querySelector('section.controls');
+    var searchLabel = controls ? controls.querySelector('label.search') : null;
+    var listEl = document.getElementById('list');
+    var moreWrap = document.querySelector('.more-wrap');
+    var footStats = document.querySelector('.foot-stats');
+    var mapDrawer = document.getElementById('mapDrawer');
+    var openBtn = document.getElementById('nmapOpenBtn');
+    var wishBtn = document.getElementById('nmapWishBtn');
+    var meBtn = document.getElementById('nmapMeBtn');
+    var zoomCtrl = document.getElementById('nmapZoomCtrl');
+    if(!nmapWrap || !controls || !listEl || !searchLabel) return;
+
+    document.documentElement.classList.add('fs-map');
+
+    // 1. Build floating top bar (search pill + map icon button + category chips)
+    var topFloat = document.createElement('div');
+    topFloat.id = 'topFloat';
+    var topRow = document.createElement('div');
+    topRow.id = 'topFloatRow';
+    topRow.appendChild(searchLabel);
+
+    var regBtn = document.createElement('button');
+    regBtn.type = 'button';
+    regBtn.id = 'openRegionPopupBtn';
+    regBtn.setAttribute('aria-label', '동네 선택 지도 열기');
+    regBtn.setAttribute('title', '동네 선택');
+    regBtn.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="#466B56" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6.5l5.5-2.2 6 2.2 5.5-2.2v13.2l-5.5 2.2-6-2.2-5.5 2.2V6.5z" fill="#E8F1E4"/><path d="M9 4.3v13.2M15 6.5v13.2"/></svg>';
+    topRow.appendChild(regBtn);
+    topFloat.appendChild(topRow);
+    if(folderChips) topFloat.appendChild(folderChips);
+    document.body.appendChild(topFloat);
+
+    // 2. Build floating right-side icon rail
+    var rightRail = document.createElement('div');
+    rightRail.id = 'rightRail';
+    if(openBtn) rightRail.appendChild(openBtn);
+    if(wishBtn) rightRail.appendChild(wishBtn);
+    if(meBtn) rightRail.appendChild(meBtn);
+    document.body.appendChild(rightRail);
+
+    // Keep zoom buttons positioned in viewport
+    if(zoomCtrl) document.body.appendChild(zoomCtrl);
+
+    // 3. Build draggable sliding bottom sheet for price/type filters + shop list
+    var sheet = document.createElement('section');
+    sheet.id = 'listSheet';
+    sheet.setAttribute('aria-label', '빵집 목록');
+    sheet.innerHTML = '<div id="listSheetHandle"><div class="ls-bar"></div><div class="ls-head"><span id="listSheetTitle">빵집 목록 <span id="listSheetBadge"></span></span><span id="listSheetToggleTxt">위로 올려 보기</span></div></div><div id="listSheetScroll"></div>';
+    var scrollArea = sheet.querySelector('#listSheetScroll');
+    var handle = sheet.querySelector('#listSheetHandle');
+    var badge = sheet.querySelector('#listSheetBadge');
+    var toggleTxt = sheet.querySelector('#listSheetToggleTxt');
+
+    scrollArea.appendChild(controls);
+    scrollArea.appendChild(listEl);
+    if(moreWrap) scrollArea.appendChild(moreWrap);
+    if(footStats) scrollArea.appendChild(footStats);
+    document.body.appendChild(sheet);
+
+    var curState = 'peek';
+    function setSheetState(st){
+      curState = st;
+      sheet.classList.remove('state-half', 'state-full');
+      document.documentElement.classList.toggle('sheet-open', st !== 'peek');
+      if(st === 'half'){ sheet.classList.add('state-half'); toggleTxt.textContent = '더 크게 보기'; }
+      else if(st === 'full'){ sheet.classList.add('state-full'); toggleTxt.textContent = '지도 보기'; }
+      else { toggleTxt.textContent = '위로 올려 보기'; }
+    }
+    function syncBadge(){
+      var res = document.querySelector('#listSheetScroll .result');
+      var txt = '';
+      if(res){
+        var m = res.textContent.match(/(\d+[\d,]*)\s*곳/);
+        if(m) txt = m[1] + '곳';
+      }
+      var hasLoc = false;
+      var locTxt = '';
+      var distEl = document.querySelector('.result');
+      if(distEl && distEl.textContent.indexOf('·') >= 0){
+        var parts = distEl.textContent.split('·');
+        if(parts[1]){ locTxt = parts[1].replace(/필터.*/,'').trim(); hasLoc = !!locTxt; }
+      }
+      badge.textContent = txt || '';
+      regBtn.classList.toggle('has-region', hasLoc);
+      regBtn.setAttribute('title', hasLoc ? ('동네: ' + locTxt) : '동네 선택');
+    }
+    setInterval(syncBadge, 500);
+    setTimeout(syncBadge, 150);
+
+    // Tap handle to cycle peek -> half -> full -> peek
+    var dragged = false, startY = 0, startTy = 0, curTy = 0;
+    function getSnapY(st){
+      var vh = window.innerHeight || 700;
+      var h = vh * 0.86;
+      if(st === 'full') return 0;
+      if(st === 'half') return Math.max(0, h - vh * 0.55);
+      return Math.max(0, h - 142);
+    }
+    handle.addEventListener('click', function(){
+      if(dragged){ dragged = false; return; }
+      if(curState === 'peek') setSheetState('half');
+      else if(curState === 'half') setSheetState('full');
+      else setSheetState('peek');
+    });
+    handle.addEventListener('touchstart', function(e){
+      if(e.touches.length !== 1) return;
+      startY = e.touches[0].clientY;
+      startTy = getSnapY(curState);
+      curTy = startTy;
+      dragged = false;
+      sheet.classList.add('dragging');
+    }, { passive: true });
+    handle.addEventListener('touchmove', function(e){
+      if(e.touches.length !== 1) return;
+      var dy = e.touches[0].clientY - startY;
+      if(Math.abs(dy) > 6) dragged = true;
+      var maxTy = getSnapY('peek');
+      curTy = Math.max(0, Math.min(maxTy, startTy + dy));
+      sheet.style.transform = 'translateY(' + curTy + 'px)';
+    }, { passive: true });
+    handle.addEventListener('touchend', function(){
+      sheet.classList.remove('dragging');
+      sheet.style.transform = '';
+      if(!dragged) return;
+      var fullY = getSnapY('full'), halfY = getSnapY('half'), peekY = getSnapY('peek');
+      var dF = Math.abs(curTy - fullY), dH = Math.abs(curTy - halfY), dP = Math.abs(curTy - peekY);
+      if(dF <= dH && dF <= dP) setSheetState('full');
+      else if(dH <= dP) setSheetState('half');
+      else setSheetState('peek');
+    });
+
+    // Lift sheet to half when searching or changing price/type filter
+    var qEl = document.getElementById('q');
+    if(qEl){
+      qEl.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' && curState === 'peek') setSheetState('half');
+      });
+    }
+
+    // 4. Region picker popup modal wrapping existing #mapDrawer
+    var regOverlay = document.createElement('div');
+    regOverlay.id = 'regionPopupOverlay';
+    regOverlay.innerHTML = '<div id="regionPopupCard" role="dialog" aria-label="동네 선택"><div id="regionPopupHead"><span>동네 선택</span><button type="button" id="regionPopupClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#4E342E" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="regionPopupBody"></div></div>';
+    var regBody = regOverlay.querySelector('#regionPopupBody');
+    if(mapDrawer){
+      mapDrawer.open = true;
+      regBody.appendChild(mapDrawer);
+    }
+    document.body.appendChild(regOverlay);
+
+    function closeReg(){ regOverlay.classList.remove('open'); }
+    regBtn.addEventListener('click', function(){
+      if(mapDrawer) mapDrawer.open = true;
+      regOverlay.classList.add('open');
+    });
+    regOverlay.querySelector('#regionPopupClose').addEventListener('click', closeReg);
+    regOverlay.addEventListener('click', function(ev){ if(ev.target === regOverlay) closeReg(); });
+    // Auto-close popup after choosing a district pill
+    regBody.addEventListener('click', function(ev){
+      if(ev.target && ev.target.closest && ev.target.closest('.gu-pill')){
+        setTimeout(function(){ closeReg(); syncBadge(); }, 180);
+      }
+    });
+
+    // 5. Hide floating map chrome on 팝업 / 찜 / 방문 subpages
+    function syncSubpage(){
+      var sp = document.getElementById('savedPage');
+      var pp = document.getElementById('popupPage');
+      var isSub = (sp && !sp.hidden) || (pp && !pp.hidden);
+      document.documentElement.classList.toggle('subpage-open', !!isSub);
+    }
+    var pt = document.getElementById('pageTabs');
+    if(pt) pt.addEventListener('click', function(){ setTimeout(syncSubpage, 20); });
+    syncSubpage();
+
+    // Force Naver map resize to full viewport
+    setTimeout(function(){
+      window.dispatchEvent(new Event('resize'));
+    }, 120);
+  }catch(err){}
 })();
 </script>
 </body>
