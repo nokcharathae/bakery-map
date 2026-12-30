@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#FBF7F2">
+<meta name="theme-color" content="#F7F5F2">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -2243,7 +2243,7 @@ html.fs-map #topFloat #folderChips > button svg *,
 html.fs-map #topFloat #folderChips .chip svg *{stroke-width:1.75 !important;}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#FBF7F2">
+<meta name="theme-color" content="#F7F5F2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="전국 빵지도">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2328,6 +2328,241 @@ body.saved-tab #sheetFabStack,
 body.popup-tab #sheetFabStack,
 #sheetFabStack[style*="opacity: 0"] {
   pointer-events: none !important;
+}
+</style>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="espressoMinimalTheme20261231">
+:root {
+  --bg: #F7F5F2 !important;
+  --paper: #F7F5F2 !important;
+  --card: #FFFFFF !important;
+  --ink: #231F1D !important;
+  --crust: #2C2420 !important;
+  --crust-soft: #5E5752 !important;
+  --muted: #8E8680 !important;
+  --line: #EAE6E0 !important;
+  --sage: #3D5A4C !important;
+  --accent: #2C2420 !important;
+  --shadow-soft: 0 6px 20px rgba(28, 24, 21, .06), 0 1px 3px rgba(28, 24, 21, .04) !important;
+  --shadow-btn: 0 3px 12px rgba(28, 24, 21, .08), 0 1px 2px rgba(28, 24, 21, .04) !important;
+  --font-main: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+
+/* Global typography: Gowun Dodum -> Pretendard Variable */
+html, body, button, input, select, textarea, .card, .saved-card, .popup-card, .sheet, #sheet, #listSheet, #topFloat, #pageTabs, #regionPopupCard {
+  font-family: var(--font-main) !important;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.012em;
+}
+html, body {
+  background: #F7F5F2 !important;
+  color: #231F1D !important;
+}
+
+/* Clean headings & titles */
+h1, h2, h3, .sh-name, .ls-title, .saved-title, .popup-title, .cname .nm {
+  color: #231F1D !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+}
+.meta, .desc, .sub, .sh-addr, .sh-reg, .flabel, .result, .foot-note {
+  color: #6B635E !important;
+}
+
+/* Top search bar & floating controls */
+#topFloatRow .search, #openRegionPopupBtn, #topFilterToggleBtn {
+  background: rgba(255, 255, 255, .96) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  box-shadow: 0 4px 16px rgba(28, 24, 21, .08), 0 1px 2px rgba(28, 24, 21, .04) !important;
+  color: #231F1D !important;
+}
+#topFloatRow .search input::placeholder { color: #9A928C !important; }
+#topFilterToggleBtn.on, #topFilterToggleBtn[aria-expanded="true"] {
+  background: #2C2420 !important;
+  color: #FFFFFF !important;
+}
+
+/* Filter chips */
+#folderChips .chip, #topFloat #folderChips .chip {
+  background: rgba(255, 255, 255, .95) !important;
+  color: #4A433F !important;
+  box-shadow: 0 3px 10px rgba(28, 24, 21, .07), 0 1px 2px rgba(28, 24, 21, .04) !important;
+}
+#folderChips .chip.on, #topFloat #folderChips .chip.on {
+  background: #2C2420 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(28, 24, 21, .18) !important;
+}
+#priceChips .chip, #typeChips .chip {
+  background: #EFECE7 !important;
+  color: #5E5752 !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+  font-size: 12.5px !important;
+}
+#priceChips .chip.on, #typeChips .chip.on {
+  background: #2C2420 !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+/* Bottom floating tab bar */
+#pageTabs {
+  background: rgba(255, 255, 255, .92) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  box-shadow: 0 8px 28px rgba(28, 24, 21, .12), 0 1px 3px rgba(28, 24, 21, .06) !important;
+}
+#pageTabs .ptab {
+  color: #7D756F !important;
+  font-weight: 500 !important;
+}
+#pageTabs .ptab.on {
+  background: #F1EDE7 !important;
+  color: #231F1D !important;
+  font-weight: 700 !important;
+}
+
+/* Sheets & cards — tighter, calmer editorial geometry */
+#listSheet, #sheet {
+  background: #F7F5F2 !important;
+  border-radius: 22px 22px 0 0 !important;
+  box-shadow: 0 -6px 28px rgba(28, 24, 21, .10) !important;
+}
+#listSheet .sheet-handle, #sheet .sheet-handle, #sheet .grab {
+  background: #D5CEC6 !important;
+}
+.card, .saved-card, .popup-card {
+  background: #FFFFFF !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 10px rgba(28, 24, 21, .045), 0 0.5px 1.5px rgba(28, 24, 21, .03) !important;
+}
+.saved-empty {
+  background: #FFFFFF !important;
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 10px rgba(28, 24, 21, .04) !important;
+  color: #7A726C !important;
+}
+#savedList button.chip, .saved-card button.chip {
+  background: #EFECE7 !important;
+  color: #4E4742 !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+}
+#resetBtn, .reset-btn {
+  background: #EFECE7 !important;
+  color: #3D3632 !important;
+  font-weight: 600 !important;
+}
+
+/* Scope toggle (화면 / 전체) & region active pill */
+#listScopeToggle, .scope-seg {
+  background: #EAE5DD !important;
+}
+#listScopeToggle button.on, .scope-seg button.on {
+  background: #FFFFFF !important;
+  color: #231F1D !important;
+  font-weight: 700 !important;
+  box-shadow: 0 1px 4px rgba(28, 24, 21, .08) !important;
+}
+#regionActivePill {
+  background: #2C2420 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(28, 24, 21, .20) !important;
+}
+
+/* FAB stack (영업중 / 내 위치) */
+#sheetFabStack button {
+  background: rgba(255, 255, 255, .96) !important;
+  color: #3B3531 !important;
+  box-shadow: 0 4px 14px rgba(28, 24, 21, .10), 0 1px 2px rgba(28, 24, 21, .05) !important;
+}
+#sheetFabStack button.on {
+  background: #2C2420 !important;
+  color: #FFFFFF !important;
+}
+
+/* Detail sheet internals */
+#sheet .sh-card, #sheet .sh-box, #shLuckyCard {
+  background: #FFFFFF !important;
+  border-radius: 16px !important;
+  box-shadow: 0 2px 10px rgba(28, 24, 21, .04) !important;
+}
+#shMemo, #sheet textarea {
+  background: #F4F1EC !important;
+  color: #231F1D !important;
+  border-radius: 12px !important;
+  border: none !important;
+}
+#shDone.on, .foot-btn.on {
+  background: #E8EFEA !important;
+  color: #3D5A4C !important;
+}
+#shWish.on, .wish-btn.on {
+  background: #F8EBEF !important;
+  color: #B84A5E !important;
+}
+
+/* Menu / category tags inside cards */
+.tag, .chip-mini, .mtag {
+  background: #F2EFEA !important;
+  color: #5C544F !important;
+  border-radius: 6px !important;
+  font-weight: 500 !important;
+}
+.badge-dday, .pop-dday {
+  background: #C05A2B !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Region selection popup */
+#regionPopupCard {
+  background: #F7F5F2 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 16px 48px rgba(28, 24, 21, .18) !important;
+}
+.gu-pill.on, #regionPopupCard .pin.on {
+  background: #2C2420 !important;
+  color: #FFFFFF !important;
+}
+
+/* Desaturated editorial map pins */
+.nmap-pin.round-pin.cat-bakery .rp-circle { background: #6E4F3A !important; }
+.nmap-pin.round-pin.cat-dessert .rp-circle { background: #6E5B7B !important; }
+.nmap-pin.round-pin.cat-both .rp-circle { background: #3D5A4C !important; }
+.nmap-pin.round-pin.is-pop .rp-circle { background: #C05A2B !important; }
+.nmap-pin.round-pin.is-wish .rp-heart svg path { fill: #B84A5E !important; }
+.nmap-pin.round-pin .rp-lbl {
+  font-family: var(--font-main) !important;
+  color: #1F1B18 !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+}
+.nmap-dot.cat-bakery { background: #6E4F3A !important; }
+.nmap-dot.cat-dessert { background: #6E5B7B !important; }
+.nmap-dot.cat-both { background: #3D5A4C !important; }
+.nmap-dot.is-pop { background: #C05A2B !important; }
+.nmap-dot.is-wish svg path { fill: #B84A5E !important; }
+
+/* Subtle scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(35, 31, 29, .14); border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Update toast matches espresso theme */
+#appUpdateBar {
+  background: #2C2420 !important;
+  color: #FAF8F5 !important;
+  box-shadow: 0 10px 28px rgba(28, 24, 21, .24) !important;
+}
+#appUpdateBar .upd-go {
+  background: #F5F2ED !important;
+  color: #231F1D !important;
 }
 </style>
 </head>
@@ -4601,7 +4836,7 @@ body.popup-tab #sheetFabStack,
       if(!photos.length){
         var emp = document.createElement('div');
         emp.className = 'done-gal-empty';
-        emp.textContent = '다녀온 곳 상세 페이지에서 내 빵 사진을 올리면 여기에 모여요!';
+        emp.textContent = '다녀온 곳에서 사진을 추가하면 여기에 표시돼요.';
         slot.appendChild(emp);
         return;
       }
@@ -5008,7 +5243,7 @@ body.popup-tab #sheetFabStack,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-0824';
+  var APP_VERSION = '20261231-0835';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
