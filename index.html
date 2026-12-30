@@ -4957,24 +4957,17 @@ html:not(.fs-booting) #fsBootSplash {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var baseSig = null;
+  var APP_VERSION = '20261230-2104';
   var dismissedSig = null;
-  function getSig(res){
-    var et = res.headers.get('etag') || '';
-    var lm = res.headers.get('last-modified') || '';
-    return (et || lm || '').trim();
-  }
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
-    fetch(location.pathname + '?_chk=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
-      .then(function(res){
-        if(!res.ok) return;
-        var sig = getSig(res);
-        if(!sig) return;
-        if(!baseSig){ baseSig = sig; return; }
-        if(sig !== baseSig && sig !== dismissedSig){
+    fetch('./version.json?_t=' + Date.now(), { cache: 'no-store' })
+      .then(function(res){ return res.ok ? res.json() : null; })
+      .then(function(d){
+        if(!d || !d.v) return;
+        if(d.v !== APP_VERSION && d.v !== dismissedSig){
           bar.classList.add('show');
-          bar.setAttribute('data-sig', sig);
+          bar.setAttribute('data-sig', d.v);
         }
       }).catch(function(){});
   }
@@ -4996,7 +4989,7 @@ html:not(.fs-booting) #fsBootSplash {
     }
   });
   setTimeout(checkUpdate, 1500);
-  setInterval(checkUpdate, 180000);
+  setInterval(checkUpdate, 60000);
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState === 'visible') checkUpdate();
   });
@@ -5021,7 +5014,6 @@ html:not(.fs-booting) #fsBootSplash {
     if(!nmapWrap || !controls || !listEl || !searchLabel) return;
 
     document.documentElement.classList.add('fs-map');
-    setTimeout(function(){ document.documentElement.classList.remove('fs-booting'); setTimeout(function(){ var sp = document.getElementById('fsBootSplash'); if(sp && sp.parentNode) sp.parentNode.removeChild(sp); }, 260); }, 180);
 
     // 1. Build floating top bar (search pill + map icon button + category chips)
     var topFloat = document.createElement('div');
@@ -5737,6 +5729,29 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       armTimer = setTimeout(function(){ armed = false; }, 2500);
     }
   });
+})();
+</script>
+<script>
+(function(){
+  function revealApp(){
+    if(document.getElementById('topFloat') && document.getElementById('listSheet')){
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          document.documentElement.classList.remove('fs-booting');
+          setTimeout(function(){
+            var sp = document.getElementById('fsBootSplash');
+            if(sp && sp.parentNode) sp.parentNode.removeChild(sp);
+          }, 260);
+        });
+      });
+      return true;
+    }
+    return false;
+  }
+  if(!revealApp()){
+    var iv = setInterval(function(){ if(revealApp()) clearInterval(iv); }, 40);
+    setTimeout(function(){ clearInterval(iv); document.documentElement.classList.remove('fs-booting'); }, 5000);
+  }
 })();
 </script>
 </body>
