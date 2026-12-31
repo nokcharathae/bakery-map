@@ -4474,60 +4474,95 @@ body.sheet-full #sheetFabStack,
 #regionPopupBody .map-card,
 #regionPopupBody .kr-map-wrap,
 #regionPopupBody .map-wrap,
-#regionPopupBody .region-map-card {
+#regionPopupBody .region-map-card,
+#regionPopupBody .seoul-view,
+#regionPopupBody .korea-view {
   background: #FFFFFF !important;
   border: 0 !important;
   border-radius: 20px !important;
   box-shadow: 0 2px 14px rgba(44, 36, 32, 0.06) !important;
-  padding: 12px !important;
 }
-#regionPopupBody .gu-pill {
-  background: #FFFFFF !important;
-  color: #3A322D !important;
+/* Architectural warm-stone tint for map terrain PNGs (replaces old sage green) */
+#regionPopupBody .seoul-real-bg img,
+#regionPopupBody .reg-real-bg img,
+#regionPopupBody .korea-real-bg img,
+#regionPopupBody img[src^="map-"] {
+  filter: grayscale(0.72) sepia(0.18) brightness(1.03) contrast(0.95) !important;
+  opacity: 0.92 !important;
+}
+#regionPopupBody .seoul-view,
+#regionPopupBody .seoul-real-bg,
+#regionPopupBody .reg-real-bg {
+  background: #F5F2ED !important;
+}
+/* Sleek Deep Espresso title & back pill inside map card */
+#regionPopupBody .seoul-top span,
+#regionPopupBody .reg-top span,
+#regionPopupBody .kr-top span,
+#regionPopupBody .seoul-title,
+#regionPopupBody .reg-title {
+  color: #2C2420 !important;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+}
+#regionPopupBody .seoul-back,
+#regionPopupBody .reg-back,
+#regionPopupBody button[id*="Back"] {
+  background: #F2EDE6 !important;
+  color: #2C2420 !important;
   border: 0 !important;
   border-radius: 999px !important;
-  box-shadow: 0 1px 4px rgba(44, 36, 32, 0.07) !important;
   font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif !important;
-  font-size: 12.5px !important;
-  font-weight: 500 !important;
-  padding: 7px 13px !important;
+  font-weight: 600 !important;
+  font-size: 11.5px !important;
+  padding: 5px 11px !important;
+  box-shadow: none !important;
+}
+/* ULTRA-COMPACT non-overlapping district pills on the map */
+#regionPopupBody .gu-pill {
+  background: rgba(255, 255, 255, 0.93) !important;
+  color: #2C2420 !important;
+  border: 0.75px solid rgba(44, 36, 32, 0.12) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 1px 4px rgba(44, 36, 32, 0.10) !important;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif !important;
+  font-size: 8.8px !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.03em !important;
+  padding: 2.5px 5.5px !important;
+  white-space: nowrap !important;
   font-variant-numeric: tabular-nums !important;
   transition: background 0.14s ease, color 0.14s ease !important;
+}
+#regionPopupBody .gu-pill span,
+#regionPopupBody .gu-pill b {
+  font-size: 8.8px !important;
+  line-height: 1.15 !important;
 }
 #regionPopupBody .gu-pill.on,
 #regionPopupBody .gu-pill.active,
 #regionPopupBody .gu-pill[aria-pressed="true"] {
   background: #2C2420 !important;
   color: #FAF8F5 !important;
+  border-color: #2C2420 !important;
   font-weight: 700 !important;
-  box-shadow: 0 2px 8px rgba(44, 36, 32, 0.20) !important;
+  box-shadow: 0 2px 7px rgba(44, 36, 32, 0.28) !important;
+  z-index: 12 !important;
 }
-#regionPopupBody .reg-chip,
-#regionPopupBody .kr-reg-btn,
-#regionPopupBody .region-btn,
-#regionPopupBody button[data-reg] {
-  border: 0 !important;
-  border-radius: 999px !important;
-  font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif !important;
-  font-variant-numeric: tabular-nums !important;
-}
-#regionPopupBody .kr-reg-btn.on,
-#regionPopupBody .region-btn.on,
-#regionPopupBody button[data-reg].on {
-  background: #2C2420 !important;
+#regionPopupBody .gu-pill.on *,
+#regionPopupBody .gu-pill.active * {
   color: #FAF8F5 !important;
 }
-#regionPopupBody .gu-head,
-#regionPopupBody .map-hint,
-#regionPopupBody .region-sub {
-  color: #7A7068 !important;
-  font-size: 12px !important;
-  font-weight: 500 !important;
-}
-/* Make Korea map regions warm neutral + Deep Espresso when selected */
-#regionPopupBody svg path[data-region],
-#regionPopupBody svg polygon[data-region] {
-  transition: fill 0.15s ease, stroke 0.15s ease !important;
+/* Zoom +/- buttons subtle espresso minimal */
+#regionPopupBody .map-zoom-btn,
+#regionPopupBody button[aria-label*="확대"],
+#regionPopupBody button[aria-label*="축소"] {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #2C2420 !important;
+  border: 0 !important;
+  box-shadow: 0 2px 8px rgba(44, 36, 32, 0.10) !important;
 }
 </style>
 
@@ -7745,7 +7780,7 @@ body.sheet-full #sheetFabStack,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1812';
+  var APP_VERSION = '20261231-1818';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
