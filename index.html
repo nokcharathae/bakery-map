@@ -4175,8 +4175,8 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 .cname .heart-btn.on,
 .sh-top-actions .heart-btn.on {
   background: #FFE9EE !important;
-  border: none !important;
-  box-shadow: 0 2px 8px rgba(194, 74, 99, 0.18) !important;
+  border: 1.5px solid #E896A9 !important;
+  box-shadow: none !important;
 }
 
 /* Selected 방문 (foot-btn.on): EXACT same pattern as 찜 — soft sage fill + darker sage outline */
@@ -4194,8 +4194,8 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 .cname .foot-btn.on,
 .sh-top-actions .foot-btn.on {
   background: #E7F2EC !important;
-  border: none !important;
-  box-shadow: 0 2px 8px rgba(46, 90, 68, 0.18) !important;
+  border: 1.5px solid #86BFA0 !important;
+  box-shadow: none !important;
 }
 </style>
 
@@ -7444,7 +7444,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1617';
+  var APP_VERSION = '20261231-1620';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
