@@ -2550,6 +2550,20 @@ h1, h2, h3, .sh-name, .ls-title, .saved-title, .popup-title, .cname .nm {
 .nmap-dot.is-pop,
 .nmap-dot.pop { background: #FF5500 !important; }
 .nmap-dot.is-wish svg path { fill: #F2305F !important; }
+.nmap-pin.round-pin.is-wish .rp-circle,
+.nmap-pin.round-pin.is-wish.cat-bakery .rp-circle,
+.nmap-pin.round-pin.is-wish.cat-dessert .rp-circle,
+.nmap-pin.round-pin.is-wish.cat-both .rp-circle,
+.nmap-dot.is-wish,
+.nmap-dot.is-wish.cat-bakery,
+.nmap-dot.is-wish.cat-dessert,
+.nmap-dot.is-wish.cat-both {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.nmap-pin.round-pin.is-wish svg.rp-heart-shape path,
+.nmap-dot.is-wish svg path { fill: #F2305F !important; }
 
 /* Subtle scrollbar */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -6551,7 +6565,7 @@ window.addEventListener('pageshow', function(e){
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1228';
+  var APP_VERSION = '20261231-1231';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
