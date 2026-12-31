@@ -4249,6 +4249,28 @@ body.sheet-full #sheetFabStack,
 }
 </style>
 
+
+<style id="openBtnActiveWhiteIconStyle">
+#nmapOpenBtn.on,
+#sheetFabStack #nmapOpenBtn.on {
+  background: #2C2420 !important;
+  color: #FAF8F5 !important;
+  box-shadow: 0 4px 12px rgba(44, 36, 32, 0.24) !important;
+}
+#nmapOpenBtn.on svg,
+#nmapOpenBtn.on svg *,
+#sheetFabStack #nmapOpenBtn.on svg,
+#sheetFabStack #nmapOpenBtn.on svg * {
+  stroke: #FAF8F5 !important;
+  color: #FAF8F5 !important;
+}
+#nmapOpenBtn.on svg circle,
+#sheetFabStack #nmapOpenBtn.on svg circle {
+  fill: rgba(250, 248, 245, 0.22) !important;
+  stroke: #FAF8F5 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7462,7 +7484,7 @@ body.sheet-full #sheetFabStack,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1623';
+  var APP_VERSION = '20261231-1626';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
