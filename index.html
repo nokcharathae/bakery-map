@@ -5045,6 +5045,27 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
 }
 </style>
 
+
+<style id="regionBtnOpenActiveStyle">
+html.region-drawer-open #topFloatRow #openRegionPopupBtn,
+html.region-drawer-open #openRegionPopupBtn {
+  background: #2C2420 !important;
+  color: #FAF8F5 !important;
+  box-shadow: 0 4px 14px rgba(28, 24, 21, 0.22) !important;
+}
+html.region-drawer-open #topFloatRow #openRegionPopupBtn svg,
+html.region-drawer-open #topFloatRow #openRegionPopupBtn svg *,
+html.region-drawer-open #openRegionPopupBtn svg,
+html.region-drawer-open #openRegionPopupBtn svg * {
+  stroke: #FFFFFF !important;
+  color: #FFFFFF !important;
+}
+html.region-drawer-open #topFloatRow #openRegionPopupBtn svg path,
+html.region-drawer-open #openRegionPopupBtn svg path {
+  fill: rgba(255, 255, 255, 0.24) !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -8305,7 +8326,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1924';
+  var APP_VERSION = '20261231-1927';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
