@@ -3299,6 +3299,69 @@ html.fs-map #popupPage{
 }
 </style>
 
+
+<style id="doneGalCompactStyle">
+/* Match #doneGalWrap strictly to the 66px .sv-stats bar on 팝업 / 찜 */
+#savedPage .done-gal-wrap{
+  height: 66px !important;
+  min-height: 66px !important;
+  max-height: 66px !important;
+  padding: 9px 10px !important;
+  box-sizing: border-box !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+#savedPage .done-gal-wrap.show{
+  display: flex !important;
+}
+#savedPage .done-gal-head{
+  display: none !important;
+}
+#savedPage #doneGalSlot{
+  width: 100% !important;
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#savedPage .done-gal-empty{
+  width: 100% !important;
+  height: 100% !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 12.5px !important;
+  line-height: 1.3 !important;
+  color: #847B74 !important;
+}
+#savedPage .done-gal-strip{
+  width: 100% !important;
+  height: 48px !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+#savedPage .dg-tile{
+  height: 48px !important;
+  aspect-ratio: auto !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+}
+#savedPage .dg-tile img{
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+#savedPage .dg-cap{
+  display: none !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true">
@@ -6439,7 +6502,7 @@ html.fs-map #popupPage{
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1219';
+  var APP_VERSION = '20261231-1222';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
