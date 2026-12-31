@@ -3833,6 +3833,36 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 }
 </style>
 
+
+<style id="glassDockIconOnlyStyle">
+#pageTabs.page-tabs {
+  width: min(calc(100% - 48px), 310px) !important;
+  padding: 5px !important;
+}
+#pageTabs .page-tab {
+  min-height: 46px !important;
+  height: 46px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#pageTabs .page-tab::after {
+  content: none !important;
+  display: none !important;
+}
+#pageTabs .page-tab .pt-cnt {
+  display: none !important;
+}
+#pageTabs .page-tab svg {
+  width: 23px !important;
+  height: 23px !important;
+  display: block !important;
+  margin: 0 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7035,7 +7065,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1525';
+  var APP_VERSION = '20261231-1529';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
