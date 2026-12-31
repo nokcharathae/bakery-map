@@ -3542,11 +3542,28 @@ html.fs-map #savedPage{
   });
 
   /* ---- filtering ---- */
+  function stripHoursNoise(raw, it){
+    var h = String(raw || '').trim();
+    if(!h) return '';
+    if(it){
+      if(it.waiting){
+        var w = String(it.waiting).trim().replace(/[.,;·\s]+$/, '');
+        if(w && w.length >= 4) h = h.split(w).join('');
+      }
+      if(it.soldout){
+        var so = String(it.soldout).trim().replace(/[.,;·\s]+$/, '');
+        if(so && so.length >= 4) h = h.split(so).join('');
+      }
+    }
+    h = h.replace(/[,·/]?\s*(?:웨이팅|대기(?:줄|가|시간|가\s*있|가\s*잦|가\s*길)?|줄(?:을|이|서|을\s*서)|품절|소진|조기\s*마감|완판|지하\s*주차|주차(?:장|가|는|\s*가능|\s*불가|\s*협소|\s*지원)).*$/, '');
+    h = h.replace(/\s*(?:영업하며|영업한다|영업\s*중|영업|이며|이고|하고|하는).*$/, '');
+    return h.replace(/[,·/\s]+$/, '').trim();
+  }
   function hoursOf(it){
-    if(it.hours) return it.hours;
+    if(it.hours) return stripHoursNoise(it.hours, it);
     var t = it.reviewSummary || '';
     var m = t.match(/((?:월|화|수|목|금|토|일|평일|주말|매일)[^.。]{0,65}?(?:\d{1,2}:\d{2}|\d{1,2}~\d{1,2}시|\d{1,2}시|휴무|24시간|연중무휴)[^.。]{0,30})/);
-    if(m) return m[1].replace(/\s*(?:영업하며|영업한다|영업|이며|이고).*$/, '').trim();
+    if(m) return stripHoursNoise(m[1], it);
     var hm = t.match(/(\d{1,2}:\d{2}\s*[~-]\s*\d{1,2}:\d{2}|\d{1,2}\s*[~-]\s*\d{1,2}시|24시간|연중무휴)/);
     if(hm) return hm[1];
     if(it.bg && it.bg.schedule) return it.bg.schedule;
@@ -4147,8 +4164,43 @@ html.fs-map #savedPage{
     }
 
       shPriceNote.textContent = it.priceNote || '정보 없음'; var _mr=document.getElementById('shMenuRow'); if(_mr) _mr.classList.toggle('hidden', !it.priceNote); var _wr=document.getElementById('shWaitRow'), _wv=document.getElementById('shWait'); if(_wr&&_wv){ _wv.textContent=it.waiting||''; _wr.classList.toggle('hidden', !it.waiting); } var _sr=document.getElementById('shSoldRow'), _sv=document.getElementById('shSold'); if(_sr&&_sv){ _sv.textContent=it.soldout||''; _sr.classList.toggle('hidden', !it.soldout); }
-      shHours.textContent = formatHours(hoursOf(it)) || '정보 없음';
-      shReview.textContent = it.reviewSummary || '후기 정보 없음';
+      var __cleanHrs = formatHours(hoursOf(it));
+      shHours.textContent = __cleanHrs || '정보 없음';
+      shReview.textContent = (function(rev, hrs, wt, so){
+        var txt = String(rev || '').trim();
+        if(!txt) return '후기 정보 없음';
+        function norm(x){ return String(x || '').replace(/[\s.,·\u00b7\/~\-:()\[\]'"’‘“”]+/g, '').toLowerCase(); }
+        var nHrs = norm(hrs), nWt = norm(wt), nSo = norm(so);
+        var parts = txt.split(/(?<=[.。!！?？])\s+/);
+        var kept = [];
+        for(var pi = 0; pi < parts.length; pi++){
+          var p = parts[pi].trim();
+          if(!p) continue;
+          var np = norm(p);
+          if(nWt && nWt.length >= 4 && np.indexOf(nWt) !== -1 && (np.length <= nWt.length + 18 || (nHrs && (np.indexOf(nHrs) !== -1 || /\d{1,2}:\d{2}/.test(p))))){ continue; }
+          if(nSo && nSo.length >= 4 && np.indexOf(nSo) !== -1 && (np.length <= nSo.length + 18 || (nHrs && (np.indexOf(nHrs) !== -1 || /\d{1,2}:\d{2}/.test(p))))){ continue; }
+          if(nHrs && nHrs.length >= 4 && np.indexOf(nHrs) !== -1){
+            // If sentence contains hours plus extra real text, strip the hours/waiting/soldout clauses instead of nuking the whole sentence
+            if(wt){ p = p.split(String(wt).trim().replace(/[.,;·\s]+$/, '')).join(''); }
+            if(so){ p = p.split(String(so).trim().replace(/[.,;·\s]+$/, '')).join(''); }
+            var hrsPlain = String(hrs || '').replace(/\n+/g, ', ').trim();
+            if(hrsPlain) p = p.split(hrsPlain).join('');
+            p = p.replace(/[,·\s]+(?=\.)/g, '').replace(/^[\s,·.]+|[\s,·]+$/g, '').trim();
+            if(p.length < 8 || /^[.,·\s]*(?:있다|없다|이다|된다|한다)?\.?$/.test(p)) continue;
+          }
+          if(wt && String(wt).trim().length >= 5 && p.indexOf(String(wt).trim().replace(/[.。]+$/, '')) !== -1){
+            p = p.split(String(wt).trim().replace(/[.。]+$/, '')).join('').replace(/[,·\s]+(?=\.)/g, '').replace(/^[\s,·]+|[\s,·]+$/g, '').trim();
+            if(p.length < 6) continue;
+          }
+          if(so && String(so).trim().length >= 5 && p.indexOf(String(so).trim().replace(/[.。]+$/, '')) !== -1){
+            p = p.split(String(so).trim().replace(/[.。]+$/, '')).join('').replace(/[,·\s]+(?=\.)/g, '').replace(/^[\s,·]+|[\s,·]+$/g, '').trim();
+            if(p.length < 6) continue;
+          }
+          if(p) kept.push(p);
+        }
+        var out = kept.join(' ').replace(/\s{2,}/g, ' ').replace(/\s+([.,])/g, '$1').trim();
+        return out || '후기 정보 없음';
+      })(it.reviewSummary, __cleanHrs, it.waiting, it.soldout);
       shEnrNote.classList.add('hidden');
       shTags.classList.toggle('hidden', !(it.breadTypes && it.breadTypes.length));
     } else {
@@ -5815,7 +5867,7 @@ html.fs-map #savedPage{
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1152';
+  var APP_VERSION = '20261231-1155';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
