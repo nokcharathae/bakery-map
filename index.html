@@ -4740,6 +4740,77 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
 #regMapImg[data-area="부산"] { transform: scale(1.9) translate(-18%, -10%) !important; }
 </style>
 
+
+<style id="regionSeamlessAndKostatStyle">
+/* Remove right scrollbar cleanly on #regionPopupBody */
+#regionPopupBody {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  padding: 6px 10px calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+}
+#regionPopupBody::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+/* Remove inner white card borders/boxes so map blends seamlessly into #F7F5F2 */
+#regionPopupBody .map-card,
+#regionPopupBody .kr-map-wrap,
+#regionPopupBody .map-wrap,
+#regionPopupBody .region-map-card,
+#regionPopupBody .seoul-view,
+#regionPopupBody .korea-view,
+#regionPopupBody .map-stage,
+#regionPopupBody .reg-zoom-wrap,
+#regionPopupBody .seoul-map-wrap {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+#regionPopupBody .map-wrap-box,
+#regionPopupBody .seoul-real-bg,
+#regionPopupBody .reg-real-bg {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+/* Official kostat SVG vector overlay inside regional zoom views */
+.kostat-svg-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  background: #F7F5F2;
+  display: block;
+}
+.kostat-poly {
+  fill: #E4DED5;
+  stroke: #F7F5F2;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  cursor: pointer;
+  transition: fill 0.14s ease, opacity 0.14s ease;
+}
+.kostat-poly.has-shops {
+  fill: #DDD5C9;
+}
+.kostat-poly:active {
+  fill: #4E433B;
+}
+.kostat-poly.active {
+  fill: #2C2420;
+}
+#regPills.has-kostat {
+  z-index: 6 !important;
+  pointer-events: none !important;
+}
+#regPills.has-kostat .gu-pill {
+  pointer-events: auto !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -6386,7 +6457,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
     var regItems = DATA.filter(function(it){ return it._area === regionName || it.region === regionName; });
     $('regZoomTitle').textContent = regionName + ' (' + regItems.length + '곳)';
     var imgEl = $('regMapImg');
-    if(imgEl){ imgEl.src = AREA_MAP_IMG[regionName] || 'map-gyeonggi.png'; imgEl.setAttribute('data-area', regionName); }
+    if(imgEl){ imgEl.src = AREA_MAP_IMG[regionName] || 'map-gyeonggi.png'; imgEl.setAttribute('data-area', regionName); imgEl.style.opacity = '1'; } if(typeof window.__renderKostatMap === 'function') setTimeout(function(){ window.__renderKostatMap(regionName); }, 20);
     var box = $('regPills');
     box.innerHTML = '';
     var dSum = {};
@@ -8000,7 +8071,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1848';
+  var APP_VERSION = '20261231-1855';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9358,6 +9429,128 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     head.addEventListener('touchend', onEnd, { passive: true });
     head.addEventListener('touchcancel', onEnd, { passive: true });
   }
+})();
+</script>
+
+
+<script id="kostatVectorMapScript">
+(function(){
+  var KOSTAT = null;
+  var loading = false;
+  var pendingRegion = null;
+
+  function loadKostat(cb){
+    if(KOSTAT){ cb(KOSTAT); return; }
+    if(loading){ pendingRegion = pendingRegion || cb; return; }
+    loading = true;
+    fetch('./kostat-svg.json?v=20261231-1855', { cache: 'force-cache' })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        KOSTAT = d;
+        loading = false;
+        cb(d);
+      })
+      .catch(function(){ loading = false; });
+  }
+
+  function normName(n){
+    return (n || '').replace(/\s+/g, '').trim();
+  }
+
+  function matchPolyName(polyName, districtFull, shortD){
+    var pn = normName(polyName);
+    var df = normName(districtFull);
+    var sd = normName(shortD);
+    if(pn === df || pn === sd) return true;
+    // Handle 수원시장안구 vs 수원시 장안구 or 전주시완산구 vs 완산구
+    if(df && pn.indexOf(df) >= 0) return true;
+    if(sd && pn.endsWith(sd) && sd.length >= 2) return true;
+    return false;
+  }
+
+  function renderKostat(regionName){
+    if(!regionName || regionName === '서울') return;
+    loadKostat(function(data){
+      if(!data || !data[regionName]) return;
+      var group = data[regionName];
+      var imgEl = document.getElementById('regMapImg');
+      var box = document.getElementById('regPills');
+      if(!box || !box.parentElement) return;
+      var host = box.parentElement;
+
+      // Remove previous kostat layer if any
+      var old = host.querySelector('.kostat-svg-layer');
+      if(old) old.remove();
+
+      // Hide blurry zoomed PNG background completely behind exact vector SVG
+      if(imgEl) imgEl.style.opacity = '0';
+
+      var svgNS = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('class', 'kostat-svg-layer');
+      svg.setAttribute('viewBox', '0 0 ' + group.w + ' ' + group.h);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svg.setAttribute('aria-label', regionName + ' 공식 행정구역 지도');
+
+      var pills = Array.prototype.slice.call(box.querySelectorAll('.gu-pill'));
+      var polyByPill = {};
+
+      group.items.forEach(function(item){
+        var p = document.createElementNS(svgNS, 'path');
+        p.setAttribute('d', item.d);
+        p.setAttribute('data-kname', item.name);
+        p.setAttribute('class', 'kostat-poly');
+
+        // Match with existing district pill if present
+        var matchedPill = null;
+        for(var i = 0; i < pills.length; i++){
+          var full = pills[i].getAttribute('data-reg-d') || '';
+          var shortTxt = (pills[i].childNodes[0] && pills[i].childNodes[0].textContent || '').trim();
+          if(matchPolyName(item.name, full, shortTxt)){
+            matchedPill = pills[i];
+            break;
+          }
+        }
+        if(matchedPill){
+          p.classList.add('has-shops');
+          if(matchedPill.classList.contains('active')) p.classList.add('active');
+          polyByPill[matchedPill.getAttribute('data-reg-d')] = p;
+          p.addEventListener('click', function(ev){
+            ev.stopPropagation();
+            matchedPill.click();
+          });
+          // Move pill to exact mathematical centroid of the official boundary polygon!
+          // (Skip for 세종 single-polygon so its 동/읍/면 chips stay spread inside the city!)
+          if(regionName !== '세종'){
+            matchedPill.style.left = (item.cx / group.w * 100).toFixed(1) + '%';
+            matchedPill.style.top = (item.cy / group.h * 100).toFixed(1) + '%';
+          }
+        }
+        svg.appendChild(p);
+      });
+
+      host.insertBefore(svg, box);
+      box.classList.add('has-kostat');
+
+      // Keep polygon active class synced when pills are tapped
+      box.addEventListener('click', function(){
+        setTimeout(function(){
+          var allPolys = svg.querySelectorAll('.kostat-poly');
+          for(var j = 0; j < allPolys.length; j++) allPolys[j].classList.remove('active');
+          var curPills = box.querySelectorAll('.gu-pill.active');
+          for(var k = 0; k < curPills.length; k++){
+            var key = curPills[k].getAttribute('data-reg-d');
+            if(polyByPill[key]) polyByPill[key].classList.add('active');
+          }
+        }, 30);
+      });
+    });
+  }
+
+  // Hook into openRegionZoom safely
+  window.__renderKostatMap = renderKostat;
+  // Preload JSON quietly right after first render
+  setTimeout(function(){ loadKostat(function(){}); }, 900);
 })();
 </script>
 
