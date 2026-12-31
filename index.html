@@ -4294,6 +4294,59 @@ body.sheet-full #sheetFabStack,
 }
 </style>
 
+
+<style id="sheetWishDoneExactBorderStyle">
+/* Highest specificity override matching list card exact 1.5px active border & zero shadow */
+#sheet .sh-top-actions #shHeart,
+#sheet .sh-top-actions #shDone,
+.cname .heart-btn,
+.cname .foot-btn {
+  border: 1.5px solid transparent !important;
+  box-shadow: none !important;
+}
+#sheet .sh-top-actions #shHeart.on,
+.cname .heart-btn.on {
+  background: #FFE9EE !important;
+  border: 1.5px solid #E896A9 !important;
+  box-shadow: none !important;
+}
+#sheet .sh-top-actions #shDone.on,
+.cname .foot-btn.on {
+  background: #E7F2EC !important;
+  border: 1.5px solid #86BFA0 !important;
+  box-shadow: none !important;
+}
+#sheet .sh-top-actions #shHeart:not(.on) svg,
+#sheet .sh-top-actions #shHeart:not(.on) svg *,
+#sheet .sh-top-actions #shDone:not(.on) svg,
+#sheet .sh-top-actions #shDone:not(.on) svg *,
+.cname .heart-btn:not(.on) svg,
+.cname .heart-btn:not(.on) svg *,
+.cname .foot-btn:not(.on) svg,
+.cname .foot-btn:not(.on) svg * {
+  fill: none !important;
+  stroke: #5C524B !important;
+  stroke-width: 1.75 !important;
+}
+#sheet .sh-top-actions #shHeart.on svg,
+#sheet .sh-top-actions #shHeart.on svg *,
+.cname .heart-btn.on svg,
+.cname .heart-btn.on svg * {
+  fill: #F07C8D !important;
+  stroke: #C24A63 !important;
+  stroke-width: 1.75 !important;
+}
+#sheet .sh-top-actions #shDone.on svg,
+#sheet .sh-top-actions #shDone.on svg *,
+.cname .foot-btn.on svg,
+.cname .foot-btn.on svg * {
+  fill: #5E9C7B !important;
+  stroke: #2E5A44 !important;
+  stroke-width: 1.75 !important;
+  paint-order: stroke fill !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7507,7 +7560,7 @@ body.sheet-full #sheetFabStack,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1635';
+  var APP_VERSION = '20261231-1639';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
