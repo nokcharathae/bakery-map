@@ -4423,7 +4423,7 @@ body.sheet-full #sheetFabStack,
 }
 #regionPopupHead {
   background: #F7F5F2 !important;
-  border-bottom: 1px solid #EAE3DA !important;
+  border-bottom: 0 !important;
   padding: 8px 16px 12px 20px !important;
   display: flex !important;
   align-items: center !important;
@@ -4636,7 +4636,7 @@ body > div:has(> #regionPopupCard).open {
 }
 #regionPopupHead {
   background: #F7F5F2 !important;
-  border-bottom: 1px solid #EAE3DA !important;
+  border-bottom: 0 !important;
   padding: 6px 16px 10px 20px !important;
   flex: 0 0 auto !important;
   cursor: grab !important;
@@ -4808,6 +4808,39 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
 }
 #regPills.has-kostat .gu-pill {
   pointer-events: auto !important;
+}
+</style>
+
+
+<style id="regionListSheetExactUnifyStyle">
+#regionPopupCard {
+  background: #FAF8F5 !important;
+  border-radius: 22px 22px 0 0 !important;
+  box-shadow: 0 -8px 28px rgba(28, 24, 21, 0.14) !important;
+}
+#regionPopupCard::before {
+  width: 36px !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(44, 36, 32, 0.18) !important;
+  margin: 10px auto 4px !important;
+}
+#regionPopupHead {
+  background: #FAF8F5 !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  padding: 4px 16px 8px 20px !important;
+}
+#regionPopupBody {
+  background: #FAF8F5 !important;
+  border: 0 !important;
+  border-top: 0 !important;
+}
+.kostat-svg-layer {
+  background: #FAF8F5 !important;
+}
+.kostat-poly {
+  stroke: #FAF8F5 !important;
 }
 </style>
 
@@ -8071,7 +8104,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1855';
+  var APP_VERSION = '20261231-1900';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9350,7 +9383,10 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     if(!isOpen) return;
     var rect = card.getBoundingClientRect();
     var fabH = fab.offsetHeight || 88;
-    var y = Math.round(rect.top - fabH - 10);
+    var lsEl = document.getElementById('listSheet');
+    var lsTop = (lsEl && lsEl.getBoundingClientRect) ? lsEl.getBoundingClientRect().top : window.innerHeight;
+    var anchorTop = Math.min(rect.top, lsTop);
+    var y = Math.round(anchorTop - fabH - 10);
     if(y < 76) y = 76;
     fab.style.top = '0px';
     fab.style.bottom = 'auto';
@@ -9371,7 +9407,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       setTimeout(placeFabAboveCard, 60);
       setTimeout(placeFabAboveCard, 240);
     } else {
-      if(typeof window.__syncSheetFab === 'function') window.__syncSheetFab();
+      if(typeof window.__syncSheetFab === 'function'){ window.__syncSheetFab(); setTimeout(window.__syncSheetFab, 60); setTimeout(window.__syncSheetFab, 240); }
     }
   }
   if(overlay){
@@ -9389,7 +9425,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     if(overlay) overlay.classList.remove('open');
     card.style.transform = '';
     document.documentElement.classList.remove('region-drawer-open');
-    if(typeof window.__syncSheetFab === 'function') window.__syncSheetFab();
+    if(typeof window.__syncSheetFab === 'function'){ window.__syncSheetFab(); setTimeout(window.__syncSheetFab, 60); setTimeout(window.__syncSheetFab, 240); }
   }
   function onStart(ev){
     if(!ev.touches || ev.touches.length !== 1) return;
