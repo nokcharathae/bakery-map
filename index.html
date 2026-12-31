@@ -8062,7 +8062,7 @@ html.region-drawer-open #sheetFabStack {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-2006';
+  var APP_VERSION = '20261231-2012';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8872,10 +8872,14 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     if(regP && (regP.classList.contains('open') || regP.classList.contains('show') || isVisible(regP))){
       resetExitArm();
       window.__popHandledAt = Date.now();
-      var backKorea = document.querySelector('#regionPopupBody .seoul-back, #regionPopupBody .reg-back, #regionPopupBody button[id*="Back"]');
-      var inSub = backKorea && (backKorea.offsetParent !== null);
-      if(inSub){
-        backKorea.click();
+      var backBtns = document.querySelectorAll('#seoulBackBtn, #regBackBtn, #regionPopupBody .reg-back, #regionPopupBody .seoul-back');
+      var visBack = null;
+      for(var bi = 0; bi < backBtns.length; bi++){
+        var b = backBtns[bi];
+        if(b && b.offsetParent !== null && isVisible(b)){ visBack = b; break; }
+      }
+      if(visBack){
+        visBack.click();
       } else if(typeof window.__closeRegionSmooth === 'function'){
         window.__closeRegionSmooth();
       } else {
