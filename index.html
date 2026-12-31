@@ -4997,39 +4997,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   height: 14px !important;
 }
 </style>
-<script id="regionSmoothXCloseScript">
-(function(){
-  var card = document.getElementById('regionPopupCard');
-  var closeBtn = document.getElementById('regionPopupClose');
-  if(!card || !closeBtn) return;
-  var overlay = card.parentElement;
 
-  closeBtn.addEventListener('click', function(ev){
-    if(!overlay || !overlay.classList.contains('open')) return;
-    ev.preventDefault();
-    ev.stopImmediatePropagation();
-    if(card.classList.contains('is-closing')) return;
-    card.classList.add('is-closing');
-    // Move FAB smoothly back down to #listSheet immediately as drawer slides away
-    document.documentElement.classList.remove('region-drawer-open');
-    var f = document.getElementById('sheetFabStack');
-    var ls = document.getElementById('listSheet');
-    if(f && ls){
-      var y = Math.round(ls.getBoundingClientRect().top - (f.offsetHeight || 88) - 10);
-      if(y < 76) y = 76;
-      f.style.transition = 'transform 0.28s cubic-bezier(0.22, 0.82, 0.26, 1)';
-      f.style.transform = 'translate3d(0,' + y + 'px,0)';
-    }
-    setTimeout(function(){
-      overlay.classList.remove('open');
-      card.classList.remove('is-closing');
-      card.style.transform = '';
-      if(f) f.style.transition = '';
-      if(typeof window.__syncSheetFab === 'function'){ try{ window.__syncSheetFab(); }catch(e){} }
-    }, 280);
-  }, true);
-})();
-</script>
 
 
 <style id="sheetTimingExactUnifyStyle">
@@ -5087,6 +5055,213 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after {
   box-shadow: 0 0 0 1.5px #2C2420 !important;
 }
 </style>
+
+
+<style id="finalRegionAndSheetFixStyle">
+/* Fix 1: Remove weird right-side scrollbar gutter on shop detail #sheet */
+#sheet,
+#sheet .sh-scroll,
+#sheetScroll,
+.sheet-body {
+  scrollbar-gutter: auto !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+#sheet::-webkit-scrollbar,
+#sheet .sh-scroll::-webkit-scrollbar,
+#sheetScroll::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Fix 2: Exact #F7F5F2 background across EVERY map container & SVG rect inside #regionPopupBody */
+#regionPopupCard,
+#regionPopupHead,
+#regionPopupBody,
+#regionPopupBody .map-card,
+#regionPopupBody .map-stage,
+#regionPopupBody .map-box,
+#regionPopupBody .reg-zoom-wrap,
+#regionPopupBody .korea-view,
+#regionPopupBody .seoul-view,
+#regionPopupBody .kostat-svg-layer,
+#regionPopupBody svg rect[fill="#FBF7F2"],
+#regionPopupBody svg rect[fill="#FFFDF9"],
+#regionPopupBody svg rect[fill="#FFFFFF"] {
+  background: #F7F5F2 !important;
+  background-color: #F7F5F2 !important;
+  fill: #F7F5F2 !important;
+}
+#regionPopupBody .kostat-poly {
+  fill: #E4DED5 !important;
+  stroke: #F7F5F2 !important;
+}
+#regionPopupBody .kostat-poly.has-shops {
+  fill: #DDD5C9 !important;
+}
+#regionPopupBody .kostat-poly.active {
+  fill: #2C2420 !important;
+}
+
+/* Fix 3: Smooth slide-UP on open & slide-DOWN on close (0.28s cubic-bezier matching #sheet) */
+#regionPopupCard {
+  transform: translateY(105%) !important;
+  transition: transform 0.28s cubic-bezier(0.22, 0.82, 0.26, 1) !important;
+  will-change: transform !important;
+}
+#regionPopupOverlay.is-shown #regionPopupCard,
+#regionPopupBg.is-shown #regionPopupCard,
+body > div:has(> #regionPopupCard).open:not(.is-closing) #regionPopupCard {
+  transform: translateY(0) !important;
+}
+body > div:has(> #regionPopupCard).is-closing #regionPopupCard,
+#regionPopupCard.is-closing {
+  transform: translateY(105%) !important;
+}
+
+/* Fix 4: EXACT 1:1 #listSheet header structure (no extra height offset pushing text) */
+#regionPopupCard::before {
+  content: '' !important;
+  display: block !important;
+  width: 38px !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+  background: #D6C8B8 !important;
+  margin: 8px auto 6px !important;
+  flex: 0 0 auto !important;
+}
+#regionPopupHead {
+  padding: 0 16px 8px 16px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  position: relative !important;
+}
+#regionPopupHead > span {
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #4E342E !important;
+  line-height: 1.35 !important;
+  letter-spacing: normal !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+#regionPopupClose {
+  position: absolute !important;
+  right: 14px !important;
+  top: 50% !important;
+  transform: translateY(-62%) !important;
+  width: 28px !important;
+  height: 28px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+</style>
+<script id="regionDelegatedSlideScript">
+(function(){
+  var closing = false;
+
+  function getParts(){
+    var card = document.getElementById('regionPopupCard');
+    var overlay = card ? card.parentElement : null;
+    return { card: card, overlay: overlay };
+  }
+
+  function animateOpen(){
+    var p = getParts();
+    if(!p.card || !p.overlay) return;
+    closing = false;
+    p.card.classList.remove('is-closing');
+    p.overlay.classList.remove('is-closing');
+    p.card.style.transform = 'translateY(105%)';
+    p.overlay.classList.add('open');
+    document.documentElement.classList.add('region-drawer-open');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        p.card.style.transform = 'translateY(0)';
+        p.overlay.classList.add('is-shown');
+        // Move FAB smoothly UP right above the 55dvh drawer
+        var f = document.getElementById('sheetFabStack');
+        if(f){
+          var y = Math.round(window.innerHeight * 0.45 - (f.offsetHeight || 88) - 10);
+          if(y < 76) y = 76;
+          f.style.transition = 'transform 0.28s cubic-bezier(0.22, 0.82, 0.26, 1)';
+          f.style.transform = 'translate3d(0,' + y + 'px,0)';
+          f.style.opacity = '1';
+          f.style.visibility = 'visible';
+          f.style.pointerEvents = 'auto';
+          f.classList.remove('fab-hidden');
+        }
+      });
+    });
+  }
+
+  function animateClose(){
+    var p = getParts();
+    if(!p.card || !p.overlay || !p.overlay.classList.contains('open') || closing) return;
+    closing = true;
+    p.overlay.classList.remove('is-shown');
+    p.overlay.classList.add('is-closing');
+    p.card.classList.add('is-closing');
+    p.card.style.transform = 'translateY(105%)';
+    document.documentElement.classList.remove('region-drawer-open');
+
+    // Slide FAB smoothly RIGHT BACK onto #listSheet
+    var f = document.getElementById('sheetFabStack');
+    var ls = document.getElementById('listSheet');
+    if(f && ls){
+      var y = Math.round(ls.getBoundingClientRect().top - (f.offsetHeight || 88) - 10);
+      if(y < 76) y = 76;
+      f.style.transition = 'transform 0.28s cubic-bezier(0.22, 0.82, 0.26, 1)';
+      f.style.transform = 'translate3d(0,' + y + 'px,0)';
+    }
+
+    setTimeout(function(){
+      p.overlay.classList.remove('open', 'is-closing');
+      p.card.classList.remove('is-closing');
+      p.card.style.transform = '';
+      if(f) f.style.transition = '';
+      if(typeof window.__syncSheetFab === 'function'){ try{ window.__syncSheetFab(); }catch(e){} }
+      closing = false;
+    }, 290);
+  }
+
+  // Intercept open button (#openRegionPopupBtn) for smooth slide-UP
+  document.addEventListener('click', function(ev){
+    var openBtn = ev.target && ev.target.closest ? ev.target.closest('#openRegionPopupBtn') : null;
+    if(openBtn){
+      var p = getParts();
+      if(p.overlay && p.overlay.classList.contains('open')){
+        ev.preventDefault();
+        ev.stopPropagation();
+        animateClose();
+      } else {
+        setTimeout(animateOpen, 0);
+      }
+      return;
+    }
+    var closeBtn = ev.target && ev.target.closest ? ev.target.closest('#regionPopupClose') : null;
+    if(closeBtn){
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      animateClose();
+      return;
+    }
+  }, true);
+
+  window.__closeRegionSmooth = animateClose;
+  window.__openRegionSmooth = animateOpen;
+})();
+</script>
 
 </head>
 <body>
@@ -5177,7 +5352,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after {
         </div>
         <div class="seoul-real-bg"><img src="map-seoul.png" alt="서울 실제 지형 지도"></div>
         <svg class="seoul-svg" id="seoulSvg" viewBox="0 0 600 450" aria-label="서울 24개 구 확대 지도">
-          <rect x="0" y="0" width="600" height="450" fill="#FBF7F2"/>
+          <rect x="0" y="0" width="600" height="450" fill="#F7F5F2"/>
           <!-- Soft pastel Seoul silhouette -->
           <path d="M98,176 C120,148 168,136 210,130 C248,108 286,76 322,60 C354,48 394,54 416,80 C442,102 466,132 486,162 C520,174 548,194 554,224 C558,256 542,292 508,308 C482,324 446,356 410,368 C374,376 334,372 296,368 C258,376 212,380 182,360 C150,336 122,306 100,276 C72,248 64,208 98,176 Z" fill="#DDEBE0" stroke="#9EB9A4" stroke-width="2.5"/>
           <!-- Han River curving across Seoul -->
@@ -8348,7 +8523,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1931';
+  var APP_VERSION = '20261231-1938';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
