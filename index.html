@@ -4347,6 +4347,20 @@ body.sheet-full #sheetFabStack,
 }
 </style>
 
+
+<style id="openBtnInactiveTintStyle">
+#nmapOpenBtn:not(.on) svg circle,
+#sheetFabStack #nmapOpenBtn:not(.on) svg circle {
+  fill: rgba(44, 36, 32, 0.08) !important;
+  stroke: #2C2420 !important;
+}
+#nmapOpenBtn:not(.on) svg path,
+#sheetFabStack #nmapOpenBtn:not(.on) svg path {
+  fill: none !important;
+  stroke: #2C2420 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7560,7 +7574,7 @@ body.sheet-full #sheetFabStack,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1745';
+  var APP_VERSION = '20261231-1748';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
