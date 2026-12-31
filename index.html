@@ -3759,6 +3759,21 @@ html.fs-map #topFloat #folderChips > button.on svg.cat-ic [fill] {
 }
 </style>
 
+
+<style id="allChipSubMutedStyle">
+html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted,
+#folderChips > button[data-folder="전체"].sub-muted {
+  background: #FFFFFF !important;
+  color: #2C2420 !important;
+  box-shadow: 0 2px 8px rgba(44, 36, 32, 0.08) !important;
+}
+html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
+#folderChips > button[data-folder="전체"].sub-muted svg {
+  stroke: #2C2420 !important;
+  color: #2C2420 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -4268,7 +4283,7 @@ html.fs-map #topFloat #folderChips > button.on svg.cat-ic [fill] {
         state.folder = '전체'; state.folders = [];
       } else if(f === '팝업'){
         state.folders = [];
-        state.folder = '팝업';
+        state.folder = (state.folder === '팝업') ? '전체' : '팝업';
       } else {
         if(state.folder === '팝업') state.folders = [];
         var idx = state.folders.indexOf(f);
@@ -6955,7 +6970,7 @@ html.fs-map #topFloat #folderChips > button.on svg.cat-ic [fill] {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1512';
+  var APP_VERSION = '20261231-1516';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -7988,6 +8003,45 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     var mo = new MutationObserver(syncPill);
     mo.observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
   } catch(e){}
+})();
+</script>
+
+
+<script id="allChipSubMutedScript">
+(function(){
+  function syncAllChip(){
+    var allBtn = document.querySelector('#folderChips > button[data-folder="전체"]');
+    if(!allBtn) return;
+    var hasSub = !!window.__nmapWishOnly || !!window.__nmapLuckyOnly;
+    allBtn.classList.toggle('sub-muted', hasSub);
+  }
+  document.addEventListener('click', function(ev){
+    var target = ev.target && ev.target.closest ? ev.target.closest('#folderChips > button') : null;
+    if(!target) return;
+    var f = target.getAttribute('data-folder');
+    if(f === '전체'){
+      if(window.__nmapWishOnly){
+        window.__nmapWishOnly = false;
+        var wb = document.getElementById('nmapWishBtn');
+        if(wb){ wb.classList.remove('on'); wb.setAttribute('aria-pressed', 'false'); }
+      }
+      if(window.__nmapLuckyOnly){
+        window.__nmapLuckyOnly = false;
+        var lb = document.getElementById('nmapLuckyBtn');
+        if(lb){ lb.classList.remove('on'); lb.setAttribute('aria-pressed', 'false'); }
+      }
+      if(typeof syncNaverMarkers === 'function'){
+        try{ syncNaverMarkers(window.__nmapSrcList || DATA, false); }catch(e){}
+      }
+      if(typeof window.__applyFilters === 'function'){
+        try{ window.__applyFilters(); }catch(e){}
+      }
+    }
+    requestAnimationFrame(syncAllChip);
+    setTimeout(syncAllChip, 40);
+  }, true);
+  setInterval(syncAllChip, 300);
+  syncAllChip();
 })();
 </script>
 
