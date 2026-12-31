@@ -4803,23 +4803,37 @@ html.region-drawer-open #sheetFabStack {
 </style>
 
 
-<style id="exactChipAndDotParityStyle">
-/* NEVER show the old duplicate #distClearBtn text pill inside the map panel */
-#distClearBtn {
-  display: none !important;
+<style id="topBtnsAndChipFinalUnifyStyle">
+/* 1. BOTH top circular buttons (#openRegionPopupBtn & #topFilterToggleBtn) obey the EXACT same rule:
+      - Drawer / filter bar OPEN -> #2C2420 dark + white icon
+      - Drawer / filter bar CLOSED (even with filter active) -> WHITE + #2C2420 icon + #FF621A 6.5px dot ONLY! */
+html:not(.region-drawer-open) #topFloatRow #openRegionPopupBtn.has-region,
+html:not(.region-drawer-open) #openRegionPopupBtn.has-region,
+#topFloatRow #topFilterToggleBtn:not(.on).has-filter,
+#topFilterToggleBtn:not(.on).has-filter {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #2C2420 !important;
+  box-shadow: 0 4px 14px rgba(28, 24, 21, 0.10), 0 1px 2px rgba(28, 24, 21, 0.05) !important;
 }
-/* Float the REAL existing map pill chip right above the 55dvh region drawer */
-html.region-drawer-open #nmapDistChip,
-html.region-drawer-open #nmapRegChip,
-html.region-drawer-open .nmap-reg-chip,
-html.region-drawer-open .reg-chip-float {
-  z-index: 980 !important;
-  bottom: calc(55dvh + 10px) !important;
-  top: auto !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
+html:not(.region-drawer-open) #topFloatRow #openRegionPopupBtn.has-region svg,
+html:not(.region-drawer-open) #topFloatRow #openRegionPopupBtn.has-region svg *,
+html:not(.region-drawer-open) #openRegionPopupBtn.has-region svg,
+html:not(.region-drawer-open) #openRegionPopupBtn.has-region svg *,
+#topFloatRow #topFilterToggleBtn:not(.on).has-filter svg,
+#topFloatRow #topFilterToggleBtn:not(.on).has-filter svg *,
+#topFilterToggleBtn:not(.on).has-filter svg,
+#topFilterToggleBtn:not(.on).has-filter svg * {
+  stroke: #2C2420 !important;
+  color: #2C2420 !important;
 }
-/* Exact #FF621A 6.5px dot badge matching #topFilterToggleBtn.has-filter::after */
+html:not(.region-drawer-open) #topFloatRow #openRegionPopupBtn.has-region svg path,
+html:not(.region-drawer-open) #openRegionPopupBtn.has-region svg path,
+#topFloatRow #topFilterToggleBtn:not(.on).has-filter svg path,
+#topFilterToggleBtn:not(.on).has-filter svg path {
+  fill: rgba(44, 36, 32, 0.08) !important;
+}
+
+/* 2. Exact 1:1 matching #FF621A 6.5px indicator dots on BOTH buttons */
 #openRegionPopupBtn.has-region::after,
 #topFilterToggleBtn.has-filter::after {
   content: '' !important;
@@ -4836,6 +4850,20 @@ html.region-drawer-open .reg-chip-float {
 html.region-drawer-open #openRegionPopupBtn.has-region::after,
 #topFilterToggleBtn.on.has-filter::after {
   box-shadow: 0 0 0 1.5px #2C2420 !important;
+}
+
+/* 3. Keep the ONE existing #distClearBtn sleek dark pill cleanly positioned above the 55dvh drawer when open */
+html.region-drawer-open #distClearBtn:not(.hidden) {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: calc(55dvh + 10px) !important;
+  transform: translateX(-50%) !important;
+  z-index: 980 !important;
 }
 </style>
 
@@ -8099,7 +8127,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-2027';
+  var APP_VERSION = '20261231-2032';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
