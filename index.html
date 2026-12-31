@@ -4287,6 +4287,13 @@ body.sheet-full #sheetFabStack,
 }
 </style>
 
+
+<style id="dessertPinOpticalCenterStyle">
+.nmap-pin.round-pin.cat-dessert .rp-circle > svg {
+  transform: translateY(-1px) !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7500,7 +7507,7 @@ body.sheet-full #sheetFabStack,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1632';
+  var APP_VERSION = '20261231-1635';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
