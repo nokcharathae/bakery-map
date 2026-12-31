@@ -5708,6 +5708,11 @@ window.addEventListener('pageshow', function(e){
     if(pp){ pp.hidden = !isPopup; if(isPopup && window.__renderPopDrawer) window.__renderPopDrawer(); }
     savedPage.hidden = !isSaved;
     if(isSaved) renderSaved(); if(window.__renderDoneGallery) window.__renderDoneGallery(p === 'done');
+    if(!isPopup && !isSaved && typeof window.__healNaverMap === 'function'){
+      requestAnimationFrame(window.__healNaverMap);
+      setTimeout(window.__healNaverMap, 90);
+      setTimeout(window.__healNaverMap, 280);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   tabs.addEventListener('click', function(ev){
@@ -6563,7 +6568,7 @@ window.addEventListener('pageshow', function(e){
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1240';
+  var APP_VERSION = '20261231-1248';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -7373,12 +7378,21 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
 (function(){
   function healMap(){
     try {
-      if(window.__nMap && window.naver && naver.maps && naver.maps.Event){
-        naver.maps.Event.trigger(window.__nMap, 'resize');
-        if(typeof window.__nMap.autoResize === 'function') window.__nMap.autoResize();
+      var m = window.__nMap;
+      if(!m || !window.naver || !naver.maps || !naver.maps.Event) return;
+      var el = m.getElement ? m.getElement() : document.getElementById('naverMap');
+      var w = (el && el.clientWidth) ? el.clientWidth : window.innerWidth;
+      var h = (el && el.clientHeight) ? el.clientHeight : window.innerHeight;
+      if(w > 0 && h > 0 && typeof m.setSize === 'function' && naver.maps.Size){
+        m.setSize(new naver.maps.Size(w, h));
       }
+      naver.maps.Event.trigger(m, 'resize');
+      if(typeof m.autoResize === 'function') m.autoResize();
+      if(typeof m.refresh === 'function') m.refresh(true);
+      naver.maps.Event.trigger(m, 'idle');
     } catch(e){}
   }
+  window.__healNaverMap = healMap;
   document.addEventListener('visibilitychange', function(){
     if(!document.hidden){
       setTimeout(healMap, 120);
@@ -7387,7 +7401,25 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   });
   window.addEventListener('orientationchange', function(){ setTimeout(healMap, 220); });
   window.addEventListener('load', function(){ setTimeout(healMap, 300); setTimeout(healMap, 1200); });
-  // If Naver SDK failed to load transiently, show a quiet retry once after 2.5s
+  // Watch map container size changes directly
+  if(window.ResizeObserver){
+    var attachRO = function(){
+      var el = document.getElementById('naverMap');
+      if(!el) return false;
+      var t = null;
+      var ro = new ResizeObserver(function(){
+        clearTimeout(t);
+        t = setTimeout(healMap, 60);
+      });
+      ro.observe(el);
+      return true;
+    };
+    if(!attachRO()){
+      var iv = setInterval(function(){ if(attachRO()) clearInterval(iv); }, 200);
+      setTimeout(function(){ clearInterval(iv); }, 8000);
+    }
+  }
+  // If Naver SDK failed to load transiently, retry once after 2.5s
   setTimeout(function(){
     if(!window.__nMap && (!window.naver || !window.naver.maps)){
       var sc = document.createElement('script');
