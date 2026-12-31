@@ -4001,6 +4001,79 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   } catch(e){}
 })();
 </script>
+
+<style id="updateTopAndAlignFixStyle">
+/* Update banner ALWAYS above every screen, sheet, modal, and toast */
+#appUpdateBar {
+  z-index: 99999 !important;
+  position: fixed !important;
+}
+
+/* Bottom glass dock exact vertical dead-center */
+#pageTabs.page-tabs {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 5px !important;
+  height: 58px !important;
+}
+#pageTabPill {
+  top: 5px !important;
+  bottom: 5px !important;
+  height: 48px !important;
+  box-sizing: border-box !important;
+}
+#pageTabs .page-tab {
+  box-sizing: border-box !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 0 !important;
+}
+#pageTabs .page-tab svg {
+  display: block !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+/* Top search row, region/filter buttons, filter chips, right FABs, toTop exact vertical centering */
+#topFloatRow {
+  display: flex !important;
+  align-items: center !important;
+}
+#topFloatRow #openRegionPopupBtn,
+#topFloatRow #topFilterToggleBtn,
+#folderChips > button,
+#sheetFabStack button,
+#toTopBtn.to-top-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+  box-sizing: border-box !important;
+}
+#topFloatRow #openRegionPopupBtn svg,
+#topFloatRow #topFilterToggleBtn svg,
+#folderChips > button svg,
+#sheetFabStack button svg,
+#toTopBtn.to-top-btn svg {
+  display: block !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+}
+/* Keep label spacing inside text chips while staying vertically centered */
+#folderChips > button:not(#nmapWishBtn):not(#nmapLuckyBtn) {
+  padding: 0 11px !important;
+  line-height: 1 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7214,7 +7287,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1555';
+  var APP_VERSION = '20261231-1559';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
