@@ -8062,7 +8062,7 @@ html.region-drawer-open #sheetFabStack {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-2012';
+  var APP_VERSION = '20261231-2016';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9471,6 +9471,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     e.card.style.transform = 'translateY(105%)';
     e.overlay.classList.add('open');
     document.documentElement.classList.add('region-drawer-open');
+    syncDistClearPosition(true);
     void e.card.offsetHeight; // force layout commit at 105%!
 
     // Step 2: slide UP smoothly with exact same 0.28s curve as #sheet
@@ -9489,6 +9490,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     if(!e.card || !e.overlay || !e.overlay.classList.contains('open') || busy) return;
     busy = true;
     document.documentElement.classList.remove('region-drawer-open');
+    syncDistClearPosition(false);
 
     e.card.classList.remove('dragging');
     e.card.style.transform = 'translateY(105%)';
@@ -9501,6 +9503,44 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       if(typeof window.__syncSheetFab === 'function'){ try{ window.__syncSheetFab(); }catch(err){} }
       busy = false;
     }, DURATION + 20);
+  }
+
+
+  // Keep #distClearBtn cleanly in document.body top-level stacking context so it ALWAYS floats above the 55dvh drawer!
+  function ensureDistClearOnTop(){
+    var btn = document.getElementById('distClearBtn');
+    if(!btn) return;
+    if(btn.parentElement !== document.body){
+      document.body.appendChild(btn);
+    }
+  }
+  function syncDistClearPosition(drawerOpen){
+    ensureDistClearOnTop();
+    var btn = document.getElementById('distClearBtn');
+    if(!btn) return;
+    if(drawerOpen && !btn.classList.contains('hidden')){
+      btn.style.position = 'fixed';
+      btn.style.left = '50%';
+      btn.style.right = 'auto';
+      btn.style.top = 'auto';
+      btn.style.bottom = 'calc(55dvh + 10px)';
+      btn.style.transform = 'translateX(-50%)';
+      btn.style.zIndex = '980';
+      btn.style.display = 'inline-flex';
+      btn.style.visibility = 'visible';
+      btn.style.opacity = '1';
+    } else if(!drawerOpen){
+      btn.style.position = '';
+      btn.style.left = '';
+      btn.style.right = '';
+      btn.style.top = '';
+      btn.style.bottom = '';
+      btn.style.transform = '';
+      btn.style.zIndex = '';
+      btn.style.display = '';
+      btn.style.visibility = '';
+      btn.style.opacity = '';
+    }
   }
 
   window.__openRegionSmooth = openDrawer;
