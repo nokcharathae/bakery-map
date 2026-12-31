@@ -5736,7 +5736,8 @@ body.sheet-full #sheetFabStack,
     if(window.__nMap && __itSel && __itSel.lat && __itSel.lng && window.naver && naver.maps){
       try {
         var __lat = Number(__itSel.lat), __lng = Number(__itSel.lng);
-        if(isFinite(__lat) && isFinite(__lng)){
+        var __skipPanPin = !!window.__fromMapPinClick; window.__fromMapPinClick = false;
+        if(!__skipPanPin && (isFinite(__lat) && isFinite(__lng)))){
           var __m = window.__nMap;
           var __z = __m.getZoom ? __m.getZoom() : 14;
           var __targetZ = __z < 15 ? 15 : __z;
@@ -6179,7 +6180,7 @@ body.sheet-full #sheetFabStack,
             anchor: (showLabel || _isSel) ? new naver.maps.Point(0, 0) : new naver.maps.Point(5, 5)
           }
         });
-        naver.maps.Event.addListener(mk, 'click', (function(id){ return function(){ openSheet(id); }; })(it.id));
+        naver.maps.Event.addListener(mk, 'click', (function(id){ return function(){ window.__fromMapPinClick = true; openSheet(id); }; })(it.id));
         markers.push(mk);
       });
       if(fit && !window.__nmapKeepView && valid.length > 0){
@@ -7574,7 +7575,7 @@ body.sheet-full #sheetFabStack,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1748';
+  var APP_VERSION = '20261231-1752';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
