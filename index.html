@@ -4231,6 +4231,24 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 }
 </style>
 
+
+<style id="fabFullDisableStyle">
+#listSheet.state-full ~ #sheetFabStack,
+#listSheet.state-full ~ * #sheetFabStack,
+body.sheet-full #sheetFabStack,
+#sheetFabStack.fab-hidden,
+#sheetFabStack[style*="opacity: 0"],
+#sheetFabStack[style*="opacity:0"] {
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+#sheetFabStack.fab-hidden button,
+#sheetFabStack[style*="opacity: 0"] button,
+#sheetFabStack[style*="opacity:0"] button {
+  pointer-events: none !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7444,7 +7462,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1620';
+  var APP_VERSION = '20261231-1623';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
