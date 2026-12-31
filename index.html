@@ -3427,9 +3427,7 @@ window.addEventListener('pageshow', function(e){
 </script>
 </head>
 <body>
-<div id="fsBootSplash" aria-hidden="true">
-  <img src="icon-192.png?v=3" width="96" height="96" alt="" style="display:block;border-radius:24px;">
-</div>
+<div id="fsBootSplash" aria-hidden="true"></div>
 <div class="app">
   <div class="top">
     <div class="brand"><h1 style="display:none">전국 빵지도</h1></div>
@@ -6565,7 +6563,7 @@ window.addEventListener('pageshow', function(e){
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1231';
+  var APP_VERSION = '20261231-1235';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -7318,10 +7316,9 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       if(t) t.style.opacity = '0';
       try{ window.close(); }catch(err){}
       try{
-        var _steps = (window.history && window.history.length > 1) ? -window.history.length : -1;
-        window.history.go(_steps);
+        window.history.back();
       }catch(err){
-        try{ history.back(); }catch(e2){}
+        try{ history.go(-1); }catch(e2){}
       }
       return;
     }
