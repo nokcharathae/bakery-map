@@ -4975,14 +4975,9 @@ window.addEventListener('pageshow', function(e){
     backdrop.classList.add('hidden');
     document.documentElement.style.overflow = '';
     currentId = null;
-    setTimeout(function(){ if(!currentId && shMap) shMap.src = 'about:blank'; }, 320);
+    /* shMap reset skipped to prevent iframe history pollution */
   }
-  window.addEventListener('popstate', function(){
-    if(sheet.classList.contains('open') || currentId){
-      window.__popHandledAt = Date.now();
-      closeSheet(true);
-    }
-  });
+  window.__closeSheetFromPop = function(){ closeSheet(true); };
   $('sheetClose').addEventListener('click', function(){ closeSheet(false); });
   backdrop.addEventListener('click', function(){ closeSheet(false); });
   document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && currentId) closeSheet(false); });
@@ -6192,13 +6187,11 @@ window.addEventListener('pageshow', function(e){
     modal.setAttribute('aria-hidden', 'false');
     try { history.pushState({ galOpen: true }, ''); } catch(e){}
   }
-  if(closeBtn) closeBtn.addEventListener('click', closeModal);
-  window.addEventListener('popstate', function(){
-    if(modal && modal.classList.contains('open')){
-      window.__popHandledAt = Date.now();
-      closeModal();
-    }
+  if(closeBtn) closeBtn.addEventListener('click', function(){
+    closeModal();
+    try { if(history.state && history.state.galOpen){ window.__popHandledAt = Date.now(); history.back(); } } catch(e){}
   });
+  window.__closeGalFromPop = function(){ closeModal(); };
 
   window.__renderDoneGallery = function(show){
     var wrap = document.getElementById('doneGalWrap');
@@ -6621,7 +6614,7 @@ window.addEventListener('pageshow', function(e){
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1256';
+  var APP_VERSION = '20261231-1305';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -6764,17 +6757,14 @@ window.addEventListener('pageshow', function(e){
         }catch(e){}
       }
     }
-    window.addEventListener('popstate', function(){
-      if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 300) return;
-      var detailSh = document.getElementById('sheet');
-      var galM = document.getElementById('galModal');
-      if((detailSh && detailSh.classList.contains('open')) || (galM && galM.classList.contains('open'))) return;
+    window.__collapseListFromPop = function(){
       if(curState !== 'peek'){
-        window.__popHandledAt = Date.now();
         listHistDepth = 0;
         setSheetState('peek', true);
+        return true;
       }
-    });
+      return false;
+    };
     function syncBadge(){
       var res = document.querySelector('#listSheetScroll .result');
       var txt = '';
@@ -7334,10 +7324,6 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
 </script>
 <script id="unifiedBackExitGuard">
 (function(){
-  // Single clean root exit guard:
-  // - Back on galModal/sheet/listSheet closes only that top layer (handled by layer listeners).
-  // - Back on root shows toast; a 2nd Back within 2.5s calls window.close() + history.back().
-  // - Also strips any lingering ?v= / ?u= query param once via replaceState so history stays clean.
   var armed = false;
   var armTimer = null;
   var exiting = false;
@@ -7370,8 +7356,66 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     window.__exitToastHide = setTimeout(function(){ el.style.opacity = '0'; }, 2400);
   }
 
+  function repushGuard(){
+    try{ history.pushState({ __appRootGuard: true }, '', cleanUrl()); }catch(err){}
+  }
+
   window.addEventListener('popstate', function(e){
     if(exiting) return;
+    // Ignore programmatic history.back() calls triggered by UI close buttons
+    if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 300) return;
+
+    // 1. Photo gallery modal
+    var galM = document.getElementById('galModal');
+    if(galM && galM.classList.contains('open') && typeof window.__closeGalFromPop === 'function'){
+      window.__popHandledAt = Date.now();
+      window.__closeGalFromPop();
+      return;
+    }
+
+    // 2. Popup detail modal
+    var popM = document.getElementById('svPopModal');
+    if(popM && popM.classList.contains('open')){
+      window.__popHandledAt = Date.now();
+      popM.classList.remove('open');
+      repushGuard();
+      return;
+    }
+
+    // 3. Shop detail sheet
+    var detailSh = document.getElementById('sheet');
+    if(detailSh && detailSh.classList.contains('open') && typeof window.__closeSheetFromPop === 'function'){
+      window.__popHandledAt = Date.now();
+      window.__closeSheetFromPop();
+      return;
+    }
+
+    // 4. Region picker modal
+    var regP = document.getElementById('regionPopup');
+    if(regP && regP.classList.contains('open')){
+      window.__popHandledAt = Date.now();
+      var rc = document.getElementById('regionPopupClose');
+      if(rc) rc.click(); else regP.classList.remove('open');
+      repushGuard();
+      return;
+    }
+
+    // 5. Expanded bakery list sheet -> collapse directly to peek
+    if(typeof window.__collapseListFromPop === 'function' && window.__collapseListFromPop()){
+      window.__popHandledAt = Date.now();
+      return;
+    }
+
+    // 6. Sub-tabs (팝업 / 찜 / 다녀옴) -> switch back to 지도 tab cleanly
+    if(document.body.classList.contains('saved-tab') || document.body.classList.contains('popup-tab')){
+      window.__popHandledAt = Date.now();
+      var mapTab = document.querySelector('#tabs [data-tab="all"], .bnav [data-tab="all"], button[aria-label="전체"]');
+      if(mapTab) mapTab.click();
+      repushGuard();
+      return;
+    }
+
+    // 7. Root default screen -> 1st back shows toast, 2nd back exits
     if(armed){
       exiting = true;
       armed = false;
@@ -7382,24 +7426,12 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       try{ history.back(); }catch(err){}
       return;
     }
-    if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 300) return;
 
-    var detailSh = document.getElementById('sheet');
-    var galM = document.getElementById('galModal');
-    var listSh = document.getElementById('listSheet');
-    var listOpen = listSh && (listSh.classList.contains('state-half') || listSh.classList.contains('state-full'));
-    if((detailSh && detailSh.classList.contains('open')) || (galM && galM.classList.contains('open')) || listOpen){
-      return;
-    }
-
-    var st = e.state;
-    if(!st || st.__appRootBase){
-      armed = true;
-      showExitToast();
-      try{ history.pushState({ __appRootGuard: true }, '', cleanUrl()); }catch(err){}
-      clearTimeout(armTimer);
-      armTimer = setTimeout(function(){ armed = false; }, 2500);
-    }
+    armed = true;
+    showExitToast();
+    repushGuard();
+    clearTimeout(armTimer);
+    armTimer = setTimeout(function(){ armed = false; }, 2500);
   });
 })();
 </script>
