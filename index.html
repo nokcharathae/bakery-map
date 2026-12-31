@@ -3926,6 +3926,21 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 }
 </style>
 
+
+<style id="pinCloseTimeBlackStyle">
+.nmap-pin.round-pin .rp-close,
+.nmap-pin.round-pin.cat-bakery .rp-close,
+.nmap-pin.round-pin.cat-dessert .rp-close,
+.nmap-pin.round-pin.cat-both .rp-close,
+.nmap-pin.round-pin.is-wish .rp-close,
+.nmap-pin .pin-close,
+.nmap-pin.cat-bakery .pin-close,
+.nmap-pin.cat-dessert .pin-close,
+.nmap-pin.is-wish .pin-close {
+  color: #1F1B18 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7139,7 +7154,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1544';
+  var APP_VERSION = '20261231-1547';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
