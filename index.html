@@ -4947,6 +4947,90 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
 }
 </style>
 
+
+<style id="regionCloseSlideAndTitleExactStyle">
+#regionPopupCard {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+#regionPopupCard.is-closing {
+  transform: translateY(105%) !important;
+}
+#regionPopupCard::before {
+  content: '' !important;
+  display: block !important;
+  width: 38px !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+  background: #D6C8B8 !important;
+  margin: 8px auto 6px !important;
+  flex: 0 0 auto !important;
+}
+#regionPopupHead {
+  padding: 0 16px 8px 16px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  box-sizing: content-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+#regionPopupHead > span {
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #4E342E !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  height: 26px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#regionPopupClose {
+  width: 26px !important;
+  height: 26px !important;
+  flex: 0 0 26px !important;
+}
+#regionPopupClose svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+</style>
+<script id="regionSmoothXCloseScript">
+(function(){
+  var card = document.getElementById('regionPopupCard');
+  var closeBtn = document.getElementById('regionPopupClose');
+  if(!card || !closeBtn) return;
+  var overlay = card.parentElement;
+
+  closeBtn.addEventListener('click', function(ev){
+    if(!overlay || !overlay.classList.contains('open')) return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    if(card.classList.contains('is-closing')) return;
+    card.classList.add('is-closing');
+    // Move FAB smoothly back down to #listSheet immediately as drawer slides away
+    document.documentElement.classList.remove('region-drawer-open');
+    var f = document.getElementById('sheetFabStack');
+    var ls = document.getElementById('listSheet');
+    if(f && ls){
+      var y = Math.round(ls.getBoundingClientRect().top - (f.offsetHeight || 88) - 10);
+      if(y < 76) y = 76;
+      f.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+      f.style.transform = 'translate3d(0,' + y + 'px,0)';
+    }
+    setTimeout(function(){
+      overlay.classList.remove('open');
+      card.classList.remove('is-closing');
+      card.style.transform = '';
+      if(f) f.style.transition = '';
+      if(typeof window.__syncSheetFab === 'function'){ try{ window.__syncSheetFab(); }catch(e){} }
+    }, 240);
+  }, true);
+})();
+</script>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -8207,7 +8291,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1915';
+  var APP_VERSION = '20261231-1919';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
