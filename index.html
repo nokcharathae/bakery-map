@@ -3902,6 +3902,30 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 }
 </style>
 
+
+<style id="regionBtnActiveSyncStyle">
+#topFloatRow #openRegionPopupBtn.has-region {
+  background: #2C2420 !important;
+  color: #FAF8F5 !important;
+  box-shadow: 0 4px 12px rgba(44, 36, 32, 0.24) !important;
+}
+#topFloatRow #openRegionPopupBtn.has-region svg,
+#topFloatRow #openRegionPopupBtn.has-region svg * {
+  stroke: #FAF8F5 !important;
+  color: #FAF8F5 !important;
+}
+#topFloatRow #topFilterToggleBtn.has-filter {
+  background: #2C2420 !important;
+  color: #FAF8F5 !important;
+  box-shadow: 0 4px 12px rgba(44, 36, 32, 0.24) !important;
+}
+#topFloatRow #topFilterToggleBtn.has-filter svg,
+#topFloatRow #topFilterToggleBtn.has-filter svg * {
+  stroke: #FAF8F5 !important;
+  color: #FAF8F5 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7104,7 +7128,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1536';
+  var APP_VERSION = '20261231-1539';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8254,6 +8278,35 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   });
 
   hide();
+})();
+</script>
+
+
+<script id="regionBtnActiveSyncScript">
+(function(){
+  function syncRegionBtn(){
+    var rb = document.getElementById('openRegionPopupBtn');
+    if(!rb) return;
+    var hasReg = false;
+    try {
+      hasReg = !!(typeof state !== 'undefined' && (state.region || state.district));
+    } catch(e){}
+    if(!hasReg){
+      var txt = (rb.textContent || rb.getAttribute('aria-label') || '').trim();
+      var ttl = (rb.getAttribute('title') || '').trim();
+      if(ttl && ttl !== '동네 선택' && ttl !== '전국' && /구|시|동|군|서울|경기|인천|부산|대구|광주|대전|울산|세종|강원|충북|충남|전북|전남|경북|경남|제주/.test(ttl)){
+        hasReg = true;
+      }
+    }
+    rb.classList.toggle('has-region', hasReg);
+  }
+  document.addEventListener('click', function(){
+    requestAnimationFrame(syncRegionBtn);
+    setTimeout(syncRegionBtn, 60);
+    setTimeout(syncRegionBtn, 180);
+  }, true);
+  setInterval(syncRegionBtn, 350);
+  syncRegionBtn();
 })();
 </script>
 
