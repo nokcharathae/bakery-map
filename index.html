@@ -3494,6 +3494,113 @@ window.addEventListener('pageshow', function(e){
 }
 </style>
 
+
+<style id="glassDockStyle">
+#pageTabs.page-tabs {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  transform: translateX(-50%) !important;
+  width: min(calc(100% - 28px), 420px) !important;
+  margin: 0 !important;
+  padding: 5px !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+  backdrop-filter: blur(24px) saturate(165%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 12px 32px rgba(34, 26, 20, 0.14), 0 2px 6px rgba(34, 26, 20, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.7) !important;
+  overflow: hidden !important;
+}
+#pageTabPill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 4);
+  border-radius: 999px;
+  background: #2C2420;
+  box-shadow: 0 6px 16px rgba(44, 36, 32, 0.28);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+#pageTabs .page-tab {
+  position: relative !important;
+  z-index: 1 !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  min-height: 48px !important;
+  padding: 7px 2px 6px !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  color: #6B6058 !important;
+  transition: color 0.2s ease, transform 0.12s ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+#pageTabs .page-tab:active {
+  transform: scale(0.95) !important;
+}
+#pageTabs .page-tab.on {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #FAF8F5 !important;
+}
+#pageTabs .page-tab svg {
+  width: 19px !important;
+  height: 19px !important;
+  stroke: currentColor !important;
+  color: inherit !important;
+  stroke-width: 1.85 !important;
+  transition: transform 0.22s ease !important;
+}
+#pageTabs .page-tab.on svg {
+  transform: scale(1.04) !important;
+}
+#pageTabs .page-tab::after {
+  font-size: 10px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+  color: #6B6058 !important;
+  transition: color 0.2s ease !important;
+}
+#pageTabs .page-tab.on::after {
+  color: #FAF8F5 !important;
+  font-weight: 700 !important;
+}
+#pageTabs .page-tab .pt-cnt {
+  position: absolute !important;
+  top: 5px !important;
+  right: calc(50% - 22px) !important;
+  min-width: 15px !important;
+  height: 15px !important;
+  padding: 0 4px !important;
+  border-radius: 999px !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  line-height: 15px !important;
+  background: #EFEAE3 !important;
+  color: #4D433C !important;
+  box-shadow: none !important;
+  transition: background 0.2s ease, color 0.2s ease !important;
+}
+#pageTabs .page-tab.on .pt-cnt {
+  background: rgba(250, 248, 245, 0.22) !important;
+  color: #FAF8F5 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -6690,7 +6797,7 @@ window.addEventListener('pageshow', function(e){
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1446';
+  var APP_VERSION = '20261231-1450';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -7495,7 +7602,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     // 6. Sub-tabs (팝업 / 찜 / 다녀옴) -> switch back to 지도 tab cleanly
     if(document.body.classList.contains('saved-tab') || document.body.classList.contains('popup-tab')){
       window.__popHandledAt = Date.now();
-      var mapTab = document.querySelector('#tabs [data-tab="all"], .bnav [data-tab="all"], button[aria-label="전체"]');
+      var mapTab = document.querySelector('#pageTabs .page-tab[data-page="all"], #tabs [data-tab="all"], .bnav [data-tab="all"]');
       if(mapTab) mapTab.click();
       repushGuard();
       return;
@@ -7650,6 +7757,38 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     close();
     if(typeof fn === 'function') fn();
   });
+})();
+</script>
+
+
+<script id="glassDockScript">
+(function(){
+  var nav = document.getElementById('pageTabs');
+  if(!nav) return;
+  var pill = document.getElementById('pageTabPill');
+  if(!pill){
+    pill = document.createElement('div');
+    pill.id = 'pageTabPill';
+    pill.setAttribute('aria-hidden', 'true');
+    nav.insertBefore(pill, nav.firstChild);
+  }
+  function syncPill(){
+    var tabs = nav.querySelectorAll('.page-tab');
+    var idx = 0;
+    for(var i = 0; i < tabs.length; i++){
+      if(tabs[i].classList.contains('on')){ idx = i; break; }
+    }
+    pill.style.transform = 'translate3d(' + (idx * 100) + '%, 0, 0)';
+  }
+  syncPill();
+  nav.addEventListener('click', function(){
+    requestAnimationFrame(syncPill);
+    setTimeout(syncPill, 60);
+  });
+  try {
+    var mo = new MutationObserver(syncPill);
+    mo.observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
+  } catch(e){}
 })();
 </script>
 
