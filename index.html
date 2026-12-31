@@ -4950,7 +4950,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
 
 <style id="regionCloseSlideAndTitleExactStyle">
 #regionPopupCard {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform 0.28s cubic-bezier(0.22, 0.82, 0.26, 1) !important;
 }
 #regionPopupCard.is-closing {
   transform: translateY(105%) !important;
@@ -5017,7 +5017,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
     if(f && ls){
       var y = Math.round(ls.getBoundingClientRect().top - (f.offsetHeight || 88) - 10);
       if(y < 76) y = 76;
-      f.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1)';
+      f.style.transition = 'transform 0.28s cubic-bezier(0.22, 0.82, 0.26, 1)';
       f.style.transform = 'translate3d(0,' + y + 'px,0)';
     }
     setTimeout(function(){
@@ -5026,10 +5026,24 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
       card.style.transform = '';
       if(f) f.style.transition = '';
       if(typeof window.__syncSheetFab === 'function'){ try{ window.__syncSheetFab(); }catch(e){} }
-    }, 240);
+    }, 280);
   }, true);
 })();
 </script>
+
+
+<style id="sheetTimingExactUnifyStyle">
+#sheet,
+#listSheet,
+#regionPopupCard {
+  transition: transform 0.28s cubic-bezier(0.22, 0.82, 0.26, 1) !important;
+}
+#sheet.dragging,
+#listSheet.dragging,
+#regionPopupCard.dragging {
+  transition: none !important;
+}
+</style>
 
 </head>
 <body>
@@ -8291,7 +8305,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1919';
+  var APP_VERSION = '20261231-1924';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
