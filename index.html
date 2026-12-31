@@ -4145,6 +4145,60 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 }
 </style>
 
+
+<style id="wishFootBtnUnifyStyle">
+/* Unselected (both list card & detail sheet): identical warm charcoal outline stroke */
+.cname .heart-btn svg,
+.cname .heart-btn svg *,
+.cname .foot-btn svg,
+.cname .foot-btn svg *,
+.sh-top-actions .heart-btn svg,
+.sh-top-actions .heart-btn svg *,
+.sh-top-actions .foot-btn svg,
+.sh-top-actions .foot-btn svg * {
+  fill: none !important;
+  stroke: #5C524B !important;
+  stroke-width: 1.75 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* Selected 찜 (heart-btn.on): soft pink fill + darker rose outline */
+.cname .heart-btn.on svg,
+.cname .heart-btn.on svg *,
+.sh-top-actions .heart-btn.on svg,
+.sh-top-actions .heart-btn.on svg * {
+  fill: #F07C8D !important;
+  stroke: #C24A63 !important;
+  stroke-width: 1.75 !important;
+}
+.cname .heart-btn.on,
+.sh-top-actions .heart-btn.on {
+  background: #FFE9EE !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(194, 74, 99, 0.18) !important;
+}
+
+/* Selected 방문 (foot-btn.on): EXACT same pattern as 찜 — soft sage fill + darker sage outline */
+.cname .foot-btn.on svg,
+.cname .foot-btn.on svg *,
+.sh-top-actions .foot-btn.on svg,
+.sh-top-actions .foot-btn.on svg * {
+  fill: #5E9C7B !important;
+  stroke: #2E5A44 !important;
+  stroke-width: 1.75 !important;
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+  paint-order: stroke fill !important;
+}
+.cname .foot-btn.on,
+.sh-top-actions .foot-btn.on {
+  background: #E7F2EC !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(46, 90, 68, 0.18) !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7358,7 +7412,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1607';
+  var APP_VERSION = '20261231-1611';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
