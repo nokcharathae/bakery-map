@@ -3425,6 +3425,75 @@ window.addEventListener('pageshow', function(e){
   }
 });
 </script>
+
+<style id="svUnmarkModalStyle">
+#svUnmarkModal {
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(28, 22, 18, 0.42);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#svUnmarkModal.open { display: flex; }
+.sv-um-box {
+  width: 100%;
+  max-width: 300px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 22px 20px 18px;
+  box-shadow: 0 18px 40px rgba(28, 22, 18, 0.22);
+  text-align: center;
+}
+.sv-um-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #7A7068;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sv-um-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2C2420;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+}
+.sv-um-btns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sv-um-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 12px;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.sv-um-btn:active { opacity: 0.82; }
+.sv-um-no {
+  background: #F2EDE6;
+  color: #2C2420;
+}
+.sv-um-yes {
+  background: #B84A5E;
+  color: #FFFFFF;
+}
+.sv-um-yes.done {
+  background: #3D5A4C;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -5689,18 +5758,25 @@ window.addEventListener('pageshow', function(e){
       rm.className = 'sv-rm-btn ' + (want ? 'want' : 'done');
       rm.setAttribute('aria-label', want ? '찜 해제' : '방문 해제');
       rm.innerHTML = want ? heartSvg : pawSvg;
-      (function(itemId){
+      (function(itemId, itemName, isWant){
         rm.addEventListener('click', function(ev){
           ev.stopPropagation();
-          try {
-            var _cv = localStorage.getItem('visit_' + itemId) || '';
-            if(_cv === 'both'){ localStorage.setItem('visit_' + itemId, curPage === 'want' ? 'done' : 'want'); }
-            else { localStorage.removeItem('visit_' + itemId); }
-          } catch(e){}
-          renderSaved();
-          if(typeof applyFilters === 'function') applyFilters();
+          var doRemove = function(){
+            try {
+              var _cv = localStorage.getItem('visit_' + itemId) || '';
+              if(_cv === 'both'){ localStorage.setItem('visit_' + itemId, curPage === 'want' ? 'done' : 'want'); }
+              else { localStorage.removeItem('visit_' + itemId); }
+            } catch(e){}
+            renderSaved();
+            if(typeof applyFilters === 'function') applyFilters();
+          };
+          if(typeof window.__askUnmarkConfirm === 'function'){
+            window.__askUnmarkConfirm(itemName, isWant, doRemove);
+          } else {
+            doRemove();
+          }
         });
-      })(it.id);
+      })(it.id, it.name || '', want);
       media.appendChild(rm);
       card.appendChild(media);
 
@@ -6614,7 +6690,7 @@ window.addEventListener('pageshow', function(e){
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1305';
+  var APP_VERSION = '20261231-1446';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -7365,6 +7441,16 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     // Ignore programmatic history.back() calls triggered by UI close buttons
     if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 300) return;
 
+    // 0. Unmark confirm modal
+    var umM = document.getElementById('svUnmarkModal');
+    if(umM && umM.classList.contains('open')){
+      window.__popHandledAt = Date.now();
+      if(typeof window.__closeUnmarkModal === 'function') window.__closeUnmarkModal();
+      else umM.classList.remove('open');
+      repushGuard();
+      return;
+    }
+
     // 1. Photo gallery modal
     var galM = document.getElementById('galModal');
     if(galM && galM.classList.contains('open') && typeof window.__closeGalFromPop === 'function'){
@@ -7519,6 +7605,51 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       document.head.appendChild(sc);
     }
   }, 2500);
+})();
+</script>
+
+
+<div id="svUnmarkModal" role="dialog" aria-modal="true" aria-labelledby="svUmTitle">
+  <div class="sv-um-box">
+    <div class="sv-um-name" id="svUmName"></div>
+    <div class="sv-um-title" id="svUmTitle">해제하시겠습니까?</div>
+    <div class="sv-um-btns">
+      <button type="button" class="sv-um-btn sv-um-no" id="svUmNo">아니오</button>
+      <button type="button" class="sv-um-btn sv-um-yes" id="svUmYes">예</button>
+    </div>
+  </div>
+</div>
+<script id="svUnmarkModalScript">
+(function(){
+  var modal = document.getElementById('svUnmarkModal');
+  var elName = document.getElementById('svUmName');
+  var elTitle = document.getElementById('svUmTitle');
+  var btnNo = document.getElementById('svUmNo');
+  var btnYes = document.getElementById('svUmYes');
+  var pendingFn = null;
+
+  function close(){
+    modal.classList.remove('open');
+    pendingFn = null;
+  }
+  window.__askUnmarkConfirm = function(name, isWant, onYes){
+    elName.textContent = name || '';
+    elTitle.textContent = isWant ? '찜을 해제하시겠습니까?' : '방문을 해제하시겠습니까?';
+    btnYes.classList.toggle('done', !isWant);
+    pendingFn = onYes;
+    modal.classList.add('open');
+  };
+  window.__closeUnmarkModal = close;
+
+  btnNo.addEventListener('click', close);
+  modal.addEventListener('click', function(ev){
+    if(ev.target === modal) close();
+  });
+  btnYes.addEventListener('click', function(){
+    var fn = pendingFn;
+    close();
+    if(typeof fn === 'function') fn();
+  });
 })();
 </script>
 
