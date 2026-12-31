@@ -4723,6 +4723,23 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
 })();
 </script>
 
+
+<style id="regionZoomCropStyle">
+#regMapImg {
+  transition: transform 0.24s ease !important;
+  transform-origin: center center !important;
+}
+#regMapImg[data-area="인천"] { transform: scale(1.75) translate(16%, 2%) !important; }
+#regMapImg[data-area="세종"] { transform: scale(2.05) translate(2%, -2%) !important; }
+#regMapImg[data-area="전북"] { transform: scale(1.62) translate(2%, 22%) !important; }
+#regMapImg[data-area="전주"] { transform: scale(2.35) translate(-2%, 21%) !important; }
+#regMapImg[data-area="광주"] { transform: scale(2.15) translate(4%, -10%) !important; }
+#regMapImg[data-area="전남"] { transform: scale(1.52) translate(2%, -18%) !important; }
+#regMapImg[data-area="대전"] { transform: scale(2.1) translate(1%, -12%) !important; }
+#regMapImg[data-area="대구"] { transform: scale(1.95) translate(4%, -18%) !important; }
+#regMapImg[data-area="부산"] { transform: scale(1.9) translate(-18%, -10%) !important; }
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -5404,7 +5421,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
       if(_hasG && !it.bg) return false;
     }
     if(state.region && it._area !== state.region && it.region !== state.region) return false;
-    if(state.district && !((it.district || '').indexOf(state.district) >= 0)) return false;
+    if(state.district && !((it.district || '').indexOf(state.district) >= 0 || (/[동읍면]$/.test(state.district) && (it.address || '').indexOf(state.district) >= 0))) return false;
     if(state.type && !matchBreadCat(it, state.type)) return false;
     if(window.__nmapLuckyOnly && !(window.__LUCKYMEAL_MAP && window.__LUCKYMEAL_MAP[String(it.id)])) return false;
     if(window.__nmapWishOnly){ var _awv = visitOf(it.id); if(_awv !== 'want' && _awv !== 'both') return false; }
@@ -6302,8 +6319,9 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   applyFilters();
   var REG_SUB_POS = {
     '인천': {
-      '영종구':[24.0,55.0], '검단구':[34.0,34.0], '계양구':[45.0,40.0], '서해구':[34.0,45.0],
-      '부평구':[46.0,50.0], '미추홀구':[36.0,55.0], '남동구':[47.0,61.0], '연수구':[36.0,67.0]
+      '강화군':[24.0,25.0], '검단구':[52.0,28.0], '계양구':[71.0,33.0],
+      '영종구':[24.0,52.0], '서해구':[50.0,44.0], '부평구':[71.0,48.0],
+      '제물포구':[45.0,58.0], '미추홀구':[58.0,61.0], '남동구':[74.0,66.0], '연수구':[56.0,76.0]
     },
     '경기': {
       '포천시':[57.5,20.0], '가평군':[70.5,27.0], '의정부시':[51.0,31.0], '김포시':[33.0,39.0],
@@ -6317,40 +6335,44 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
       '강릉시':[70.0,51.0], '평창군':[52.0,58.0], '원주시':[36.0,63.0], '정선군':[63.0,69.0], '삼척시':[75.0,75.0]
     },
     '충청': {
-      '천안시 서북구':[34.0,33.0], '천안시 동남구':[43.0,40.0], '아산시':[27.0,41.0],
-      '충주시':[65.0,30.0], '공주시':[34.0,59.0],
-      '청주시 청원구':[57.0,44.0], '청주시 흥덕구':[49.0,49.5], '청주시 상당구':[62.0,52.5], '청주시 서원구':[52.0,58.0],
-      '제천시':[75.0,26.0]
+      '서북구':[31.0,31.0], '동남구':[43.0,39.0], '아산시':[23.0,42.0],
+      '충주시':[65.0,29.0], '공주시':[34.0,59.0], '제천시':[76.0,25.0],
+      '청원구':[57.0,43.0], '흥덕구':[47.0,49.0], '상당구':[64.0,53.0], '서원구':[51.0,60.0]
     },
     '대전': {
-      '유성구':[37.0,46.0], '대덕구':[60.0,42.0], '서구':[41.0,63.0], '중구':[54.0,64.0], '동구':[66.0,57.0]
+      '유성구':[35.0,45.0], '대덕구':[62.0,39.0], '서구':[39.0,64.0], '중구':[54.0,66.0], '동구':[68.0,57.0]
     },
-    '세종': { '세종특별자치시':[49.0,49.0] },
+    '세종': {
+      '조치원읍':[55.0,22.0], '고운동':[35.0,42.0], '아름동':[50.0,40.0], '도담동':[64.0,42.0],
+      '어진동':[58.0,53.0], '나성동':[42.0,54.0], '한솔동':[32.0,63.0],
+      '대평동':[48.0,68.0], '보람동':[63.0,66.0], '금남면':[42.0,80.0], '부강면':[74.0,74.0]
+    },
     '경북': {
       '안동시':[52.0,29.0], '김천시':[29.0,57.0], '구미시':[40.0,54.0],
-      '포항시 북구':[70.0,56.0], '포항시 남구':[71.0,66.0], '경주시':[65.5,77.0]
+      '북구':[70.0,54.0], '남구':[71.0,65.0], '경주시':[65.5,77.0]
     },
     '대구': {
-      '북구':[47.0,42.0], '동구':[64.0,45.0], '중구':[49.0,55.0],
-      '달서구':[34.0,64.0], '수성구':[61.0,66.0], '남구':[47.0,69.0], '달성군':[36.0,79.0]
+      '북구':[47.0,40.0], '동구':[66.0,44.0], '중구':[49.0,54.0],
+      '달서구':[32.0,64.0], '수성구':[63.0,66.0], '남구':[47.0,70.0], '달성군':[36.0,81.0]
     },
     '전북': {
-      '익산시':[49.0,24.0], '군산시':[35.0,27.0], '부안군':[37.0,42.0], '남원시':[62.0,53.0]
+      '익산시':[54.0,26.0], '군산시':[28.0,30.0], '완산구':[52.0,54.0], '덕진구':[62.0,41.0],
+      '부안군':[30.0,54.0], '남원시':[68.0,73.0]
     },
     '전주': {
-      '전주시 덕진구':[51.0,36.0], '전주시 완산구':[49.0,56.0]
+      '덕진구':[54.0,36.0], '완산구':[46.0,62.0]
     },
     '광주': {
-      '북구':[53.0,39.0], '광산구':[31.0,50.0], '서구':[45.0,54.0], '동구':[61.0,56.0], '남구':[48.0,68.0]
+      '북구':[54.0,32.0], '광산구':[28.0,48.0], '서구':[44.0,53.0], '동구':[66.0,55.0], '남구':[49.0,72.0]
     },
     '전남': {
-      '목포시':[30.0,62.0], '화순군':[51.0,54.0], '구례군':[67.0,45.0], '순천시':[62.0,63.0], '여수시':[68.0,77.0]
+      '목포시':[24.0,64.0], '화순군':[50.0,44.0], '구례군':[70.0,32.0], '순천시':[64.0,58.0], '여수시':[70.0,76.0]
     },
     '경남': {
-      '하동군':[23.0,58.0], '진주시':[37.0,57.0], '거제시':[59.0,77.0],
-      '창원시 의창구':[51.0,50.0], '창원시 마산회원구':[42.0,56.0], '창원시 마산합포구':[43.0,66.0],
-      '창원시 성산구':[55.0,59.0], '창원시 진해구':[61.0,69.0],
-      '김해시':[67.0,51.0], '중구':[77.0,35.0]
+      '하동군':[23.0,58.0], '진주시':[36.0,57.0], '거제시':[60.0,78.0],
+      '의창구':[50.0,48.0], '마산회원구':[41.0,55.0], '마산합포구':[42.0,66.0],
+      '성산구':[56.0,58.0], '진해구':[62.0,69.0],
+      '김해시':[68.0,50.0], '중구':[77.0,34.0]
     },
     '부산': {
       '기장군':[77.0,41.0], '금정구':[66.0,44.0], '동래구':[63.0,52.0], '해운대구':[76.0,55.0],
@@ -6364,7 +6386,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
     var regItems = DATA.filter(function(it){ return it._area === regionName || it.region === regionName; });
     $('regZoomTitle').textContent = regionName + ' (' + regItems.length + '곳)';
     var imgEl = $('regMapImg');
-    if(imgEl) imgEl.src = AREA_MAP_IMG[regionName] || 'map-gyeonggi.png';
+    if(imgEl){ imgEl.src = AREA_MAP_IMG[regionName] || 'map-gyeonggi.png'; imgEl.setAttribute('data-area', regionName); }
     var box = $('regPills');
     box.innerHTML = '';
     var dSum = {};
@@ -6378,8 +6400,20 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
     if(maxLng - minLng < 0.05){ minLng -= 0.03; maxLng += 0.03; }
     regItems.forEach(function(it){
       var d = (it.district || '기타').replace(/\s+/g, ' ').trim();
-      var shortD = (regionName === '인천') ? d.replace(/^인천\s+/, '') : d.split(' ')[0];
-      if(!dSum[shortD]) dSum[shortD] = { full: d, cnt: 0, sx: 0, sy: 0 };
+      var shortD = (function(){
+        if(regionName === '인천') return d.replace(/^인천\s+/, '');
+        if(regionName === '세종'){
+          var _m = (it.address || '').match(/([가-힣0-9]+(?:동|읍|면))(?:\s|$|\d)/);
+          if(_m) return _m[1];
+        }
+        if(d.indexOf(' ') >= 0){
+          var _parts = d.split(' ');
+          if(_parts.length >= 2 && /구$/.test(_parts[1])) return _parts[1];
+          return _parts[0];
+        }
+        return d;
+      })();
+      if(!dSum[shortD]) dSum[shortD] = { full: (regionName === '세종' ? shortD : d), cnt: 0, sx: 0, sy: 0 };
       dSum[shortD].cnt++;
       if(it.lat && it.lng){ dSum[shortD].sx += Number(it.lng); dSum[shortD].sy += Number(it.lat); }
     });
@@ -7966,7 +8000,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1844';
+  var APP_VERSION = '20261231-1848';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
