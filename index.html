@@ -5066,6 +5066,28 @@ html.region-drawer-open #openRegionPopupBtn svg path {
 }
 </style>
 
+
+<style id="regionBtnFilterDotStyle">
+#openRegionPopupBtn {
+  position: relative !important;
+}
+#openRegionPopupBtn.has-region::after {
+  content: '' !important;
+  position: absolute !important;
+  top: 7px !important;
+  right: 7px !important;
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 999px !important;
+  background: #C05A2B !important;
+  box-shadow: 0 0 0 1.5px #FFFFFF !important;
+  pointer-events: none !important;
+}
+html.region-drawer-open #openRegionPopupBtn.has-region::after {
+  box-shadow: 0 0 0 1.5px #2C2420 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -8326,7 +8348,7 @@ html.region-drawer-open #openRegionPopupBtn svg path {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1927';
+  var APP_VERSION = '20261231-1931';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
