@@ -2976,6 +2976,226 @@ html.fs-map #savedPage{
 }
 </style>
 
+
+<style id="popupMagStyle">
+/* Magazine 2-column redesign for #popupPage (100% unified with #savedPage) */
+html.fs-map #popupPage{
+  background: var(--bg, #F7F5F2) !important;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+}
+html.fs-map #popupPage[hidden]{ display: none !important; }
+#popupPage .popup-page-head{
+  display: block !important;
+  width: 100% !important;
+  padding: 2px 2px 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+#popupPage .sv-hero,
+#savedPage .sv-hero{
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+#popupPage .sv-stats,
+#savedPage .sv-stats{
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  background: #FFFFFF !important;
+  border-radius: 16px !important;
+  padding: 12px 6px !important;
+  box-sizing: border-box !important;
+  box-shadow: 0 2px 10px rgba(28, 24, 21, 0.045), 0 0.5px 1.5px rgba(28, 24, 21, 0.03) !important;
+}
+.sv-title-ic.pop{ background: rgba(255, 85, 0, 0.11); color: #E04B00; }
+.sv-stat-val.accent-pop{ color: #E04B00; }
+#popupPage .pop-grid.sv-grid{
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+@media (min-width: 720px){
+  #popupPage .pop-grid.sv-grid{
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+@media (min-width: 1040px){
+  #popupPage .pop-grid.sv-grid{
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
+#popupPage .sv-card{
+  background: #FFFFFF !important;
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  border: none !important;
+  box-shadow: 0 2px 12px rgba(28, 24, 21, 0.055), 0 0.5px 1.5px rgba(28, 24, 21, 0.03) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+}
+#popupPage .sv-media{
+  position: relative !important;
+  width: 100% !important;
+  aspect-ratio: 4 / 3 !important;
+  background: #EFECE7 !important;
+  overflow: hidden !important;
+  flex: 0 0 auto !important;
+}
+#popupPage .sv-media img{
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+.sv-dday-pill{
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  z-index: 2 !important;
+  padding: 3px 7.5px !important;
+  border-radius: 999px !important;
+  background: rgba(35, 31, 29, 0.74) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+  color: #FFFFFF !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.01em !important;
+}
+.sv-dday-pill.urgent{
+  background: #FF5500 !important;
+  color: #FFFFFF !important;
+}
+.sv-dday-pill.soon{
+  background: #C2570A !important;
+  color: #FFFFFF !important;
+}
+.sv-brand-pill{
+  position: absolute !important;
+  left: 8px !important;
+  bottom: 8px !important;
+  z-index: 2 !important;
+  max-width: calc(100% - 16px) !important;
+  padding: 2.5px 7px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  color: #231F1D !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.sv-pop-title{
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #231F1D !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.28 !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+}
+.sv-pop-date{
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #6E4F3A !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.sv-pop-modal{
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(28, 24, 21, 0.46);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px;
+}
+.sv-pop-modal[hidden]{ display: none !important; }
+.sv-pop-dialog{
+  width: 100%;
+  max-width: 480px;
+  max-height: 82dvh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 22px;
+  padding: 16px 16px 20px;
+  box-shadow: 0 12px 36px rgba(28, 24, 21, 0.24);
+  font-family: var(--font-main) !important;
+  position: relative;
+}
+.sv-pop-dlg-close{
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: none;
+  background: #EFECE7;
+  color: #231F1D;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sv-pop-dlg-img{
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  display: block;
+}
+.sv-pop-dlg-kv{
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  padding: 6px 0;
+  border-top: 1px solid #F3F0EC;
+}
+.sv-pop-dlg-kv b{ color: #847B74; font-weight: 600; }
+.sv-pop-dlg-kv span{ color: #231F1D; word-break: keep-all; }
+.sv-pop-dlg-src{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #2C2420;
+  color: #FFFFFF !important;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true">
@@ -6083,7 +6303,7 @@ html.fs-map #savedPage{
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1202';
+  var APP_VERSION = '20261231-1205';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
