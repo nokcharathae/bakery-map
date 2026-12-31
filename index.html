@@ -5295,6 +5295,43 @@ html:not(.region-drawer-open) #openRegionPopupBtn.has-region svg path {
 }
 </style>
 
+
+<style id="globalMotionUnifyStyle">
+:root {
+  --motion-sheet: 0.28s cubic-bezier(0.22, 0.82, 0.26, 1);
+  --motion-dock: 0.24s cubic-bezier(0.22, 0.82, 0.26, 1);
+  --motion-fade: 0.18s ease;
+  --motion-tap: 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* 1. All bottom sheets share exact 0.28s curve */
+#sheet,
+#listSheet,
+#regionPopupCard {
+  transition: transform var(--motion-sheet) !important;
+}
+#sheet.dragging,
+#listSheet.dragging,
+#regionPopupCard.dragging {
+  transition: none !important;
+}
+/* 2. Bottom glass dock sliding pill unified curve */
+#pageTabPill {
+  transition: transform var(--motion-dock) !important;
+}
+/* 3. Modals & toasts fade smoothly at 0.18s */
+#svPopModal,
+#svUnmarkModal,
+#galModal,
+#locToast,
+#appUpdateBar {
+  transition: opacity var(--motion-fade), transform var(--motion-dock) !important;
+}
+/* 4. Filter bar expand/collapse unified */
+#folderChips {
+  transition: max-height 0.24s cubic-bezier(0.22, 0.82, 0.26, 1), opacity var(--motion-fade), transform var(--motion-dock) !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -8219,7 +8256,7 @@ html:not(.region-drawer-open) #openRegionPopupBtn.has-region svg path {
   function endDrag(){
     if(!dragging) return;
     dragging = false;
-    sheet.style.transition = 'transform .22s ease';
+    sheet.style.transition = 'transform 0.28s cubic-bezier(0.22, 0.82, 0.26, 1)';
     if(curDy > 90 && closeBtn){
       sheet.style.transform = 'translateY(100%)';
       setTimeout(function(){
@@ -8555,7 +8592,7 @@ html:not(.region-drawer-open) #openRegionPopupBtn.has-region svg path {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1945';
+  var APP_VERSION = '20261231-1952';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
