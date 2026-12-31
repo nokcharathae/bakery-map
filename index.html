@@ -4656,6 +4656,18 @@ html.region-drawer-open #sheetFabStack {
   pointer-events: auto !important;
   z-index: 960 !important;
 }
+
+html.region-drawer-open #distClearBtn:not(.hidden) {
+  position: fixed !important;
+  left: 12px !important;
+  bottom: calc(55dvh + 12px) !important;
+  top: auto !important;
+  z-index: 965 !important;
+  pointer-events: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  box-shadow: 0 4px 14px rgba(28, 22, 18, 0.14) !important;
+}
 </style>
 
 </head>
@@ -7901,7 +7913,7 @@ html.region-drawer-open #sheetFabStack {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1836';
+  var APP_VERSION = '20261231-1839';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
