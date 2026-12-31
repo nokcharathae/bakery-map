@@ -4271,6 +4271,22 @@ body.sheet-full #sheetFabStack,
 }
 </style>
 
+
+<style id="activeIconWhiteOutlineOnlyStyle">
+#nmapOpenBtn.on svg,
+#nmapOpenBtn.on svg *,
+#sheetFabStack #nmapOpenBtn.on svg,
+#sheetFabStack #nmapOpenBtn.on svg *,
+#topFloatRow #openRegionPopupBtn.has-region svg,
+#topFloatRow #openRegionPopupBtn.has-region svg *,
+#topFloatRow #topFilterToggleBtn.has-filter svg,
+#topFloatRow #topFilterToggleBtn.has-filter svg * {
+  fill: none !important;
+  stroke: #FFFFFF !important;
+  color: #FFFFFF !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7484,7 +7500,7 @@ body.sheet-full #sheetFabStack,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1626';
+  var APP_VERSION = '20261231-1629';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
