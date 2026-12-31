@@ -4672,19 +4672,26 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
 
 
 <style id="regionBtnInteractionStyle">
-#regionPopupBody button:active,
-#regionPopupBody .gu-pill:active,
-#regionPopupBody .area-pin:active,
-#regionPopupBody [data-area]:active {
-  transform: scale(0.93) !important;
-  transition: transform 0.08s ease !important;
-}
 #regionPopupBody button,
 #regionPopupBody .gu-pill,
 #regionPopupBody .area-pin,
-#regionPopupBody [data-area] {
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, box-shadow 0.16s ease, color 0.14s ease !important;
+#regionPopupBody [data-area],
+#regionPopupBody .map-pin {
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, box-shadow 0.14s ease, color 0.14s ease !important;
   -webkit-tap-highlight-color: transparent !important;
+}
+#regionPopupBody button:active,
+#regionPopupBody .gu-pill:active,
+#regionPopupBody .area-pin:active,
+#regionPopupBody [data-area]:active,
+#regionPopupBody .map-pin:active {
+  transform: scale(0.96) !important;
+}
+#regionPopupBody .gu-pill.reg-tapped,
+#regionPopupBody button.reg-tapped,
+#regionPopupBody .area-pin.reg-tapped,
+#regionPopupBody [data-area].reg-tapped {
+  transform: scale(0.96) !important;
 }
 #regionPopupBody .area-pin.active,
 #regionPopupBody .area-pin.on,
@@ -4694,18 +4701,11 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
 #regionPopupBody [data-region].on {
   background: #2C2420 !important;
   color: #FAF8F5 !important;
-  box-shadow: 0 0 0 3px rgba(44, 36, 32, 0.18), 0 4px 12px rgba(44, 36, 32, 0.28) !important;
+  box-shadow: 0 2px 8px rgba(44, 36, 32, 0.24) !important;
 }
 #regionPopupBody .gu-pill.active,
 #regionPopupBody .gu-pill.on {
-  box-shadow: 0 0 0 2.5px rgba(44, 36, 32, 0.18), 0 3px 10px rgba(44, 36, 32, 0.26) !important;
-}
-@keyframes regTapPulse {
-  0% { box-shadow: 0 0 0 0 rgba(44, 36, 32, 0.35); }
-  100% { box-shadow: 0 0 0 8px rgba(44, 36, 32, 0); }
-}
-#regionPopupBody .reg-tapped {
-  animation: regTapPulse 0.34s ease-out !important;
+  box-shadow: 0 2px 7px rgba(44, 36, 32, 0.26) !important;
 }
 </style>
 <script id="regionTapPulseScript">
@@ -4718,7 +4718,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
     btn.classList.remove('reg-tapped');
     void btn.offsetWidth;
     btn.classList.add('reg-tapped');
-    setTimeout(function(){ btn.classList.remove('reg-tapped'); }, 360);
+    setTimeout(function(){ btn.classList.remove('reg-tapped'); }, 110);
   });
 })();
 </script>
@@ -4863,6 +4863,57 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
 .kostat-poly {
   stroke: #F7F5F2 !important;
 }
+</style>
+
+
+<style id="regionUniformBgAndCenterFix">
+#regionPopupCard,
+#regionPopupHead,
+#regionPopupBody,
+#regionPopupBody > *,
+#regionPopupBody .reg-zoom,
+#regionPopupBody .reg-top,
+#regionPopupBody .seoul-top,
+#regionPopupBody .kr-top,
+#regionPopupBody .map-top,
+#regionPopupBody .map-bar,
+#regionPopupBody .korea-box,
+#regionPopupBody .seoul-box,
+#regionPopupBody .reg-box,
+#regionPopupBody .kostat-svg-layer {
+  background: #F7F5F2 !important;
+  background-color: #F7F5F2 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#regionPopupCard {
+  box-shadow: 0 -6px 28px rgba(28, 24, 21, 0.10) !important;
+}
+#regionPopupHead {
+  padding: 2px 16px 6px 16px !important;
+  min-height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+#regionPopupHead > span {
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #4E342E !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+/* Keep kostat map centered with generous height inside drawer */
+.kostat-svg-layer {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+}
+/* Bust browser cache for updated mainland-centered kostat-svg.json */
 </style>
 
 </head>
@@ -8125,7 +8176,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1904';
+  var APP_VERSION = '20261231-1910';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9500,7 +9551,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     if(KOSTAT){ cb(KOSTAT); return; }
     if(loading){ pendingRegion = pendingRegion || cb; return; }
     loading = true;
-    fetch('./kostat-svg.json?v=20261231-1855', { cache: 'force-cache' })
+    fetch('./kostat-svg.json?v=20261231-1910', { cache: 'force-cache' })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(d){
         KOSTAT = d;
