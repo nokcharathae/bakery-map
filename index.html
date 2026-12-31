@@ -4784,26 +4784,38 @@ window.addEventListener('pageshow', function(e){
       try {
         var __lat = Number(__itSel.lat), __lng = Number(__itSel.lng);
         if(isFinite(__lat) && isFinite(__lng)){
-          var __z = window.__nMap.getZoom ? window.__nMap.getZoom() : 14;
+          var __m = window.__nMap;
+          var __z = __m.getZoom ? __m.getZoom() : 14;
           var __targetZ = __z < 15 ? 15 : __z;
-          // Offset slightly south so the pin stays clearly visible above the 55dvh detail sheet
-          var __proj = window.__nMap.getProjection && window.__nMap.getProjection();
           var __ll = new naver.maps.LatLng(__lat, __lng);
-          if(__z < 15 && typeof window.__nMap.setZoom === 'function'){
-            window.__nMap.setCenter(__ll);
-            window.__nMap.setZoom(__targetZ);
-          } else if(typeof window.__nMap.panTo === 'function'){
-            window.__nMap.panTo(__ll);
-          } else if(typeof window.__nMap.setCenter === 'function'){
-            window.__nMap.setCenter(__ll);
+          // Place marker dead-center in the visible map strip above the 55dvh detail sheet
+          var __H = window.innerHeight || 760;
+          var __topSafe = 68;
+          var __visBottom = __H * 0.45;
+          var __visCenterY = (__topSafe + __visBottom) / 2;
+          var __shiftPx = Math.max(0, Math.round((__H / 2) - __visCenterY));
+          var __centerOnVisible = function(){
+            try {
+              var __pr = __m.getProjection && __m.getProjection();
+              if(__pr && __pr.fromCoordToOffset && __pr.fromOffsetToCoord && naver.maps.Point){
+                var __pt = __pr.fromCoordToOffset(__ll);
+                var __shifted = __pr.fromOffsetToCoord(new naver.maps.Point(__pt.x, __pt.y + __shiftPx));
+                __m.setCenter(__shifted);
+              } else {
+                __m.setCenter(__ll);
+                if(typeof __m.panBy === 'function' && naver.maps.Point) __m.panBy(new naver.maps.Point(0, __shiftPx));
+              }
+            } catch(__pe) {
+              try { __m.setCenter(__ll); } catch(__ce) {}
+            }
+          };
+          if(__z < 15 && typeof __m.setZoom === 'function'){
+            __m.setZoom(__targetZ);
           }
-          if(__proj && typeof window.__nMap.panBy === 'function'){
-            // Shift map view down so marker sits comfortably in upper visible area above bottom sheet
-            var __shiftY = Math.round((window.innerHeight || 760) * 0.20);
-            window.__nMap.panBy(new naver.maps.Point(0, __shiftY));
-          }
+          __centerOnVisible();
+          setTimeout(__centerOnVisible, 180);
         }
-      } catch(e){}
+      } catch(__e){}
     }
     if(window.__nMap && typeof window.__syncNaverMarkers === 'function'){
       try{ window.__syncNaverMarkers((state.folder === '팝업') ? [] : filtered, false); }catch(e){}
@@ -6609,7 +6621,7 @@ window.addEventListener('pageshow', function(e){
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1252';
+  var APP_VERSION = '20261231-1256';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
