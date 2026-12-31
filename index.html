@@ -3582,6 +3582,7 @@ html.fs-map #savedPage{
     return it.isCafe ? (ic + _SVG_COFFEE) : ic;
   }
   var DAYS_KO = ['일','월','화','수','목','금','토'];
+  window.__isOpenNow = isOpenNow;
   function isOpenNow(it){
     var txt = ((it.hours || '') + ' ' + (it.reviewSummary || '')).trim();
     if(!txt) return false;
@@ -4757,7 +4758,8 @@ html.fs-map #savedPage{
   }
   function __svIsOpen(it){
     try {
-      if(typeof isOpenNow === 'function') return !!isOpenNow(it);
+      var fn = (typeof window.__isOpenNow === 'function') ? window.__isOpenNow : (typeof isOpenNow === 'function' ? isOpenNow : null);
+      if(fn) return !!fn(it);
     } catch(e){}
     return false;
   }
@@ -5867,7 +5869,7 @@ html.fs-map #savedPage{
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1155';
+  var APP_VERSION = '20261231-1157';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
