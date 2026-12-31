@@ -4680,18 +4680,23 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, box-shadow 0.14s ease, color 0.14s ease !important;
   -webkit-tap-highlight-color: transparent !important;
 }
-#regionPopupBody button:active,
+/* Centered map pills MUST keep translate(-50%, -50%) while scaling! */
 #regionPopupBody .gu-pill:active,
-#regionPopupBody .area-pin:active,
-#regionPopupBody [data-area]:active,
-#regionPopupBody .map-pin:active {
-  transform: scale(0.96) !important;
-}
 #regionPopupBody .gu-pill.reg-tapped,
-#regionPopupBody button.reg-tapped,
+#regionPopupBody .area-pin:active,
 #regionPopupBody .area-pin.reg-tapped,
-#regionPopupBody [data-area].reg-tapped {
-  transform: scale(0.96) !important;
+#regionPopupBody [data-area]:active,
+#regionPopupBody [data-area].reg-tapped,
+#regionPopupBody .map-pin:active,
+#regionPopupBody .map-pin.reg-tapped {
+  transform: translate(-50%, -50%) scale(0.92) !important;
+}
+/* Non-centered regular buttons inside header/top bar */
+#regionPopupBody .seoul-back:active,
+#regionPopupBody .reg-back:active,
+#regionPopupBody button[id*="Back"]:active,
+#regionPopupBody button[id*="Back"].reg-tapped {
+  transform: scale(0.94) !important;
 }
 #regionPopupBody .area-pin.active,
 #regionPopupBody .area-pin.on,
@@ -4914,6 +4919,32 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   object-fit: contain !important;
 }
 /* Bust browser cache for updated mainland-centered kostat-svg.json */
+</style>
+
+
+<style id="distClearBtnAboveDrawerFix">
+html.region-drawer-open #distClearBtn:not(.hidden) {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  bottom: calc(55dvh + 10px) !important;
+  top: auto !important;
+  z-index: 970 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  background: #2C2420 !important;
+  color: #FAF8F5 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 6px 13px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 14px rgba(28, 24, 21, 0.18) !important;
+}
 </style>
 
 </head>
@@ -8176,7 +8207,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1910';
+  var APP_VERSION = '20261231-1915';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9448,26 +9479,49 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   var head = document.getElementById('regionPopupHead');
   var fab = document.getElementById('sheetFabStack');
 
+  function getFab(){
+    if(!fab || !fab.isConnected) fab = document.getElementById('sheetFabStack');
+    return fab;
+  }
+
+  function snapFabToList(){
+    var f = getFab();
+    if(!f) return;
+    var ls = document.getElementById('listSheet');
+    if(!ls) return;
+    var lsRect = ls.getBoundingClientRect();
+    var fabH = f.offsetHeight || 88;
+    var y = Math.round(lsRect.top - fabH - 10);
+    if(y < 76) y = 76;
+    f.style.top = '0px';
+    f.style.bottom = 'auto';
+    f.style.right = '12px';
+    f.style.transform = 'translate3d(0,' + y + 'px,0)';
+    if(typeof window.__syncSheetFab === 'function'){
+      try { window.__syncSheetFab(); } catch(e){}
+    }
+  }
+
   function placeFabAboveCard(){
-    if(!fab) fab = document.getElementById('sheetFabStack');
-    if(!fab) return;
+    var f = getFab();
+    if(!f) return;
     var isOpen = !!(overlay && overlay.classList.contains('open'));
-    if(!isOpen) return;
+    if(!isOpen){ snapFabToList(); return; }
     var rect = card.getBoundingClientRect();
-    var fabH = fab.offsetHeight || 88;
     var lsEl = document.getElementById('listSheet');
     var lsTop = (lsEl && lsEl.getBoundingClientRect) ? lsEl.getBoundingClientRect().top : window.innerHeight;
     var anchorTop = Math.min(rect.top, lsTop);
+    var fabH = f.offsetHeight || 88;
     var y = Math.round(anchorTop - fabH - 10);
     if(y < 76) y = 76;
-    fab.style.top = '0px';
-    fab.style.bottom = 'auto';
-    fab.style.right = '12px';
-    fab.style.transform = 'translate3d(0,' + y + 'px,0)';
-    fab.style.opacity = '1';
-    fab.style.visibility = 'visible';
-    fab.style.pointerEvents = 'auto';
-    fab.classList.remove('fab-hidden');
+    f.style.top = '0px';
+    f.style.bottom = 'auto';
+    f.style.right = '12px';
+    f.style.transform = 'translate3d(0,' + y + 'px,0)';
+    f.style.opacity = '1';
+    f.style.visibility = 'visible';
+    f.style.pointerEvents = 'auto';
+    f.classList.remove('fab-hidden');
   }
 
   function syncOpen(){
@@ -9479,7 +9533,10 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       setTimeout(placeFabAboveCard, 60);
       setTimeout(placeFabAboveCard, 240);
     } else {
-      if(typeof window.__syncSheetFab === 'function'){ window.__syncSheetFab(); setTimeout(window.__syncSheetFab, 60); setTimeout(window.__syncSheetFab, 240); }
+      card.style.transform = '';
+      requestAnimationFrame(snapFabToList);
+      setTimeout(snapFabToList, 70);
+      setTimeout(snapFabToList, 250);
     }
   }
   if(overlay){
@@ -9487,17 +9544,28 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     mo.observe(overlay, { attributes: true, attributeFilter: ['class'] });
     syncOpen();
   }
+  var closeBtn = document.getElementById('regionPopupClose');
+  if(closeBtn){
+    closeBtn.addEventListener('click', function(){
+      setTimeout(snapFabToList, 10);
+      setTimeout(snapFabToList, 80);
+      setTimeout(snapFabToList, 260);
+    });
+  }
   window.addEventListener('resize', function(){
     if(overlay && overlay.classList.contains('open')) placeFabAboveCard();
+    else snapFabToList();
   });
 
-  // Swipe/drag down on handle/header to close drawer (FAB smoothly rides down with it!)
+  // Swipe/drag down on handle/header to close drawer (FAB rides right back to #listSheet)
   var startY = null, curY = 0, dragging = false;
   function closeDrawer(){
     if(overlay) overlay.classList.remove('open');
     card.style.transform = '';
     document.documentElement.classList.remove('region-drawer-open');
-    if(typeof window.__syncSheetFab === 'function'){ window.__syncSheetFab(); setTimeout(window.__syncSheetFab, 60); setTimeout(window.__syncSheetFab, 240); }
+    requestAnimationFrame(snapFabToList);
+    setTimeout(snapFabToList, 70);
+    setTimeout(snapFabToList, 250);
   }
   function onStart(ev){
     if(!ev.touches || ev.touches.length !== 1) return;
