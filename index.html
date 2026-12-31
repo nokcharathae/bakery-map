@@ -3941,6 +3941,54 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 }
 </style>
 
+
+<style id="pinSizeBoostStyle">
+.nmap-pin.round-pin {
+  transform: translate(-50%, -13px);
+}
+.nmap-pin.round-pin .rp-circle {
+  width: 25px !important;
+  height: 25px !important;
+  flex: 0 0 25px !important;
+  border-width: 1.8px !important;
+}
+.nmap-pin.round-pin .rp-circle > svg {
+  width: 13.5px !important;
+  height: 13.5px !important;
+}
+.nmap-pin.round-pin.pop .rp-circle {
+  width: 27px !important;
+  height: 27px !important;
+  flex: 0 0 27px !important;
+}
+.nmap-pin.round-pin.pop .rp-circle > svg {
+  width: 13.5px !important;
+  height: 13.5px !important;
+}
+.nmap-pin.round-pin.is-wish .rp-circle {
+  width: 25px !important;
+  height: 24px !important;
+  flex: 0 0 25px !important;
+}
+.nmap-pin.round-pin.is-wish .rp-circle > svg.rp-heart-shape {
+  width: 25px !important;
+  height: 24px !important;
+}
+.nmap-pin.round-pin .rp-paw-badge {
+  width: 12.5px !important;
+  height: 12.5px !important;
+  top: -4px !important;
+  right: -5px !important;
+}
+.nmap-pin.round-pin .rp-paw-badge > svg {
+  width: 8.5px !important;
+  height: 8.5px !important;
+}
+.nmap-pin.round-pin.is-selected {
+  transform: translate(-50%, -15px) scale(1.24) !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7154,7 +7202,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1547';
+  var APP_VERSION = '20261231-1549';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
