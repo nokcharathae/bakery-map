@@ -4670,6 +4670,59 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
 }
 </style>
 
+
+<style id="regionBtnInteractionStyle">
+#regionPopupBody button:active,
+#regionPopupBody .gu-pill:active,
+#regionPopupBody .area-pin:active,
+#regionPopupBody [data-area]:active {
+  transform: scale(0.93) !important;
+  transition: transform 0.08s ease !important;
+}
+#regionPopupBody button,
+#regionPopupBody .gu-pill,
+#regionPopupBody .area-pin,
+#regionPopupBody [data-area] {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, box-shadow 0.16s ease, color 0.14s ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+#regionPopupBody .area-pin.active,
+#regionPopupBody .area-pin.on,
+#regionPopupBody [data-area].active,
+#regionPopupBody [data-area].on,
+#regionPopupBody [data-region].active,
+#regionPopupBody [data-region].on {
+  background: #2C2420 !important;
+  color: #FAF8F5 !important;
+  box-shadow: 0 0 0 3px rgba(44, 36, 32, 0.18), 0 4px 12px rgba(44, 36, 32, 0.28) !important;
+}
+#regionPopupBody .gu-pill.active,
+#regionPopupBody .gu-pill.on {
+  box-shadow: 0 0 0 2.5px rgba(44, 36, 32, 0.18), 0 3px 10px rgba(44, 36, 32, 0.26) !important;
+}
+@keyframes regTapPulse {
+  0% { box-shadow: 0 0 0 0 rgba(44, 36, 32, 0.35); }
+  100% { box-shadow: 0 0 0 8px rgba(44, 36, 32, 0); }
+}
+#regionPopupBody .reg-tapped {
+  animation: regTapPulse 0.34s ease-out !important;
+}
+</style>
+<script id="regionTapPulseScript">
+(function(){
+  var rb = document.getElementById('regionPopupBody');
+  if(!rb) return;
+  rb.addEventListener('click', function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest('button, .gu-pill, .area-pin, [data-area]') : null;
+    if(!btn) return;
+    btn.classList.remove('reg-tapped');
+    void btn.offsetWidth;
+    btn.classList.add('reg-tapped');
+    setTimeout(function(){ btn.classList.remove('reg-tapped'); }, 360);
+  });
+})();
+</script>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7913,7 +7966,7 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1839';
+  var APP_VERSION = '20261231-1844';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8205,10 +8258,10 @@ html.region-drawer-open #distClearBtn:not(.hidden) {
     });
     regOverlay.querySelector('#regionPopupClose').addEventListener('click', closeReg);
     regOverlay.addEventListener('click', function(ev){ if(ev.target === regOverlay) closeReg(); });
-    // Auto-close popup after choosing a district pill
+    // Keep region drawer open when choosing a district pill so user can compare on the map above
     regBody.addEventListener('click', function(ev){
       if(ev.target && ev.target.closest && ev.target.closest('.gu-pill')){
-        setTimeout(function(){ closeReg(); syncBadge(); }, 180);
+        setTimeout(function(){ syncBadge(); }, 80);
       }
     });
 
@@ -9119,14 +9172,22 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
           }
           if(cnt > 0){
             if(cnt === 1 || (Math.abs(maxLat - minLat) < 0.004 && Math.abs(maxLng - minLng) < 0.004)){
-              window.__nMap.setCenter(new naver.maps.LatLng(sumLat / cnt, sumLng / cnt));
+              var _c = new naver.maps.LatLng(sumLat / cnt, sumLng / cnt);
               if(window.__nMap.getZoom() < 14) window.__nMap.setZoom(14);
+              var _proj = window.__nMap.getProjection && window.__nMap.getProjection();
+              if(document.documentElement.classList.contains('region-drawer-open') && _proj && _proj.fromCoordToOffset && _proj.fromOffsetToCoord){
+                var _pt = _proj.fromCoordToOffset(_c);
+                var _shift = Math.round(window.innerHeight * 0.24);
+                window.__nMap.setCenter(_proj.fromOffsetToCoord(new naver.maps.Point(_pt.x, _pt.y + _shift)));
+              } else {
+                window.__nMap.setCenter(_c);
+              }
             } else {
               var b = new naver.maps.LatLngBounds(
                 new naver.maps.LatLng(minLat, minLng),
                 new naver.maps.LatLng(maxLat, maxLng)
               );
-              window.__nMap.fitBounds(b, { top: 84, right: 28, bottom: Math.round(window.innerHeight * 0.24), left: 28 });
+              window.__nMap.fitBounds(b, { top: 84, right: 28, bottom: (document.documentElement.classList.contains('region-drawer-open') ? Math.round(window.innerHeight * 0.56) + 12 : Math.round(window.innerHeight * 0.24)), left: 28 });
             }
           }
         }
