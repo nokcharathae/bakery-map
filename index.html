@@ -4074,6 +4074,34 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 }
 </style>
 
+
+<style id="shAddrCenterStyle">
+.sh-addr {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 11px 14px !important;
+  line-height: 1.4 !important;
+  min-height: 42px !important;
+  box-sizing: border-box !important;
+}
+.sh-addr svg,
+.sh-addr .ui-ic {
+  display: block !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  vertical-align: middle !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+.sh-addr span,
+.sh-addr a {
+  display: inline-flex !important;
+  align-items: center !important;
+  line-height: 1.35 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7287,7 +7315,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1559';
+  var APP_VERSION = '20261231-1603';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
