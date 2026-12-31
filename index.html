@@ -4421,12 +4421,23 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   function syncFolderChips(){
     var allBtns = document.querySelectorAll('#folderChips .chip');
     Array.prototype.forEach.call(allBtns, function(x){
+      if(x.id === 'nmapWishBtn'){
+        x.classList.toggle('on', !!window.__nmapWishOnly);
+        x.setAttribute('aria-pressed', window.__nmapWishOnly ? 'true' : 'false');
+        return;
+      }
+      if(x.id === 'nmapLuckyBtn'){
+        x.classList.toggle('on', !!window.__nmapLuckyOnly);
+        x.setAttribute('aria-pressed', window.__nmapLuckyOnly ? 'true' : 'false');
+        return;
+      }
       var f = x.getAttribute('data-folder');
-      if(f === '전체') x.classList.toggle('on', state.folder === '전체' && !state.folders.length);
+      if(f === '전체') x.classList.toggle('on', state.folder === '전체' && !state.folders.length && !window.__nmapWishOnly && !window.__nmapLuckyOnly);
       else if(f === '팝업') x.classList.toggle('on', state.folder === '팝업');
       else x.classList.toggle('on', state.folders.indexOf(f) >= 0);
     });
   }
+  window.__syncFolderChips = syncFolderChips;
   Array.prototype.forEach.call(document.querySelectorAll('#folderChips .chip'), function(c){
     c.addEventListener('click', function(){
       var f = c.getAttribute('data-folder');
@@ -7128,7 +7139,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1539';
+  var APP_VERSION = '20261231-1544';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8172,6 +8183,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     if(!allBtn) return;
     var hasSub = !!window.__nmapWishOnly || !!window.__nmapLuckyOnly;
     allBtn.classList.toggle('sub-muted', hasSub);
+    if(typeof window.__syncFolderChips === 'function') window.__syncFolderChips();
   }
   document.addEventListener('click', function(ev){
     var target = ev.target && ev.target.closest ? ev.target.closest('#folderChips > button') : null;
