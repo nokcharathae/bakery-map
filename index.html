@@ -3205,6 +3205,100 @@ html.fs-map #popupPage[hidden]{ display: none !important; }
 }
 </style>
 
+
+<style id="magLayoutLockStyle">
+/* Zero layout shift across 팝업 / 찜 / 방문 when toggling region or sort pills */
+html.fs-map #savedPage,
+html.fs-map #popupPage{
+  scrollbar-gutter: stable;
+  overflow-x: hidden !important;
+}
+#savedPage .sv-controls,
+#popupPage .sv-controls{
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+#savedPage .sv-ctrl-row,
+#popupPage .sv-ctrl-row{
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 2px 1px !important;
+  box-sizing: border-box !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  flex-wrap: nowrap !important;
+}
+#savedPage .sv-pill,
+#popupPage .sv-pill{
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  max-height: 30px !important;
+  padding: 0 12px !important;
+  line-height: 1 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  border: none !important;
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+  font-variant-numeric: tabular-nums !important;
+  box-shadow: 0 1px 4px rgba(28, 24, 21, 0.06) !important;
+}
+#savedPage .sv-pill.on,
+#popupPage .sv-pill.on{
+  font-weight: 600 !important;
+  background: #2C2420 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 1px 4px rgba(28, 24, 21, 0.06) !important;
+}
+#savedPage .sv-sec-head,
+#popupPage .sv-sec-head{
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 2px !important;
+  box-sizing: border-box !important;
+}
+#savedPage .sv-sort-btn,
+#popupPage .sv-sort-btn{
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 10px !important;
+  line-height: 1 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  border: none !important;
+  box-sizing: border-box !important;
+}
+#savedPage .sv-card,
+#popupPage .sv-card{
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  align-self: start !important;
+}
+#savedPage .sv-stats,
+#popupPage .sv-stats{
+  height: 66px !important;
+  min-height: 66px !important;
+  align-items: center !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true">
@@ -4108,6 +4202,8 @@ html.fs-map #popupPage[hidden]{ display: none !important; }
     grid.className = 'pop-grid sv-grid';
 
     var all = POPUPS.filter(function(p){ return popStatus(p).rank < 3; });
+    var openNowCnt = all.filter(function(p){ return popStatus(p).rank < 2; }).length;
+    var upcomingCnt = all.filter(function(p){ return popStatus(p).rank === 2; }).length;
     var urgent = all.filter(function(p){ return popStatus(p).rank === 0; });
     var regMap = {};
     var regOrder = [];
@@ -4150,9 +4246,9 @@ html.fs-map #popupPage[hidden]{ display: none !important; }
         + '<span class="sv-title-text">진행 중인 팝업</span>'
         + '</div></div>'
         + '<div class="sv-stats">'
-        + '<div class="sv-stat"><span class="sv-stat-val accent-pop">' + all.length + '</span><span class="sv-stat-lbl">진행 중</span></div>'
+        + '<div class="sv-stat"><span class="sv-stat-val accent-pop">' + openNowCnt + '</span><span class="sv-stat-lbl">진행 중</span></div>'
         + '<div class="sv-stat"><span class="sv-stat-val">' + urgent.length + '</span><span class="sv-stat-lbl">D-3 이내</span></div>'
-        + '<div class="sv-stat"><span class="sv-stat-val">' + regOrder.length + '</span><span class="sv-stat-lbl">지역</span></div>'
+        + '<div class="sv-stat"><span class="sv-stat-val">' + upcomingCnt + '</span><span class="sv-stat-lbl">오픈 예정</span></div>'
         + '</div></div>';
     }
 
@@ -6343,7 +6439,7 @@ html.fs-map #popupPage[hidden]{ display: none !important; }
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1212';
+  var APP_VERSION = '20261231-1219';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
