@@ -3863,6 +3863,16 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 }
 </style>
 
+
+<style id="hideSubpageTitleIconStyle">
+.sv-title-ic {
+  display: none !important;
+}
+.sv-title-row {
+  gap: 0 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -7065,7 +7075,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1529';
+  var APP_VERSION = '20261231-1532';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
