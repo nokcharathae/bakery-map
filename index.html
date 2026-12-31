@@ -4199,6 +4199,31 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 }
 </style>
 
+
+<style id="savedRmXStyle">
+.sv-rm-btn {
+  background: rgba(255, 255, 255, 0.90) !important;
+  color: #2C2420 !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  border: none !important;
+  box-shadow: 0 2px 8px rgba(34, 26, 20, 0.16) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+.sv-rm-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+  display: block !important;
+  margin: 0 !important;
+  stroke: #2C2420 !important;
+  stroke-width: 1.75 !important;
+  fill: none !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -6479,7 +6504,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
       rm.type = 'button';
       rm.className = 'sv-rm-btn ' + (want ? 'want' : 'done');
       rm.setAttribute('aria-label', want ? '찜 해제' : '방문 해제');
-      rm.innerHTML = want ? heartSvg : pawSvg;
+      rm.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#2C2420" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0"><path d="M6 6l12 12M18 6L6 18"/></svg>';
       (function(itemId, itemName, isWant){
         rm.addEventListener('click', function(ev){
           ev.stopPropagation();
@@ -7412,7 +7437,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1611';
+  var APP_VERSION = '20261231-1615';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
