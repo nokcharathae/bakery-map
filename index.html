@@ -6863,7 +6863,7 @@ window.addEventListener('pageshow', function(e){
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1454';
+  var APP_VERSION = '20261231-1457';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -7580,6 +7580,17 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   function cleanUrl(){
     return location.pathname + (location.hash || '');
   }
+  function isVisible(el){
+    if(!el) return false;
+    var st = window.getComputedStyle(el);
+    return st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0';
+  }
+  function resetExitArm(){
+    armed = false;
+    clearTimeout(armTimer);
+    var t = document.getElementById('exitBackToast');
+    if(t) t.style.opacity = '0';
+  }
   try{
     if(location.search){
       history.replaceState({ __appRootBase: true }, '', cleanUrl());
@@ -7609,14 +7620,14 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     try{ history.pushState({ __appRootGuard: true }, '', cleanUrl()); }catch(err){}
   }
 
-  window.addEventListener('popstate', function(e){
+  window.addEventListener('popstate', function(){
     if(exiting) return;
-    // Ignore programmatic history.back() calls triggered by UI close buttons
     if(window.__popHandledAt && (Date.now() - window.__popHandledAt) < 300) return;
 
     // 0. Unmark confirm modal
     var umM = document.getElementById('svUnmarkModal');
-    if(umM && umM.classList.contains('open')){
+    if(umM && (umM.classList.contains('open') || isVisible(umM))){
+      resetExitArm();
       window.__popHandledAt = Date.now();
       if(typeof window.__closeUnmarkModal === 'function') window.__closeUnmarkModal();
       else umM.classList.remove('open');
@@ -7626,15 +7637,18 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
 
     // 1. Photo gallery modal
     var galM = document.getElementById('galModal');
-    if(galM && galM.classList.contains('open') && typeof window.__closeGalFromPop === 'function'){
+    if(galM && (galM.classList.contains('open') || isVisible(galM))){
+      resetExitArm();
       window.__popHandledAt = Date.now();
-      window.__closeGalFromPop();
+      if(typeof window.__closeGalFromPop === 'function') window.__closeGalFromPop();
+      else galM.classList.remove('open');
       return;
     }
 
     // 2. Popup detail modal
     var popM = document.getElementById('svPopModal');
-    if(popM && popM.classList.contains('open')){
+    if(popM && (popM.classList.contains('open') || isVisible(popM))){
+      resetExitArm();
       window.__popHandledAt = Date.now();
       popM.classList.remove('open');
       repushGuard();
@@ -7643,44 +7657,68 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
 
     // 3. Shop detail sheet
     var detailSh = document.getElementById('sheet');
-    if(detailSh && detailSh.classList.contains('open') && typeof window.__closeSheetFromPop === 'function'){
+    if(detailSh && detailSh.classList.contains('open')){
+      resetExitArm();
       window.__popHandledAt = Date.now();
-      window.__closeSheetFromPop();
+      if(typeof window.__closeSheetFromPop === 'function') window.__closeSheetFromPop();
       return;
     }
 
-    // 4. Region picker modal
-    var regP = document.getElementById('regionPopup');
-    if(regP && regP.classList.contains('open')){
+    // 4. Region picker modal (checks both #regionPopup and #regionPopupBg)
+    var regP = document.getElementById('regionPopup') || document.getElementById('regionPopupBg') || (document.getElementById('regionPopupCard') && document.getElementById('regionPopupCard').parentElement);
+    if(regP && (regP.classList.contains('open') || regP.classList.contains('show') || isVisible(regP))){
+      resetExitArm();
       window.__popHandledAt = Date.now();
       var rc = document.getElementById('regionPopupClose');
-      if(rc) rc.click(); else regP.classList.remove('open');
+      if(rc) rc.click(); else regP.classList.remove('open', 'show');
       repushGuard();
       return;
     }
 
-    // 5. Expanded bakery list sheet -> collapse directly to peek
+    // 5. Focused search input -> blur first
+    var ae = document.activeElement;
+    if(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')){
+      resetExitArm();
+      window.__popHandledAt = Date.now();
+      try{ ae.blur(); }catch(err){}
+      repushGuard();
+      return;
+    }
+
+    // 6. Expanded top filter strip -> collapse it
+    var fc = document.getElementById('folderChips');
+    var fBtn = document.getElementById('topFilterToggleBtn');
+    if(fc && (fc.classList.contains('open') || fc.classList.contains('show') || (fBtn && fBtn.getAttribute('aria-expanded') === 'true'))){
+      resetExitArm();
+      window.__popHandledAt = Date.now();
+      if(fBtn) fBtn.click(); else fc.classList.remove('open', 'show');
+      repushGuard();
+      return;
+    }
+
+    // 7. Expanded bakery list sheet -> collapse directly to peek
     if(typeof window.__collapseListFromPop === 'function' && window.__collapseListFromPop()){
+      resetExitArm();
       window.__popHandledAt = Date.now();
       return;
     }
 
-    // 6. Sub-tabs (팝업 / 찜 / 다녀옴) -> switch back to 지도 tab cleanly
-    if(document.body.classList.contains('saved-tab') || document.body.classList.contains('popup-tab')){
+    // 8. Sub-tabs (팝업 / 찜 / 방문) -> check actual active tab button!
+    var activeTab = document.querySelector('#pageTabs .page-tab.on');
+    var activePage = activeTab ? (activeTab.getAttribute('data-page') || 'all') : 'all';
+    if(activePage !== 'all' || document.body.classList.contains('saved-tab') || document.body.classList.contains('popup-tab')){
+      resetExitArm();
       window.__popHandledAt = Date.now();
-      var mapTab = document.querySelector('#pageTabs .page-tab[data-page="all"], #tabs [data-tab="all"], .bnav [data-tab="all"]');
+      var mapTab = document.querySelector('#pageTabs .page-tab[data-page="all"]');
       if(mapTab) mapTab.click();
       repushGuard();
       return;
     }
 
-    // 7. Root default screen -> 1st back shows toast, 2nd back exits
+    // 9. ONLY when NOTHING is open (root default 지도 screen, peek): 1st back shows toast, 2nd back exits
     if(armed){
       exiting = true;
-      armed = false;
-      clearTimeout(armTimer);
-      var t = document.getElementById('exitBackToast');
-      if(t) t.style.opacity = '0';
+      resetExitArm();
       try{ window.close(); }catch(err){}
       try{ history.back(); }catch(err){}
       return;
