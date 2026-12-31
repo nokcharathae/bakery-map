@@ -4189,7 +4189,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   stroke-width: 1.75 !important;
   stroke-linecap: round !important;
   stroke-linejoin: round !important;
-  paint-order: stroke fill !important;
+  paint-order: fill stroke !important;
 }
 .cname .foot-btn.on,
 .sh-top-actions .foot-btn.on {
@@ -4343,7 +4343,7 @@ body.sheet-full #sheetFabStack,
   fill: #5E9C7B !important;
   stroke: #2E5A44 !important;
   stroke-width: 1.75 !important;
-  paint-order: stroke fill !important;
+  paint-order: fill stroke !important;
 }
 </style>
 
@@ -7560,7 +7560,7 @@ body.sheet-full #sheetFabStack,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1639';
+  var APP_VERSION = '20261231-1745';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8381,17 +8381,6 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       resetExitArm();
       window.__popHandledAt = Date.now();
       try{ ae.blur(); }catch(err){}
-      repushGuard();
-      return;
-    }
-
-    // 6. Expanded top filter strip -> collapse it
-    var fc = document.getElementById('folderChips');
-    var fBtn = document.getElementById('topFilterToggleBtn');
-    if(fc && (fc.classList.contains('open') || fc.classList.contains('show') || (fBtn && fBtn.getAttribute('aria-expanded') === 'true'))){
-      resetExitArm();
-      window.__popHandledAt = Date.now();
-      if(fBtn) fBtn.click(); else fc.classList.remove('open', 'show');
       repushGuard();
       return;
     }
