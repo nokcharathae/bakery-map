@@ -4654,7 +4654,6 @@ html.region-drawer-open #sheetFabStack {
   visibility: visible !important;
   opacity: 1 !important;
   pointer-events: auto !important;
-  bottom: calc(55dvh + 12px) !important;
   z-index: 960 !important;
 }
 </style>
@@ -7902,7 +7901,7 @@ html.region-drawer-open #sheetFabStack {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1832';
+  var APP_VERSION = '20261231-1836';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8561,6 +8560,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   var lastY = -9999;
   var lastHidden = null;
   var cachedFabH = 84;
+  window.__syncSheetFab = syncSheetFab;
   function syncSheetFab(){
     var fab = document.getElementById('sheetFabStack');
     if(fab){
@@ -9163,25 +9163,55 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   if(!card) return;
   var overlay = card.parentElement;
   var head = document.getElementById('regionPopupHead');
+  var fab = document.getElementById('sheetFabStack');
 
-  // Sync html.region-drawer-open class for FAB positioning
+  function placeFabAboveCard(){
+    if(!fab) fab = document.getElementById('sheetFabStack');
+    if(!fab) return;
+    var isOpen = !!(overlay && overlay.classList.contains('open'));
+    if(!isOpen) return;
+    var rect = card.getBoundingClientRect();
+    var fabH = fab.offsetHeight || 88;
+    var y = Math.round(rect.top - fabH - 10);
+    if(y < 76) y = 76;
+    fab.style.top = '0px';
+    fab.style.bottom = 'auto';
+    fab.style.right = '12px';
+    fab.style.transform = 'translate3d(0,' + y + 'px,0)';
+    fab.style.opacity = '1';
+    fab.style.visibility = 'visible';
+    fab.style.pointerEvents = 'auto';
+    fab.classList.remove('fab-hidden');
+  }
+
   function syncOpen(){
     var isOpen = !!(overlay && overlay.classList.contains('open'));
     document.documentElement.classList.toggle('region-drawer-open', isOpen);
-    if(isOpen) card.style.transform = '';
+    if(isOpen){
+      card.style.transform = '';
+      requestAnimationFrame(placeFabAboveCard);
+      setTimeout(placeFabAboveCard, 60);
+      setTimeout(placeFabAboveCard, 240);
+    } else {
+      if(typeof window.__syncSheetFab === 'function') window.__syncSheetFab();
+    }
   }
   if(overlay){
     var mo = new MutationObserver(syncOpen);
     mo.observe(overlay, { attributes: true, attributeFilter: ['class'] });
     syncOpen();
   }
+  window.addEventListener('resize', function(){
+    if(overlay && overlay.classList.contains('open')) placeFabAboveCard();
+  });
 
-  // Swipe/drag down on handle/header to close drawer (like shop detail #sheet)
+  // Swipe/drag down on handle/header to close drawer (FAB smoothly rides down with it!)
   var startY = null, curY = 0, dragging = false;
   function closeDrawer(){
     if(overlay) overlay.classList.remove('open');
     card.style.transform = '';
     document.documentElement.classList.remove('region-drawer-open');
+    if(typeof window.__syncSheetFab === 'function') window.__syncSheetFab();
   }
   function onStart(ev){
     if(!ev.touches || ev.touches.length !== 1) return;
@@ -9198,6 +9228,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     if(dy > 0){
       ev.preventDefault();
       card.style.transform = 'translateY(' + dy + 'px)';
+      placeFabAboveCard();
     }
   }
   function onEnd(){
@@ -9209,6 +9240,8 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       closeDrawer();
     } else {
       card.style.transform = '';
+      setTimeout(placeFabAboveCard, 20);
+      setTimeout(placeFabAboveCard, 230);
     }
     startY = null;
   }
