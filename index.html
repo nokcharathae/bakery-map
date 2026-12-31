@@ -5263,6 +5263,38 @@ body > div:has(> #regionPopupCard).is-closing #regionPopupCard,
 })();
 </script>
 
+
+<style id="regionBtnDotOnlyAndTitleParityStyle">
+/* When region drawer is CLOSED and region filter is active: white button + dot badge ONLY */
+html:not(.region-drawer-open) #topFloatRow #openRegionPopupBtn.has-region,
+html:not(.region-drawer-open) #openRegionPopupBtn.has-region {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: #2C2420 !important;
+  box-shadow: 0 4px 14px rgba(28, 24, 21, 0.10), 0 1px 2px rgba(28, 24, 21, 0.05) !important;
+}
+html:not(.region-drawer-open) #topFloatRow #openRegionPopupBtn.has-region svg,
+html:not(.region-drawer-open) #topFloatRow #openRegionPopupBtn.has-region svg *,
+html:not(.region-drawer-open) #openRegionPopupBtn.has-region svg,
+html:not(.region-drawer-open) #openRegionPopupBtn.has-region svg * {
+  stroke: #2C2420 !important;
+  color: #2C2420 !important;
+}
+html:not(.region-drawer-open) #topFloatRow #openRegionPopupBtn.has-region svg path,
+html:not(.region-drawer-open) #openRegionPopupBtn.has-region svg path {
+  fill: rgba(44, 36, 32, 0.08) !important;
+}
+/* Exact #listSheetTitle font-family / size / weight / color parity */
+#listSheetTitle,
+#regionPopupHead > span {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 800 !important;
+  color: #231F1D !important;
+  line-height: 1.35 !important;
+  letter-spacing: -0.01em !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -8523,7 +8555,7 @@ body > div:has(> #regionPopupCard).is-closing #regionPopupCard,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1938';
+  var APP_VERSION = '20261231-1945';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9907,7 +9939,8 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     card.style.transition = '';
     var dy = curY - startY;
     if(dy > 65){
-      closeDrawer();
+      if(typeof window.__closeRegionSmooth === 'function') window.__closeRegionSmooth();
+      else closeDrawer();
     } else {
       card.style.transform = '';
       setTimeout(placeFabAboveCard, 20);
