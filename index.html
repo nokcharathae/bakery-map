@@ -2531,23 +2531,25 @@ h1, h2, h3, .sh-name, .ls-title, .saved-title, .popup-title, .cname .nm {
   color: #FFFFFF !important;
 }
 
-/* Desaturated editorial map pins */
-.nmap-pin.round-pin.cat-bakery .rp-circle { background: #6E4F3A !important; }
-.nmap-pin.round-pin.cat-dessert .rp-circle { background: #6E5B7B !important; }
-.nmap-pin.round-pin.cat-both .rp-circle { background: #3D5A4C !important; }
-.nmap-pin.round-pin.is-pop .rp-circle { background: #C05A2B !important; }
-.nmap-pin.round-pin.is-wish .rp-heart svg path { fill: #B84A5E !important; }
+/* High-saturation map pins (+2 steps) */
+.nmap-pin.round-pin.cat-bakery .rp-circle { background: #C2570A !important; }
+.nmap-pin.round-pin.cat-dessert .rp-circle { background: #7B3FE4 !important; }
+.nmap-pin.round-pin.cat-both .rp-circle { background: #199352 !important; }
+.nmap-pin.round-pin.is-pop .rp-circle,
+.nmap-pin.round-pin.pop .rp-circle { background: #FF5500 !important; }
+.nmap-pin.round-pin.is-wish .rp-heart svg path { fill: #F2305F !important; }
 .nmap-pin.round-pin .rp-lbl {
   font-family: var(--font-main) !important;
   color: #1F1B18 !important;
   font-weight: 600 !important;
   letter-spacing: -0.02em !important;
 }
-.nmap-dot.cat-bakery { background: #6E4F3A !important; }
-.nmap-dot.cat-dessert { background: #6E5B7B !important; }
-.nmap-dot.cat-both { background: #3D5A4C !important; }
-.nmap-dot.is-pop { background: #C05A2B !important; }
-.nmap-dot.is-wish svg path { fill: #B84A5E !important; }
+.nmap-dot.cat-bakery { background: #C2570A !important; }
+.nmap-dot.cat-dessert { background: #7B3FE4 !important; }
+.nmap-dot.cat-both { background: #199352 !important; }
+.nmap-dot.is-pop,
+.nmap-dot.pop { background: #FF5500 !important; }
+.nmap-dot.is-wish svg path { fill: #F2305F !important; }
 
 /* Subtle scrollbar */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
@@ -3802,44 +3804,256 @@ html.fs-map #savedPage{
     if(src){ src.className = 'pc-src'; card.appendChild(src); }
     return card;
   }
+  var __popState = { region: 'ALL', sort: 'deadline' };
+  function __openPopModal(p){
+    var m = document.getElementById('svPopModal');
+    if(!m){
+      m = document.createElement('div');
+      m.id = 'svPopModal';
+      m.className = 'sv-pop-modal';
+      m.hidden = true;
+      m.addEventListener('click', function(ev){ if(ev.target === m) m.hidden = true; });
+      document.body.appendChild(m);
+    }
+    var st = popStatus(p);
+    var d = document.createElement('div');
+    d.className = 'sv-pop-dialog';
+    var cb = document.createElement('button');
+    cb.type = 'button';
+    cb.className = 'sv-pop-dlg-close';
+    cb.setAttribute('aria-label', '닫기');
+    cb.textContent = '×';
+    cb.addEventListener('click', function(){ m.hidden = true; });
+    d.appendChild(cb);
+    if(p.photoUrl){
+      var im = document.createElement('img');
+      im.className = 'sv-pop-dlg-img';
+      im.src = p.photoUrl;
+      im.alt = p.title || '';
+      im.setAttribute('referrerpolicy', 'no-referrer');
+      im.onerror = function(){ this.remove(); };
+      d.appendChild(im);
+    }
+    var badge = document.createElement('span');
+    badge.style.cssText = 'display:inline-block;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;margin-bottom:6px;background:' + (st.d <= 2 ? '#FF5500' : (st.d === 3 ? '#C2570A' : '#2C2420')) + ';color:#FFFFFF;';
+    badge.textContent = st.label + (p.region ? ' · ' + p.region : '');
+    d.appendChild(badge);
+    var ti = document.createElement('div');
+    ti.style.cssText = 'font-size:17px;font-weight:800;color:#231F1D;letter-spacing:-0.025em;line-height:1.3;margin-bottom:10px;padding-right:28px;';
+    ti.textContent = p.title || '';
+    d.appendChild(ti);
+    [
+      ['장소', p.venue],
+      ['기간', fDate(p.start) + ' ~ ' + (p.end ? fDate(p.end) : '미확인')],
+      ['메뉴', p.menu],
+      ['가격', p.price],
+      ['예약·입장', p.how],
+      ['메모', p.note]
+    ].forEach(function(pair){
+      if(!pair[1]) return;
+      var row = document.createElement('div');
+      row.className = 'sv-pop-dlg-kv';
+      row.innerHTML = '<b></b><span></span>';
+      row.firstChild.textContent = pair[0];
+      row.lastChild.textContent = pair[1];
+      d.appendChild(row);
+    });
+    if(p.srcUrl || p.url){
+      var ln = document.createElement('a');
+      ln.className = 'sv-pop-dlg-src';
+      ln.href = p.srcUrl || p.url;
+      ln.target = '_blank';
+      ln.rel = 'noopener noreferrer';
+      ln.textContent = '공식 출처 보기';
+      d.appendChild(ln);
+    }
+    m.textContent = '';
+    m.appendChild(d);
+    m.hidden = false;
+  }
   function renderPopDrawer(){
     var grid = $('popGrid');
     if(!grid) return;
     resetPopAnchors();
     grid.textContent = '';
+    grid.className = 'pop-grid sv-grid';
+
+    var all = POPUPS.filter(function(p){ return popStatus(p).rank < 3; });
+    var urgent = all.filter(function(p){ return popStatus(p).rank === 0; });
+    var regMap = {};
+    var regOrder = [];
+    all.forEach(function(p){
+      var rk = (p.region || '').trim() || '기타';
+      if(!regMap[rk]){ regMap[rk] = 0; regOrder.push(rk); }
+      regMap[rk]++;
+    });
+    if(__popState.region !== 'ALL' && !regMap[__popState.region]) __popState.region = 'ALL';
+
     var q = (state.folder === '팝업') ? state.q : '';
-    var list = POPUPS.filter(function(p){
-      if(popStatus(p).rank >= 3) return false;
+    var list = all.filter(function(p){
+      if(__popState.region !== 'ALL' && (((p.region || '').trim() || '기타') !== __popState.region)) return false;
       if(!q) return true;
       var hay = [p.title, p.brand, p.venue, p.menu, p.price, p.how, p.note, p.region].join(' ').toLowerCase();
       return hay.indexOf(q) >= 0;
-    }).slice().sort(popSort);
-    var all = POPUPS.filter(function(p){ return popStatus(p).rank < 3; });
-    var urgent = all.filter(function(p){ return popStatus(p).rank === 0; });
-    var cntEl = $('popDrawerCount'); if(cntEl) cntEl.textContent = list.length; var _tcp = $('tabCntPopup'); if(_tcp) _tcp.textContent = list.length;
-    var uEl = $('popDrawerUrgent');
-    if(uEl){
-      if(urgent.length){ uEl.classList.remove('hidden'); uEl.textContent = 'D-3 이내 ' + urgent.length + '건'; }
-      else { uEl.classList.add('hidden'); uEl.textContent = ''; }
+    }).slice();
+
+    if(__popState.sort === 'name'){
+      list.sort(function(a, b){ return String(a.title || '').localeCompare(String(b.title || ''), 'ko'); });
+    } else if(__popState.sort === 'newest'){
+      list.sort(function(a, b){ return String(b.start || '').localeCompare(String(a.start || '')); });
+    } else {
+      list.sort(popSort);
     }
-    var hintEl = $('popDrawerHint');
-    if(hintEl){
-      hintEl.textContent = q
-        ? '"' + state.q + '" 결과 ' + list.length + '건 · 검색어를 지우면 전체가 보여요'
-        : '← 옆으로 넘겨 보세요 · 마감 임박 순 ' + list.length + '건';
+
+    var cntEl = $('popDrawerCount'); if(cntEl) cntEl.textContent = all.length;
+    var _tcp = $('tabCntPopup'); if(_tcp) _tcp.textContent = all.length;
+
+    // Render unified Magazine hero header inside .popup-page-head
+    var head = document.querySelector('#popupPage .popup-page-head');
+    if(head){
+      var popSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l2-6h12l2 6"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5 10v10h14V10"/></svg>';
+      head.innerHTML =
+        '<div class="sv-hero">'
+        + '<div>'
+        + '<div class="sv-eyebrow">POP-UP EVENTS</div>'
+        + '<div class="sv-title-row">'
+        + '<span class="sv-title-ic pop">' + popSvg + '</span>'
+        + '<span class="sv-title-text">진행 중인 팝업</span>'
+        + '</div></div>'
+        + '<div class="sv-stats">'
+        + '<div class="sv-stat"><span class="sv-stat-val accent-pop">' + all.length + '</span><span class="sv-stat-lbl">진행 중</span></div>'
+        + '<div class="sv-stat"><span class="sv-stat-val">' + urgent.length + '</span><span class="sv-stat-lbl">D-3 이내</span></div>'
+        + '<div class="sv-stat"><span class="sv-stat-val">' + regOrder.length + '</span><span class="sv-stat-lbl">지역</span></div>'
+        + '</div></div>';
     }
+
+    var oldCtrl = document.getElementById('popControlsBar');
+    if(oldCtrl && oldCtrl.parentNode) oldCtrl.parentNode.removeChild(oldCtrl);
+
+    if(all.length){
+      var ctrl = document.createElement('div');
+      ctrl.className = 'sv-controls';
+      ctrl.id = 'popControlsBar';
+
+      var row = document.createElement('div');
+      row.className = 'sv-ctrl-row';
+      var allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'sv-pill' + (__popState.region === 'ALL' ? ' on' : '');
+      allBtn.textContent = '전체 ' + all.length;
+      allBtn.addEventListener('click', function(){ __popState.region = 'ALL'; renderPopDrawer(); });
+      row.appendChild(allBtn);
+      regOrder.forEach(function(rk){
+        var rb = document.createElement('button');
+        rb.type = 'button';
+        rb.className = 'sv-pill' + (__popState.region === rk ? ' on' : '');
+        rb.textContent = rk + ' ' + regMap[rk];
+        rb.addEventListener('click', function(){ __popState.region = rk; renderPopDrawer(); });
+        row.appendChild(rb);
+      });
+      ctrl.appendChild(row);
+
+      var sec = document.createElement('div');
+      sec.className = 'sv-sec-head';
+      var st = document.createElement('span');
+      st.className = 'sv-sec-title';
+      st.textContent = (__popState.region === 'ALL' ? '팝업 목록' : __popState.region) + ' ' + list.length + '건';
+      sec.appendChild(st);
+
+      var sortWrap = document.createElement('div');
+      sortWrap.className = 'sv-sort-wrap';
+      [['deadline', '마감순'], ['newest', '최신순'], ['name', '이름순']].forEach(function(pair){
+        var sb = document.createElement('button');
+        sb.type = 'button';
+        sb.className = 'sv-sort-btn' + (__popState.sort === pair[0] ? ' on' : '');
+        sb.textContent = pair[1];
+        sb.addEventListener('click', function(){ __popState.sort = pair[0]; renderPopDrawer(); });
+        sortWrap.appendChild(sb);
+      });
+      sec.appendChild(sortWrap);
+      ctrl.appendChild(sec);
+      grid.parentNode.insertBefore(ctrl, grid);
+    }
+
     if(list.length === 0){
-      var emp = document.createElement('div'); emp.className = 'pop-empty';
-      emp.style.flex = '1 1 100%';
-      emp.innerHTML = '<span class="big">🎪</span>조건에 맞는 팝업이 없어요.<br>검색어를 지우면 전체 팝업을 볼 수 있어요.';
+      var emp = document.createElement('div');
+      emp.className = 'sv-empty-card';
+      emp.innerHTML = '<div class="sv-empty-t">조건에 맞는 팝업이 없어요</div><div class="sv-empty-s">지역 필터나 검색어를 조정해 보세요.</div>';
       grid.appendChild(emp);
     } else {
+      var phSvg = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l2-6h12l2 6"/><path d="M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0"/><path d="M5 10v10h14V10"/></svg>';
       var frag = document.createDocumentFragment();
-      list.forEach(function(p){ frag.appendChild(makePopCard(p)); });
+      list.forEach(function(p){
+        var st = popStatus(p);
+        var card = document.createElement('article');
+        card.className = 'sv-card';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('data-pop', p.id);
+
+        var media = document.createElement('div');
+        media.className = 'sv-media';
+        if(p.photoUrl){
+          var im = document.createElement('img');
+          im.src = p.photoUrl;
+          im.alt = p.title || '';
+          im.loading = 'lazy';
+          im.decoding = 'async';
+          im.setAttribute('referrerpolicy', 'no-referrer');
+          im.onerror = function(){
+            var ph = document.createElement('div');
+            ph.className = 'sv-media-ph';
+            ph.innerHTML = phSvg;
+            this.parentNode && this.parentNode.replaceChild(ph, this);
+          };
+          media.appendChild(im);
+        } else {
+          var ph = document.createElement('div');
+          ph.className = 'sv-media-ph';
+          ph.innerHTML = phSvg;
+          media.appendChild(ph);
+        }
+        var scrim = document.createElement('div');
+        scrim.className = 'sv-media-scrim';
+        media.appendChild(scrim);
+
+        var dd = document.createElement('span');
+        dd.className = 'sv-dday-pill' + ((st.d === 0 || st.d === 1 || st.d === 2) ? ' urgent' : (st.d === 3 ? ' soon' : ''));
+        dd.textContent = st.label;
+        media.appendChild(dd);
+
+        if(p.region || p.brand){
+          var bp = document.createElement('span');
+          bp.className = 'sv-brand-pill';
+          bp.textContent = p.region || p.brand;
+          media.appendChild(bp);
+        }
+        card.appendChild(media);
+
+        var body = document.createElement('div');
+        body.className = 'sv-body';
+        var ti = document.createElement('div');
+        ti.className = 'sv-pop-title';
+        ti.textContent = p.title || '';
+        body.appendChild(ti);
+        var ven = document.createElement('div');
+        ven.className = 'sv-meta';
+        ven.textContent = p.venue || '';
+        body.appendChild(ven);
+        var dt = document.createElement('div');
+        dt.className = 'sv-pop-date';
+        dt.textContent = fDate(p.start) + ' ~ ' + (p.end ? fDate(p.end) : '미확인');
+        body.appendChild(dt);
+        card.appendChild(body);
+
+        card.addEventListener('click', function(){ __openPopModal(p); });
+        frag.appendChild(card);
+      });
       grid.appendChild(frag);
     }
+
     if(state.folder === '팝업'){
-      $('resultCount').innerHTML = '🎪 지금 열리는 빵·디저트 팝업 <b>' + list.length + '</b>곳 · 기준일 ' + POPUP_BASE;
+      $('resultCount').innerHTML = '지금 열리는 빵·디저트 팝업 <b>' + list.length + '</b>곳 · 기준일 ' + POPUP_BASE;
       $('moreBtn').classList.add('hidden');
       $('moreInfo').textContent = '확인된 공개 정보만 정리했어요. 기간·가격은 방문 전 공식 채널에서 확인해 주세요.';
     }
@@ -5869,7 +6083,7 @@ html.fs-map #savedPage{
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1157';
+  var APP_VERSION = '20261231-1202';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
