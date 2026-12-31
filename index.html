@@ -8111,7 +8111,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-2040';
+  var APP_VERSION = '20261231-2050';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8519,10 +8519,13 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
     var txtEl = document.getElementById('rapTxt');
     var r = st && st.region;
     var d = st && st.district;
-    if(!r){
+    var _rb = document.getElementById('openRegionPopupBtn');
+    if(!r && !d){
       pill.classList.remove('show');
+      if(_rb) _rb.classList.remove('has-region');
       return;
     }
+    if(_rb) _rb.classList.add('has-region');
     var lbl = d ? (r + ' ' + d) : r;
     if(txtEl) txtEl.textContent = lbl;
     pill.classList.add('show');
@@ -9509,6 +9512,55 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     f.classList.remove('fab-hidden');
   }
 
+
+  function syncPillAndFab(targetTop, animate){
+    var e = els();
+    // 1. Move right FAB stack (#sheetFabStack)
+    if(e.fab){
+      var fh = e.fab.offsetHeight || 88;
+      var fy = Math.max(76, Math.round(targetTop - fh - 10));
+      e.fab.style.top = '0px';
+      e.fab.style.bottom = 'auto';
+      e.fab.style.right = '12px';
+      e.fab.style.transition = animate ? ('transform ' + DURATION + 'ms ' + CURVE) : 'none';
+      e.fab.style.transform = 'translate3d(0,' + fy + 'px,0)';
+      e.fab.style.opacity = '1';
+      e.fab.style.visibility = 'visible';
+      e.fab.style.pointerEvents = 'auto';
+      e.fab.classList.remove('fab-hidden');
+    }
+    // 2. Move #regionActivePill in EXACT lockstep right above the drawer / listSheet!
+    var p = document.getElementById('regionActivePill');
+    if(p && p.classList.contains('show')){
+      if(p.parentElement !== document.body) document.body.appendChild(p);
+      var ph = p.offsetHeight || 30;
+      var py = Math.max(76, Math.round(targetTop - ph - 10));
+      p.style.position = 'fixed';
+      p.style.top = '0px';
+      p.style.bottom = 'auto';
+      p.style.left = '50%';
+      p.style.right = 'auto';
+      p.style.zIndex = '980';
+      p.style.transition = animate ? ('transform ' + DURATION + 'ms ' + CURVE) : 'none';
+      p.style.transform = 'translate3d(-50%,' + py + 'px,0)';
+    }
+  }
+
+  function highlightSeoulOrRegPoly(label){
+    if(!label) return;
+    var norm = String(label).replace(/\s+/g,'').replace(/\d+/g,'').trim();
+    var shortNorm = norm.replace(/(특별시|광역시|특별자치시|특별자치도|시|군|구)$/g, '');
+    var polys = document.querySelectorAll('#regionPopupBody .kostat-poly');
+    for(var i = 0; i < polys.length; i++){
+      var poly = polys[i];
+      var pname = (poly.getAttribute('data-name') || poly.getAttribute('data-gu') || poly.getAttribute('aria-label') || '').replace(/\s+/g,'').trim();
+      var pshort = pname.replace(/(특별시|광역시|특별자치시|특별자치도|시|군|구)$/g, '');
+      var match = pname && (pname === norm || pshort === shortNorm || pname.indexOf(shortNorm) >= 0 || norm.indexOf(pshort) >= 0);
+      if(match) poly.classList.add('active');
+      else poly.classList.remove('active');
+    }
+  }
+
   function openDrawer(){
     var e = els();
     if(!e.card || !e.overlay || busy) return;
@@ -9522,13 +9574,12 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     e.card.style.transform = 'translateY(105%)';
     e.overlay.classList.add('open');
     document.documentElement.classList.add('region-drawer-open');
-    syncRealPillOnTop(true);
     void e.card.offsetHeight; // force layout commit at 105%!
 
     // Step 2: slide UP smoothly with exact same 0.28s curve as #sheet
     e.card.classList.remove('dragging');
     e.card.style.transform = 'translateY(0)';
-    moveFab(fabYFor(window.innerHeight * 0.45, e.fab), true);
+    syncPillAndFab(window.innerHeight * 0.45, true);
 
     setTimeout(function(){
       if(e.fab) e.fab.style.transition = '';
@@ -9541,16 +9592,24 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     if(!e.card || !e.overlay || !e.overlay.classList.contains('open') || busy) return;
     busy = true;
     document.documentElement.classList.remove('region-drawer-open');
-    syncRealPillOnTop(false);
 
     e.card.classList.remove('dragging');
     e.card.style.transform = 'translateY(105%)';
-    if(e.ls) moveFab(fabYFor(e.ls.getBoundingClientRect().top, e.fab), true);
+    if(e.ls) syncPillAndFab(e.ls.getBoundingClientRect().top, true);
 
     setTimeout(function(){
       e.overlay.classList.remove('open');
       e.card.style.transform = '';
       if(e.fab) e.fab.style.transition = '';
+      var _p = document.getElementById('regionActivePill');
+      if(_p){
+        _p.style.transition = '';
+        if(e.ls && _p.parentElement !== e.ls){
+          e.ls.appendChild(_p);
+          _p.style.position = ''; _p.style.top = ''; _p.style.bottom = '';
+          _p.style.left = ''; _p.style.right = ''; _p.style.transform = ''; _p.style.zIndex = '';
+        }
+      }
       if(typeof window.__syncSheetFab === 'function'){ try{ window.__syncSheetFab(); }catch(err){} }
       busy = false;
     }, DURATION + 20);
@@ -9623,6 +9682,8 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       void pill.offsetWidth;
       pill.classList.add('reg-tapped');
       setTimeout(function(){ pill.classList.remove('reg-tapped'); }, 120);
+      var lbl = pill.getAttribute('data-reg-d') || pill.getAttribute('data-gu') || (pill.firstChild && pill.firstChild.textContent) || pill.textContent;
+      setTimeout(function(){ highlightSeoulOrRegPoly(lbl); }, 20);
     }
   }, true);
 
@@ -9649,7 +9710,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       ev.preventDefault();
       e.card.style.transform = 'translateY(' + dy + 'px)';
       var lsTop = e.ls ? e.ls.getBoundingClientRect().top : window.innerHeight;
-      moveFab(fabYFor(Math.min(e.card.getBoundingClientRect().top, lsTop), e.fab), false);
+      syncPillAndFab(Math.min(e.card.getBoundingClientRect().top, lsTop), false);
     }
   }, { passive: false });
 
@@ -9665,7 +9726,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       closeDrawer();
     } else {
       e.card.style.transform = 'translateY(0)';
-      moveFab(fabYFor(window.innerHeight * 0.45, e.fab), true);
+      syncPillAndFab(window.innerHeight * 0.45, true);
       setTimeout(function(){ if(e.fab) e.fab.style.transition = ''; }, DURATION + 20);
     }
   }
