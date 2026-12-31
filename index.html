@@ -3601,6 +3601,72 @@ window.addEventListener('pageshow', function(e){
 }
 </style>
 
+
+<style id="iconUnifyStyle">
+/* Unified monoline icon system: 1.75px stroke, round caps/joins across every screen */
+#pageTabs .page-tab svg,
+#folderChips .chip svg,
+#sheetFabStack button svg,
+#topFilterToggleBtn svg,
+#nmapSearchBtn svg,
+#toTopBtn svg,
+#regionPopupClose svg,
+#sheetClose svg,
+#svPopModalClose svg,
+.sh-top-actions button svg,
+.cname button svg,
+.sv-rm-btn svg,
+.sv-empty-ic svg,
+.sv-title-ic svg,
+.sv-media-ph svg {
+  stroke-linecap: round !important;
+  stroke-linejoin: round !important;
+}
+
+/* Lock all outline stroke icons to exact 1.75px */
+#pageTabs .page-tab svg,
+#pageTabs .page-tab svg *,
+#folderChips .chip svg,
+#folderChips .chip svg *,
+#sheetFabStack button svg,
+#sheetFabStack button svg *,
+#topFilterToggleBtn svg,
+#topFilterToggleBtn svg *,
+#toTopBtn svg,
+#toTopBtn svg *,
+#sheetClose svg,
+#sheetClose svg *,
+#regionPopupClose svg,
+#regionPopupClose svg *,
+.sh-top-actions button svg,
+.sh-top-actions button svg *,
+.cname button svg,
+.cname button svg * {
+  stroke-width: 1.75 !important;
+}
+
+/* Cohesive optical sizes */
+#pageTabs .page-tab svg { width: 19px !important; height: 19px !important; }
+#folderChips .chip svg { width: 16px !important; height: 16px !important; }
+#sheetFabStack button svg { width: 18px !important; height: 18px !important; }
+#topFilterToggleBtn svg { width: 17px !important; height: 17px !important; }
+#toTopBtn svg { width: 18px !important; height: 18px !important; }
+#sheetClose svg { width: 18px !important; height: 18px !important; }
+.sh-top-actions button svg { width: 18px !important; height: 18px !important; }
+.cname button svg { width: 16px !important; height: 16px !important; }
+
+/* Cohesive Deep Espresso tone for neutral chrome icons */
+#topFilterToggleBtn,
+#toTopBtn,
+#sheetClose,
+#regionPopupClose {
+  color: #2C2420 !important;
+}
+#sheetFabStack button:not(.on) {
+  color: #2C2420 !important;
+}
+</style>
+
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -5097,7 +5163,7 @@ window.addEventListener('pageshow', function(e){
       shBgChannel.textContent = it.bg.channel;
       shBgSchedule.textContent = it.bg.schedule || '오픈 일정 미확인';
       shBgNote.textContent = it.bg.note || '';
-      if(it.bg.url){ shBgLink.classList.remove('hidden'); shBgLink.setAttribute('href', it.bg.url); shBgLink.textContent = '🔗 ' + it.bg.url; }
+      if(it.bg.url){ shBgLink.classList.remove('hidden'); shBgLink.setAttribute('href', it.bg.url); shBgLink.textContent = it.bg.url; }
       else { shBgLink.classList.add('hidden'); shBgLink.removeAttribute('href'); shBgLink.textContent = ''; }
     } else {
       shBgSec.classList.add('hidden');
@@ -6797,7 +6863,7 @@ window.addEventListener('pageshow', function(e){
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1450';
+  var APP_VERSION = '20261231-1454';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -7302,7 +7368,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     var fmt = function(n){ return Number(n || 0).toLocaleString('ko-KR') + '원'; };
     var itemsTxt = (lm.i && lm.i.length) ? lm.i.join(' · ') : '';
     var badgeHtml = lm.s ? '<span class="lm-badge">오늘 픽업 가능</span>' : '<span class="lm-badge off">마감 · 대기</span>';
-    card.innerHTML = '<div class="lm-head"><span class="lm-title">🍀 럭키밀 럭키백</span>' + badgeHtml + '</div>'
+    card.innerHTML = '<div class="lm-head"><span class="lm-title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;margin-right:4px;color:#3D5A4C"><path d="M12 12c-2.2-2.2-5.5-2.2-5.5 0s3.3 2.2 5.5 0zm0 0c2.2-2.2 5.5-2.2 5.5 0s-3.3 2.2-5.5 0zm0 0c-2.2-2.2-2.2-5.5 0-5.5s2.2 3.3 0 5.5zm0 0c-2.2 2.2-2.2 5.5 0 5.5s2.2-3.3 0-5.5z"/><path d="M12 17.5V21"/></svg>럭키밀 럭키백</span>' + badgeHtml + '</div>'
       + '<div class="lm-bag">' + String(lm.n || '').replace(/</g,'&lt;') + '</div>'
       + (itemsTxt ? '<div class="lm-items">' + itemsTxt.replace(/</g,'&lt;') + '</div>' : '')
       + (lm.p > 0 ? '<div class="lm-price-row">' + (lm.o > 0 ? '<span class="lm-orig">' + fmt(lm.o) + '</span>' : '') + '<span class="lm-sale">' + fmt(lm.p) + '</span>' + (disc > 0 ? '<span class="lm-disc">' + disc + '% 할인</span>' : '') + '</div>' : '')
