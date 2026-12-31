@@ -8062,7 +8062,7 @@ html.region-drawer-open #sheetFabStack {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1958';
+  var APP_VERSION = '20261231-2002';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8872,8 +8872,16 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     if(regP && (regP.classList.contains('open') || regP.classList.contains('show') || isVisible(regP))){
       resetExitArm();
       window.__popHandledAt = Date.now();
-      var rc = document.getElementById('regionPopupClose');
-      if(rc) rc.click(); else regP.classList.remove('open', 'show');
+      var backKorea = document.querySelector('#regionPopupBody .seoul-back, #regionPopupBody .reg-back, #regionPopupBody button[id*="Back"]');
+      var inSub = backKorea && (backKorea.offsetParent !== null);
+      if(inSub){
+        backKorea.click();
+      } else if(typeof window.__closeRegionSmooth === 'function'){
+        window.__closeRegionSmooth();
+      } else {
+        var rc = document.getElementById('regionPopupClose');
+        if(rc) rc.click(); else regP.classList.remove('open', 'show');
+      }
       repushGuard();
       return;
     }
@@ -9492,6 +9500,19 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   }
 
   window.__openRegionSmooth = openDrawer;
+
+  // Clear kostat SVG polygon highlight whenever top #distClearBtn (or any clear btn) resets region filter
+  document.addEventListener('click', function(ev){
+    var clr = ev.target && ev.target.closest ? ev.target.closest('#distClearBtn, [data-clear-region]') : null;
+    if(!clr) return;
+    setTimeout(function(){
+      var actives = document.querySelectorAll('.kostat-poly.active, #regionPopupBody .gu-pill.active, #regionPopupBody .gu-pill.on');
+      for(var i = 0; i < actives.length; i++){
+        actives[i].classList.remove('active', 'on');
+      }
+    }, 10);
+  }, true);
+
   window.__closeRegionSmooth = closeDrawer;
 
   // Capture-phase delegation: blocks old instant classList.add/remove('open') listeners cleanly!
