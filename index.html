@@ -5159,10 +5159,10 @@ html.region-drawer-open #sheetFabStack {
     var dbtn = $('distClearBtn');
     if(state.district){
       dbtn.classList.remove('hidden');
-      dbtn.textContent = (state.region ? state.region + ' ' : '') + state.district + ' 필터 중 ×';
+      dbtn.textContent = (state.region ? state.region + ' ' : '') + state.district + ' ×';
     } else if(state.region){
       dbtn.classList.remove('hidden');
-      dbtn.textContent = state.region + ' 필터 중 ×';
+      dbtn.textContent = state.region + ' ×';
     } else {
       dbtn.classList.add('hidden');
     }
@@ -8062,7 +8062,7 @@ html.region-drawer-open #sheetFabStack {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-2016';
+  var APP_VERSION = '20261231-2022';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
