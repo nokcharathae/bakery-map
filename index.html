@@ -3840,8 +3840,8 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   padding: 5px !important;
 }
 #pageTabs .page-tab {
-  min-height: 46px !important;
-  height: 46px !important;
+  min-height: 48px !important;
+  height: 48px !important;
   padding: 0 !important;
   gap: 0 !important;
   display: flex !important;
@@ -3856,8 +3856,8 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   display: none !important;
 }
 #pageTabs .page-tab svg {
-  width: 23px !important;
-  height: 23px !important;
+  width: 26px !important;
+  height: 26px !important;
   display: block !important;
   margin: 0 !important;
 }
@@ -3870,6 +3870,35 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
 }
 .sv-title-row {
   gap: 0 !important;
+}
+</style>
+
+
+<style id="toTopSmartStyle">
+#toTopBtn.to-top-btn {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #2C2420 !important;
+  box-shadow: 0 8px 20px rgba(34, 26, 20, 0.14), 0 1px 4px rgba(34, 26, 20, 0.06) !important;
+  z-index: 870 !important;
+  opacity: 0 !important;
+  transform: translateY(10px) scale(0.94) !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease, transform 0.2s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#toTopBtn.to-top-btn.show-smart {
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
+  pointer-events: auto !important;
 }
 </style>
 
@@ -7075,7 +7104,7 @@ html.fs-map #topFloat #folderChips > button[data-folder="전체"].sub-muted svg,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1532';
+  var APP_VERSION = '20261231-1536';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8147,6 +8176,84 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   }, true);
   setInterval(syncAllChip, 300);
   syncAllChip();
+})();
+</script>
+
+
+<script id="toTopSmartScript">
+(function(){
+  var btn = document.getElementById('toTopBtn');
+  if(!btn) return;
+  var idleTimer = null;
+  var isDragging = false;
+  var TOP_THRESHOLD = 180;
+
+  function activePage(){
+    var onTab = document.querySelector('#pageTabs .page-tab.on');
+    return onTab ? (onTab.getAttribute('data-page') || 'all') : 'all';
+  }
+  function getScroller(){
+    var pg = activePage();
+    if(pg === 'popup'){
+      var pp = document.getElementById('popupPage');
+      if(pp && getComputedStyle(pp).display !== 'none') return pp;
+    }
+    if(pg === 'want' || pg === 'done'){
+      var sp = document.getElementById('savedPage');
+      if(sp && getComputedStyle(sp).display !== 'none') return sp;
+    }
+    return null;
+  }
+  function hide(){
+    btn.classList.remove('show-smart');
+  }
+  function update(){
+    var sc = getScroller();
+    if(!sc || isDragging || sc.scrollTop < TOP_THRESHOLD){
+      hide();
+      return;
+    }
+    btn.classList.add('show-smart');
+  }
+  function onScrollOrDrag(){
+    hide();
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function(){
+      isDragging = false;
+      update();
+    }, 320);
+  }
+
+  ['savedPage', 'popupPage'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener('scroll', onScrollOrDrag, { passive: true });
+    el.addEventListener('touchstart', function(){ isDragging = true; hide(); }, { passive: true });
+    el.addEventListener('touchmove', function(){ isDragging = true; onScrollOrDrag(); }, { passive: true });
+    el.addEventListener('touchend', function(){
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(function(){ isDragging = false; update(); }, 320);
+    }, { passive: true });
+  });
+
+  // Hide immediately when switching tabs
+  var nav = document.getElementById('pageTabs');
+  if(nav) nav.addEventListener('click', function(){
+    hide();
+    setTimeout(update, 120);
+  });
+
+  // Scroll smoothly to top on click
+  btn.addEventListener('click', function(){
+    var sc = getScroller();
+    if(sc){
+      try { sc.scrollTo({ top: 0, behavior: 'smooth' }); }
+      catch(e){ sc.scrollTop = 0; }
+    }
+    hide();
+  });
+
+  hide();
 })();
 </script>
 
