@@ -4549,6 +4549,33 @@ html.fs-map #popupPage[hidden]{ display: none !important; }
   window.openSheet = openSheet;
   function openSheet(id){
     window.__selectedShopId = id;
+    var __itSel = null;
+    for(var __si = 0; __si < DATA.length; __si++){ if(DATA[__si].id === id){ __itSel = DATA[__si]; break; } }
+    if(window.__nMap && __itSel && __itSel.lat && __itSel.lng && window.naver && naver.maps){
+      try {
+        var __lat = Number(__itSel.lat), __lng = Number(__itSel.lng);
+        if(isFinite(__lat) && isFinite(__lng)){
+          var __z = window.__nMap.getZoom ? window.__nMap.getZoom() : 14;
+          var __targetZ = __z < 15 ? 15 : __z;
+          // Offset slightly south so the pin stays clearly visible above the 55dvh detail sheet
+          var __proj = window.__nMap.getProjection && window.__nMap.getProjection();
+          var __ll = new naver.maps.LatLng(__lat, __lng);
+          if(__z < 15 && typeof window.__nMap.setZoom === 'function'){
+            window.__nMap.setCenter(__ll);
+            window.__nMap.setZoom(__targetZ);
+          } else if(typeof window.__nMap.panTo === 'function'){
+            window.__nMap.panTo(__ll);
+          } else if(typeof window.__nMap.setCenter === 'function'){
+            window.__nMap.setCenter(__ll);
+          }
+          if(__proj && typeof window.__nMap.panBy === 'function'){
+            // Shift map view down so marker sits comfortably in upper visible area above bottom sheet
+            var __shiftY = Math.round((window.innerHeight || 760) * 0.20);
+            window.__nMap.panBy(new naver.maps.Point(0, __shiftY));
+          }
+        }
+      } catch(e){}
+    }
     if(window.__nMap && typeof window.__syncNaverMarkers === 'function'){
       try{ window.__syncNaverMarkers((state.folder === '팝업') ? [] : filtered, false); }catch(e){}
     }
@@ -6303,7 +6330,7 @@ html.fs-map #popupPage[hidden]{ display: none !important; }
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1205';
+  var APP_VERSION = '20261231-1208';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
