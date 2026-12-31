@@ -4396,177 +4396,138 @@ body.sheet-full #sheetFabStack,
 </style>
 
 
-<style id="regionSplitSheetStyle">
-#regionSplitBackdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 10010;
-  display: none;
-  align-items: flex-end;
-  justify-content: center;
-  background: rgba(28, 22, 18, 0.40);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+
+
+
+<style id="regionMapEspressoStyle">
+#regionPopupCard {
+  background: #F7F5F2 !important;
+  border: 0 !important;
+  border-radius: 24px 24px 0 0 !important;
+  box-shadow: 0 -12px 40px rgba(28, 22, 18, 0.22) !important;
+  max-height: min(86dvh, 760px) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
 }
-#regionSplitBackdrop.open {
-  display: flex;
-}
-#regionSplitSheet {
-  width: 100%;
-  max-width: 520px;
-  height: min(74dvh, 600px);
-  background: #FFFFFF;
-  border-radius: 22px 22px 0 0;
-  box-shadow: 0 -10px 36px rgba(28, 22, 18, 0.18);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: rsSlideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes rsSlideUp {
-  from { transform: translateY(28px); opacity: 0.7; }
-  to { transform: translateY(0); opacity: 1; }
-}
-.rs-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 16px 12px 20px;
-  border-bottom: 1px solid #EFEAE3;
-  flex: 0 0 auto;
-}
-.rs-title {
-  font-size: 16px;
-  font-weight: 700;
-  color: #2C2420;
-  letter-spacing: -0.02em;
-}
-.rs-head-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.rs-reset {
-  appearance: none;
-  border: 0;
-  background: #F4EFE8;
-  color: #5C524B;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 10px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-family: inherit;
-}
-.rs-close {
-  appearance: none;
-  border: 0;
-  background: #F4EFE8;
-  color: #2C2420;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  padding: 0;
-}
-.rs-body {
-  display: flex;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-}
-.rs-left {
-  width: 36%;
-  flex: 0 0 36%;
-  background: #F7F5F2;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 6px 0 calc(20px + env(safe-area-inset-bottom, 0px));
-}
-.rs-reg-btn {
-  width: 100%;
-  appearance: none;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  padding: 13px 12px 13px 16px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  color: #6B6058;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  cursor: pointer;
-  position: relative;
-}
-.rs-reg-btn.on {
-  background: #FFFFFF;
-  color: #2C2420;
-  font-weight: 700;
-}
-.rs-reg-btn.on::before {
+#regionPopupCard::before {
   content: '';
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: #2C2420;
-}
-.rs-reg-cnt {
-  font-size: 11px;
-  color: #9A8F86;
-  font-variant-numeric: tabular-nums;
+  display: block;
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(44, 36, 32, 0.18);
+  margin: 10px auto 2px;
   flex: 0 0 auto;
 }
-.rs-reg-btn.on .rs-reg-cnt {
-  color: #5C524B;
+#regionPopupHead {
+  background: #F7F5F2 !important;
+  border-bottom: 1px solid #EAE3DA !important;
+  padding: 8px 16px 12px 20px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex: 0 0 auto !important;
 }
-.rs-right {
-  flex: 1 1 auto;
-  background: #FFFFFF;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 6px 12px calc(24px + env(safe-area-inset-bottom, 0px));
+#regionPopupHead > span {
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif !important;
+  font-size: 16.5px !important;
+  font-weight: 700 !important;
+  color: #2C2420 !important;
+  letter-spacing: -0.02em !important;
 }
-.rs-dist-btn {
-  width: 100%;
-  appearance: none;
-  border: 0;
-  background: transparent;
-  border-radius: 12px;
-  padding: 12px 12px;
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: #3A322D;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  text-align: left;
+#regionPopupClose {
+  background: #ECE6DE !important;
+  border: 0 !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
 }
-.rs-dist-btn:active {
-  background: #F4EFE8;
+#regionPopupClose svg {
+  stroke: #2C2420 !important;
+  stroke-width: 1.75 !important;
+  width: 16px !important;
+  height: 16px !important;
 }
-.rs-dist-btn.on {
-  background: #2C2420;
-  color: #FAF8F5;
-  font-weight: 700;
+#regionPopupBody {
+  background: #F7F5F2 !important;
+  padding: 12px 14px calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  flex: 1 1 auto !important;
 }
-.rs-dist-cnt {
-  font-size: 12px;
-  color: #8C827A;
-  font-variant-numeric: tabular-nums;
+#regionPopupBody details {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
-.rs-dist-btn.on .rs-dist-cnt {
-  color: rgba(250, 248, 245, 0.78);
+#regionPopupBody details > summary {
+  display: none !important;
+}
+#regionPopupBody .map-card,
+#regionPopupBody .kr-map-wrap,
+#regionPopupBody .map-wrap,
+#regionPopupBody .region-map-card {
+  background: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 2px 14px rgba(44, 36, 32, 0.06) !important;
+  padding: 12px !important;
+}
+#regionPopupBody .gu-pill {
+  background: #FFFFFF !important;
+  color: #3A322D !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 1px 4px rgba(44, 36, 32, 0.07) !important;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  padding: 7px 13px !important;
+  font-variant-numeric: tabular-nums !important;
+  transition: background 0.14s ease, color 0.14s ease !important;
+}
+#regionPopupBody .gu-pill.on,
+#regionPopupBody .gu-pill.active,
+#regionPopupBody .gu-pill[aria-pressed="true"] {
+  background: #2C2420 !important;
+  color: #FAF8F5 !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 8px rgba(44, 36, 32, 0.20) !important;
+}
+#regionPopupBody .reg-chip,
+#regionPopupBody .kr-reg-btn,
+#regionPopupBody .region-btn,
+#regionPopupBody button[data-reg] {
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, sans-serif !important;
+  font-variant-numeric: tabular-nums !important;
+}
+#regionPopupBody .kr-reg-btn.on,
+#regionPopupBody .region-btn.on,
+#regionPopupBody button[data-reg].on {
+  background: #2C2420 !important;
+  color: #FAF8F5 !important;
+}
+#regionPopupBody .gu-head,
+#regionPopupBody .map-hint,
+#regionPopupBody .region-sub {
+  color: #7A7068 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+}
+/* Make Korea map regions warm neutral + Deep Espresso when selected */
+#regionPopupBody svg path[data-region],
+#regionPopupBody svg polygon[data-region] {
+  transition: fill 0.15s ease, stroke 0.15s ease !important;
 }
 </style>
 
@@ -7784,7 +7745,7 @@ body.sheet-full #sheetFabStack,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1804';
+  var APP_VERSION = '20261231-1812';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8588,17 +8549,6 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       return;
     }
 
-    // 3b. New 2-column split region sheet
-    var rsB = document.getElementById('regionSplitBackdrop');
-    if(rsB && rsB.classList.contains('open')){
-      resetExitArm();
-      window.__popHandledAt = Date.now();
-      if(typeof window.__closeRegionSplit === 'function') window.__closeRegionSplit();
-      else rsB.classList.remove('open');
-      repushGuard();
-      return;
-    }
-
     // 4. Region picker modal (checks both #regionPopup and #regionPopupBg)
     var regP = document.getElementById('regionPopup') || document.getElementById('regionPopupBg') || (document.getElementById('regionPopupCard') && document.getElementById('regionPopupCard').parentElement);
     if(regP && (regP.classList.contains('open') || regP.classList.contains('show') || isVisible(regP))){
@@ -8968,149 +8918,52 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
 </script>
 
 
-<div id="regionSplitBackdrop" role="dialog" aria-modal="true" aria-label="동네 선택">
-  <div id="regionSplitSheet">
-    <div class="rs-head">
-      <span class="rs-title">동네 선택</span>
-      <div class="rs-head-right">
-        <button type="button" class="rs-reset" id="rsResetBtn">전체 초기화</button>
-        <button type="button" class="rs-close" id="rsCloseBtn" aria-label="닫기"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#2C2420" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      </div>
-    </div>
-    <div class="rs-body">
-      <div class="rs-left" id="rsLeftList"></div>
-      <div class="rs-right" id="rsRightList"></div>
-    </div>
-  </div>
-</div>
-<script id="regionSplitSheetScript">
+
+
+
+<script id="regionFilterExactFixScript">
 (function(){
-  var backdrop = document.getElementById('regionSplitBackdrop');
-  var leftEl = document.getElementById('rsLeftList');
-  var rightEl = document.getElementById('rsRightList');
-  var closeBtn = document.getElementById('rsCloseBtn');
-  var resetBtn = document.getElementById('rsResetBtn');
-  if(!backdrop || !leftEl || !rightEl) return;
-
-  var REG_ORDER = ['서울','경기·인천','부산·울산·경남','대구·경북','대전·세종·충청','제주','광주·전라','강원'];
-  var activeReg = '서울';
-  var cache = null;
-
-  function buildCounts(){
-    if(cache) return cache;
-    var items = [];
-    try {
-      var el = document.getElementById('data');
-      items = el ? JSON.parse(el.textContent) : [];
-    } catch(e){}
-    var regCnt = {};
-    var distMap = {};
-    for(var i = 0; i < items.length; i++){
-      var it = items[i];
-      var r = (it.region || '').trim() || '기타';
-      var d = (it.district || '').trim();
-      regCnt[r] = (regCnt[r] || 0) + 1;
-      if(!distMap[r]) distMap[r] = {};
-      if(d) distMap[r][d] = (distMap[r][d] || 0) + 1;
-    }
-    cache = { total: items.length, regCnt: regCnt, distMap: distMap };
-    return cache;
-  }
-
-  function applySelection(reg, dist){
-    try {
-      if(typeof state !== 'undefined'){
-        state.region = reg || '';
-        state.district = dist || '';
-      }
-      if(typeof applyFilters === 'function') applyFilters();
-      var rb = document.getElementById('openRegionPopupBtn');
-      if(rb){
-        var label = dist || reg || '동네 선택';
-        rb.setAttribute('title', label);
-        rb.classList.toggle('has-region', !!(reg || dist));
-      }
-    } catch(e){}
-    closeSheet();
-  }
-
-  function renderRight(){
-    var c = buildCounts();
-    rightEl.textContent = '';
-
-    var allB = document.createElement('button');
-    allB.type = 'button';
-    var isAllOn = (typeof state !== 'undefined' && state.region === activeReg && !state.district);
-    allB.className = 'rs-dist-btn' + (isAllOn ? ' on' : '');
-    allB.innerHTML = '<span>' + activeReg + ' 전체</span><span class="rs-dist-cnt">' + (c.regCnt[activeReg] || 0).toLocaleString() + '</span>';
-    allB.addEventListener('click', function(){ applySelection(activeReg, ''); });
-    rightEl.appendChild(allB);
-
-    var dm = c.distMap[activeReg] || {};
-    var keys = Object.keys(dm).sort(function(a, b){
-      if(dm[b] !== dm[a]) return dm[b] - dm[a];
-      return a.localeCompare(b, 'ko');
-    });
-    keys.forEach(function(dk){
-      var b = document.createElement('button');
-      b.type = 'button';
-      var isOn = (typeof state !== 'undefined' && state.region === activeReg && state.district === dk);
-      b.className = 'rs-dist-btn' + (isOn ? ' on' : '');
-      b.innerHTML = '<span>' + dk + '</span><span class="rs-dist-cnt">' + dm[dk].toLocaleString() + '</span>';
-      b.addEventListener('click', function(){ applySelection(activeReg, dk); });
-      rightEl.appendChild(b);
-    });
-  }
-
-  function renderLeft(){
-    var c = buildCounts();
-    leftEl.textContent = '';
-
-    var regs = REG_ORDER.filter(function(r){ return c.regCnt[r]; });
-    Object.keys(c.regCnt).forEach(function(r){ if(regs.indexOf(r) < 0) regs.push(r); });
-
-    regs.forEach(function(r){
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'rs-reg-btn' + (activeReg === r ? ' on' : '');
-      b.innerHTML = '<span>' + r + '</span><span class="rs-reg-cnt">' + (c.regCnt[r] || 0).toLocaleString() + '</span>';
-      b.addEventListener('click', function(){
-        activeReg = r;
-        renderLeft();
-        renderRight();
-      });
-      leftEl.appendChild(b);
-    });
-  }
-
-  function openSheet(){
-    try {
-      activeReg = (typeof state !== 'undefined' && state.region) ? state.region : '서울';
-    } catch(e){ activeReg = '서울'; }
-    renderLeft();
-    renderRight();
-    backdrop.classList.add('open');
-  }
-  function closeSheet(){
-    backdrop.classList.remove('open');
-  }
-  window.__openRegionSplit = openSheet;
-  window.__closeRegionSplit = closeSheet;
-
-  closeBtn.addEventListener('click', closeSheet);
-  resetBtn.addEventListener('click', function(){ applySelection('', ''); });
-  backdrop.addEventListener('click', function(ev){
-    if(ev.target === backdrop) closeSheet();
+  // Patch #regionPopupBody clicks on district pills to guarantee accurate filtering & map pan
+  var rb = document.getElementById('regionPopupBody');
+  if(!rb) return;
+  rb.addEventListener('click', function(ev){
+    var pill = ev.target && ev.target.closest ? ev.target.closest('.gu-pill') : null;
+    if(!pill) return;
+    setTimeout(function(){
+      try {
+        var rbBtn = document.getElementById('openRegionPopupBtn');
+        var hasReg = !!(typeof state !== 'undefined' && (state.region || state.district));
+        if(rbBtn) rbBtn.classList.toggle('has-region', hasReg);
+        // Pan/fit Naver map smoothly to filtered shops when a region/district is picked
+        if(hasReg && window.__nMap && typeof filtered !== 'undefined' && filtered.length && window.naver && naver.maps){
+          var sumLat = 0, sumLng = 0, cnt = 0;
+          var minLat = 90, maxLat = -90, minLng = 180, maxLng = -180;
+          for(var i = 0; i < filtered.length; i++){
+            var it = filtered[i];
+            if(it.lat && it.lng){
+              sumLat += it.lat; sumLng += it.lng; cnt++;
+              if(it.lat < minLat) minLat = it.lat;
+              if(it.lat > maxLat) maxLat = it.lat;
+              if(it.lng < minLng) minLng = it.lng;
+              if(it.lng > maxLng) maxLng = it.lng;
+            }
+          }
+          if(cnt > 0){
+            if(cnt === 1 || (Math.abs(maxLat - minLat) < 0.004 && Math.abs(maxLng - minLng) < 0.004)){
+              window.__nMap.setCenter(new naver.maps.LatLng(sumLat / cnt, sumLng / cnt));
+              if(window.__nMap.getZoom() < 14) window.__nMap.setZoom(14);
+            } else {
+              var b = new naver.maps.LatLngBounds(
+                new naver.maps.LatLng(minLat, minLng),
+                new naver.maps.LatLng(maxLat, maxLng)
+              );
+              window.__nMap.fitBounds(b, { top: 84, right: 28, bottom: Math.round(window.innerHeight * 0.24), left: 28 });
+            }
+          }
+        }
+      } catch(e){}
+    }, 220);
   });
-
-  // Intercept #openRegionPopupBtn clicks in capture phase so new 2-column split sheet opens instead of old map modal
-  document.addEventListener('click', function(ev){
-    var btn = ev.target && ev.target.closest ? ev.target.closest('#openRegionPopupBtn') : null;
-    if(!btn) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    openSheet();
-  }, true);
 })();
 </script>
 
