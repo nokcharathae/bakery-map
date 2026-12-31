@@ -3362,6 +3362,55 @@ html.fs-map #popupPage{
 }
 </style>
 
+
+<style id="threeTabExactAlign">
+/* Pixel-exact alignment across 팝업 / 찜 / 다녀온 곳 */
+html.fs-map #savedPage,
+html.fs-map #popupPage{
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 14px calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  gap: 12px !important;
+}
+#savedPage .saved-head,
+#popupPage .popup-page-head{
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+#savedPage .sv-hero,
+#popupPage .sv-hero{
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+#savedPage .sv-stats,
+#popupPage .sv-stats,
+#savedPage .done-gal-wrap{
+  width: 100% !important;
+  height: 66px !important;
+  min-height: 66px !important;
+  max-height: 66px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  border-radius: 16px !important;
+}
+#savedPage .sv-controls,
+#popupPage .sv-controls{
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+</style>
+
+<script id="bfcacheFreshGuard">
+window.addEventListener('pageshow', function(e){
+  if(e && e.persisted){
+    try { location.reload(); } catch(err){}
+  }
+});
+</script>
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true">
@@ -5086,7 +5135,7 @@ html.fs-map #popupPage{
         }
       }
       // Cap zoomed-out pin count for butter-smooth 60fps on mobile (prioritize 빵겟팅!)
-      var MAX_PINS = 260;
+      var MAX_PINS = (z < 12 ? 120 : (z < 14 ? 180 : 220));
       if(inView.length > MAX_PINS){
         var bgArr = [], restArr = [];
         for(var ci=0; ci<inView.length; ci++){ (inView[ci].bg ? bgArr : restArr).push(inView[ci]); }
@@ -6502,7 +6551,7 @@ html.fs-map #popupPage{
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-1222';
+  var APP_VERSION = '20261231-1228';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -7306,5 +7355,42 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   }
 })();
 </script>
+
+<script id="nmapHealScript">
+(function(){
+  function healMap(){
+    try {
+      if(window.__nMap && window.naver && naver.maps && naver.maps.Event){
+        naver.maps.Event.trigger(window.__nMap, 'resize');
+        if(typeof window.__nMap.autoResize === 'function') window.__nMap.autoResize();
+      }
+    } catch(e){}
+  }
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden){
+      setTimeout(healMap, 120);
+      setTimeout(healMap, 500);
+    }
+  });
+  window.addEventListener('orientationchange', function(){ setTimeout(healMap, 220); });
+  window.addEventListener('load', function(){ setTimeout(healMap, 300); setTimeout(healMap, 1200); });
+  // If Naver SDK failed to load transiently, show a quiet retry once after 2.5s
+  setTimeout(function(){
+    if(!window.__nMap && (!window.naver || !window.naver.maps)){
+      var sc = document.createElement('script');
+      sc.src = 'https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=bb5x96jrkk';
+      sc.async = true;
+      sc.onload = function(){
+        if(typeof window.__initNaverMap === 'function'){
+          try { window.__initNaverMap(); } catch(e){}
+        }
+        setTimeout(healMap, 200);
+      };
+      document.head.appendChild(sc);
+    }
+  }, 2500);
+})();
+</script>
+
 </body>
 </html>
