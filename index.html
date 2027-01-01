@@ -4917,6 +4917,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
 </style>
 <style id="regionActivePillDrawerTopStyle">
 body > #regionActivePill {
+  transition: opacity .15s ease !important;
   position: fixed !important;
   left: 50% !important;
   top: 0px !important;
@@ -4936,6 +4937,29 @@ body > #regionActivePill.show {
 }
 html.fs-map.subpage-open #regionActivePill {
   display: none !important;
+}
+</style>
+<style id="searchNoYellowFlashStyle">
+html, body, #nmapWrap, #naverMap {
+  background: #F7F5F2 !important;
+  background-color: #F7F5F2 !important;
+}
+.search, .search input, #q {
+  background-color: transparent !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+.search {
+  background: rgba(255, 255, 255, 0.96) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+  box-shadow: 0 0 0 1000px #FFFFFF inset !important;
+  -webkit-text-fill-color: #231F1D !important;
+  transition: background-color 5000s ease-in-out 0s !important;
 }
 </style>
 </head>
@@ -8199,7 +8223,7 @@ html.fs-map.subpage-open #regionActivePill {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20270101-1030';
+  var APP_VERSION = '20270101-1035';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9755,7 +9779,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   }
 
 
-  function syncPillAndFab(targetTop, animate){
+  function syncPillAndFab(targetTop, animate, snapPill){
     var e = els();
     // 1. Move right FAB stack (#sheetFabStack)
     if(e.fab){
@@ -9783,7 +9807,8 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       p.style.setProperty('left', '50%', 'important');
       p.style.setProperty('right', 'auto', 'important');
       p.style.setProperty('z-index', '985', 'important');
-      p.style.setProperty('transition', animate ? ('transform ' + DURATION + 'ms ' + CURVE) : 'none', 'important');
+      var _pillAnim = animate && !snapPill;
+      p.style.setProperty('transition', _pillAnim ? ('transform ' + DURATION + 'ms ' + CURVE) : 'none', 'important');
       p.style.setProperty('transform', 'translate3d(-50%,' + py + 'px,0)', 'important');
     }
   }
@@ -9821,7 +9846,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     // Step 2: slide UP smoothly with exact same 0.28s curve as #sheet
     e.card.classList.remove('dragging');
     e.card.style.transform = 'translateY(0)';
-    syncPillAndFab(window.innerHeight * 0.45, true);
+    syncPillAndFab(window.innerHeight * 0.45, true, true);
 
     setTimeout(function(){
       if(e.fab) e.fab.style.transition = '';
