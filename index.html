@@ -4899,6 +4899,17 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
 #seoulStage .kostat-poly.has-shops { fill: #D2CCC4 !important; }
 #seoulStage .kostat-poly.active { fill: #8E8177 !important; }
 </style>
+<style id="appUpdateAlwaysOnTopStyle">
+#appUpdateBar, .app-update-bar {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  isolation: isolate !important;
+  pointer-events: auto !important;
+}
+</style>
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -8159,7 +8170,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20270101-0952';
+  var APP_VERSION = '20270101-0956';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9983,6 +9994,23 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   window.addEventListener('pageshow', function(){
     if(document.visibilityState === 'visible') checkIdle();
   });
+})();
+</script>
+<script id="appUpdateAlwaysOnTopScript">
+(function(){
+  function hoist(){
+    var el = document.getElementById('appUpdateBar');
+    if(!el) return;
+    if(el.parentElement !== document.body){
+      document.body.appendChild(el);
+    }
+    el.style.setProperty('position', 'fixed', 'important');
+    el.style.setProperty('z-index', '2147483647', 'important');
+  }
+  var mo = new MutationObserver(hoist);
+  if(document.documentElement) mo.observe(document.documentElement, { childList: true, subtree: true });
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hoist);
+  else hoist();
 })();
 </script>
 </body>
