@@ -4910,6 +4910,29 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
   pointer-events: auto !important;
 }
 </style>
+<style id="regionActivePillDrawerTopStyle">
+body > #regionActivePill {
+  position: fixed !important;
+  left: 50% !important;
+  top: 0px !important;
+  bottom: auto !important;
+  right: auto !important;
+  z-index: 985 !important;
+  margin: 0 !important;
+  background: #2C2420 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 14px rgba(28, 24, 21, .20) !important;
+  pointer-events: auto !important;
+}
+body > #regionActivePill.show {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+html.fs-map.subpage-open #regionActivePill {
+  display: none !important;
+}
+</style>
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -8170,7 +8193,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20270101-0956';
+  var APP_VERSION = '20270101-1002';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8592,14 +8615,14 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
         var _top = _card.getBoundingClientRect().top || Math.round(window.innerHeight * 0.45);
         var _ph = pill.offsetHeight || 30;
         var _py = Math.max(76, Math.round(_top - _ph - 10));
-        pill.style.position = 'fixed';
-        pill.style.top = '0px';
-        pill.style.bottom = 'auto';
-        pill.style.left = '50%';
-        pill.style.right = 'auto';
-        pill.style.zIndex = '980';
-        pill.style.transition = 'none';
-        pill.style.transform = 'translate3d(-50%,' + _py + 'px,0)';
+        pill.style.setProperty('position', 'fixed', 'important');
+        pill.style.setProperty('top', '0px', 'important');
+        pill.style.setProperty('bottom', 'auto', 'important');
+        pill.style.setProperty('left', '50%', 'important');
+        pill.style.setProperty('right', 'auto', 'important');
+        pill.style.setProperty('z-index', '985', 'important');
+        pill.style.setProperty('transition', 'none', 'important');
+        pill.style.setProperty('transform', 'translate3d(-50%,' + _py + 'px,0)', 'important');
       }
     }
     var lbl = d ? (r + ' ' + d) : r;
@@ -9747,14 +9770,14 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       if(p.parentElement !== document.body) document.body.appendChild(p);
       var ph = p.offsetHeight || 30;
       var py = Math.max(76, Math.round(targetTop - ph - 10));
-      p.style.position = 'fixed';
-      p.style.top = '0px';
-      p.style.bottom = 'auto';
-      p.style.left = '50%';
-      p.style.right = 'auto';
-      p.style.zIndex = '980';
-      p.style.transition = animate ? ('transform ' + DURATION + 'ms ' + CURVE) : 'none';
-      p.style.transform = 'translate3d(-50%,' + py + 'px,0)';
+      p.style.setProperty('position', 'fixed', 'important');
+      p.style.setProperty('top', '0px', 'important');
+      p.style.setProperty('bottom', 'auto', 'important');
+      p.style.setProperty('left', '50%', 'important');
+      p.style.setProperty('right', 'auto', 'important');
+      p.style.setProperty('z-index', '985', 'important');
+      p.style.setProperty('transition', animate ? ('transform ' + DURATION + 'ms ' + CURVE) : 'none', 'important');
+      p.style.setProperty('transform', 'translate3d(-50%,' + py + 'px,0)', 'important');
     }
   }
 
@@ -9819,7 +9842,9 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
         if(e.ls && _p.parentElement !== e.ls){
           e.ls.appendChild(_p);
           _p.style.position = ''; _p.style.top = ''; _p.style.bottom = '';
-          _p.style.left = ''; _p.style.right = ''; _p.style.transform = ''; _p.style.zIndex = '';
+          _p.style.removeProperty('position'); _p.style.removeProperty('top'); _p.style.removeProperty('bottom');
+          _p.style.removeProperty('left'); _p.style.removeProperty('right'); _p.style.removeProperty('transform');
+          _p.style.removeProperty('z-index'); _p.style.removeProperty('transition');
         }
       }
       if(typeof window.__syncSheetFab === 'function'){ try{ window.__syncSheetFab(); }catch(err){} }
