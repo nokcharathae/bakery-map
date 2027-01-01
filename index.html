@@ -8159,7 +8159,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20270101-0945';
+  var APP_VERSION = '20270101-0952';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8574,6 +8574,23 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
       return;
     }
     if(_rb) _rb.classList.add('has-region');
+    if(document.documentElement.classList.contains('region-drawer-open')){
+      var _card = document.getElementById('regionPopupCard');
+      if(_card){
+        if(pill.parentElement !== document.body) document.body.appendChild(pill);
+        var _top = _card.getBoundingClientRect().top || Math.round(window.innerHeight * 0.45);
+        var _ph = pill.offsetHeight || 30;
+        var _py = Math.max(76, Math.round(_top - _ph - 10));
+        pill.style.position = 'fixed';
+        pill.style.top = '0px';
+        pill.style.bottom = 'auto';
+        pill.style.left = '50%';
+        pill.style.right = 'auto';
+        pill.style.zIndex = '980';
+        pill.style.transition = 'none';
+        pill.style.transform = 'translate3d(-50%,' + _py + 'px,0)';
+      }
+    }
     var lbl = d ? (r + ' ' + d) : r;
     if(txtEl) txtEl.textContent = lbl;
     pill.classList.add('show');
@@ -9439,7 +9456,17 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     var el = pill.querySelector('.gp-name') || pill.childNodes[0];
     return String(el && el.textContent || pill.textContent || '').replace(/[0-9,]+/g, '').trim();
   }
+  var KOSTAT_ALIASES = {
+    '미추홀구': '남구', '미추홀': '남구',
+    '영종구': '중구', '영종': '중구',
+    '제물포구': '동구', '제물포': '동구',
+    '서해구': '서구', '서해': '서구',
+    '검단구': '서구', '검단': '서구'
+  };
   function matchPolyName(polyName, districtFull, shortD){
+    var _df0 = normName(districtFull), _sd0 = normName(shortD);
+    if(KOSTAT_ALIASES[_df0] && normName(polyName).endsWith(KOSTAT_ALIASES[_df0])) return true;
+    if(KOSTAT_ALIASES[_sd0] && normName(polyName).endsWith(KOSTAT_ALIASES[_sd0])) return true;
     var pn = normName(polyName);
     var ps = stripSfx(polyName);
     var df = normName(districtFull);
@@ -9496,7 +9523,11 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       var svgNS = 'http://www.w3.org/2000/svg';
       var svg = document.createElementNS(svgNS, 'svg');
       svg.setAttribute('class', 'kostat-svg-layer');
-      svg.setAttribute('viewBox', '0 0 ' + group.w + ' ' + group.h);
+      if(regionName === '인천'){
+        svg.setAttribute('viewBox', '135 20 250 270');
+      } else {
+        svg.setAttribute('viewBox', '0 0 ' + group.w + ' ' + group.h);
+      }
       svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
       svg.setAttribute('aria-label', regionName + ' 공식 행정구역 지도');
       svg.style.width = '100%';
@@ -9515,8 +9546,19 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
         var matchedPill = null;
         for(var i = 0; i < pills.length; i++){
           if(matchPolyName(item.name, pillFullName(pills[i]), pillShortName(pills[i]))){
-            matchedPill = pills[i];
-            break;
+            if(regionName !== '세종'){
+              var _vx = (regionName === '인천') ? 135 : 0;
+              var _vy = (regionName === '인천') ? 20 : 0;
+              var _vw = (regionName === '인천') ? 250 : group.w;
+              var _vh = (regionName === '인천') ? 270 : group.h;
+              var _fn = pillFullName(pills[i]);
+              var _dy = 0;
+              if(regionName === '인천' && _fn === '검단구') _dy = -26;
+              if(regionName === '인천' && _fn === '서해구') _dy = 12;
+              pills[i].style.left = ((item.cx - _vx) / _vw * 100).toFixed(1) + '%';
+              pills[i].style.top = ((item.cy + _dy - _vy) / _vh * 100).toFixed(1) + '%';
+            }
+            if(!matchedPill) matchedPill = pills[i];
           }
         }
         if(matchedPill){
@@ -9528,10 +9570,16 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
             ev.stopPropagation();
             matchedPill.click();
           });
-          // Position pill at exact mathematical centroid for all multi-polygon regions (skip single-polygon 세종)
+          // Position pill at exact mathematical centroid (with clean offset for split 서해구/검단구 on 인천 서구)
           if(regionName !== '세종'){
-            matchedPill.style.left = (item.cx / group.w * 100).toFixed(1) + '%';
-            matchedPill.style.top = (item.cy / group.h * 100).toFixed(1) + '%';
+            var vx = 0, vy = 0, vw = group.w, vh = group.h;
+            if(regionName === '인천'){
+              vx = 135; vy = 20; vw = 250; vh = 270;
+            }
+            var px = (item.cx - vx) / vw * 100;
+            var py = (item.cy - vy) / vh * 100;
+            matchedPill.style.left = px.toFixed(1) + '%';
+            matchedPill.style.top = py.toFixed(1) + '%';
           }
         }
         svg.appendChild(p);
@@ -9836,7 +9884,10 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       pill.classList.add('reg-tapped');
       setTimeout(function(){ pill.classList.remove('reg-tapped'); }, 120);
       var lbl = pill.getAttribute('data-reg-d') || pill.getAttribute('data-gu') || (pill.firstChild && pill.firstChild.textContent) || pill.textContent;
-      setTimeout(function(){ highlightSeoulOrRegPoly(lbl); }, 20);
+      setTimeout(function(){
+        highlightSeoulOrRegPoly(lbl);
+        if(typeof window.__syncRegionPill === 'function') window.__syncRegionPill();
+      }, 25);
     }
   }, true);
 
