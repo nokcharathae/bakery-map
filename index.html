@@ -4900,12 +4900,17 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
 #seoulStage .kostat-poly.active { fill: #8E8177 !important; }
 </style>
 <style id="appUpdateAlwaysOnTopStyle">
-#appUpdateBar, .app-update-bar {
+#appUpdateBar, html.fs-map #appUpdateBar, .app-update-bar {
   position: fixed !important;
-  z-index: 2147483647 !important;
-  top: calc(12px + env(safe-area-inset-top, 0px)) !important;
+  top: auto !important;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
   left: 50% !important;
+  right: auto !important;
+  height: auto !important;
+  width: max-content !important;
+  max-width: calc(100vw - 28px) !important;
   transform: translateX(-50%) !important;
+  z-index: 2147483647 !important;
   isolation: isolate !important;
   pointer-events: auto !important;
 }
@@ -8193,7 +8198,7 @@ html.fs-map.subpage-open #regionActivePill {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20270101-1002';
+  var APP_VERSION = '20270101-1006';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
