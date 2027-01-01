@@ -8111,7 +8111,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20261231-2050';
+  var APP_VERSION = '20270101-0936';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9735,5 +9735,51 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
 })();
 </script>
 
+<script id="idleReloadGuard">
+(function(){
+  var IDLE_MS = 60 * 60 * 1000; // 1시간 (3,600,000ms)
+  var KEY = 'bakery_last_hidden_at';
+  var memHiddenAt = 0;
+
+  function saveHidden(){
+    var now = Date.now();
+    memHiddenAt = now;
+    try{ sessionStorage.setItem(KEY, String(now)); }catch(e){}
+  }
+  function getHidden(){
+    var v = memHiddenAt;
+    try{
+      var sv = parseInt(sessionStorage.getItem(KEY) || '0', 10);
+      if(sv > v) v = sv;
+    }catch(e){}
+    return v;
+  }
+  function clearHidden(){
+    memHiddenAt = 0;
+    try{ sessionStorage.removeItem(KEY); }catch(e){}
+  }
+  function checkIdle(){
+    var t = getHidden();
+    if(!t) return;
+    if(Date.now() - t >= IDLE_MS){
+      clearHidden();
+      // 기본 지도 화면으로 깔끔하게 새로고침 (히스토리 누적 방지)
+      try{ window.location.replace(window.location.pathname || './'); }
+      catch(e){ window.location.reload(); }
+    }else{
+      clearHidden();
+    }
+  }
+
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'hidden') saveHidden();
+    else if(document.visibilityState === 'visible') checkIdle();
+  });
+  window.addEventListener('pagehide', saveHidden);
+  window.addEventListener('pageshow', function(){
+    if(document.visibilityState === 'visible') checkIdle();
+  });
+})();
+</script>
 </body>
 </html>
