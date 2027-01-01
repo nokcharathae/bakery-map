@@ -6314,7 +6314,7 @@ html.fs-map.subpage-open #regionActivePill {
     if(window.__nMap && __itSel && __itSel.lat && __itSel.lng && window.naver && naver.maps){
       try {
         var __lat = Number(__itSel.lat), __lng = Number(__itSel.lng);
-        var __skipPanPin = !!window.__fromMapPinClick; window.__fromMapPinClick = false;
+        var __skipPanPin = !!window.__fromMapPinClick || document.body.classList.contains('saved-tab'); window.__fromMapPinClick = false;
         if(!__skipPanPin && isFinite(__lat) && isFinite(__lng)){
           var __m = window.__nMap;
           var __z = __m.getZoom ? __m.getZoom() : 14;
@@ -8199,7 +8199,7 @@ html.fs-map.subpage-open #regionActivePill {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20270101-1012';
+  var APP_VERSION = '20270101-1018';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
