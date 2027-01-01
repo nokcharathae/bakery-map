@@ -4888,6 +4888,17 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
   transform: none !important;
 }
 </style>
+<style id="seoulKostatUnifyStyle">
+#seoulStage { position: relative !important; background: #F7F5F2 !important; overflow: hidden !important; }
+#seoulStage .kostat-svg-layer { position: relative !important; z-index: 1 !important; background: #F7F5F2 !important; }
+#seoulStage .seoul-real-bg { display: none !important; }
+#seoulStage #seoulSvg { position: absolute !important; inset: 0 !important; opacity: 0 !important; pointer-events: none !important; }
+#seoulStage #seoulPills { position: absolute !important; inset: 0 !important; z-index: 2 !important; pointer-events: none !important; }
+#seoulStage #seoulPills .gu-pill { pointer-events: auto !important; }
+#seoulStage .kostat-poly { fill: #D9D4CE !important; stroke: #F7F5F2 !important; stroke-width: 1 !important; transition: fill 0.16s ease !important; cursor: pointer !important; }
+#seoulStage .kostat-poly.has-shops { fill: #D2CCC4 !important; }
+#seoulStage .kostat-poly.active { fill: #8E8177 !important; }
+</style>
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -8148,7 +8159,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20270101-0940';
+  var APP_VERSION = '20270101-0945';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -9397,44 +9408,74 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
 (function(){
   var KOSTAT = null;
   var loading = false;
-  var pendingRegion = null;
+  var waiting = [];
 
   function loadKostat(cb){
     if(KOSTAT){ cb(KOSTAT); return; }
-    if(loading){ pendingRegion = pendingRegion || cb; return; }
+    waiting.push(cb);
+    if(loading) return;
     loading = true;
     fetch('./kostat-svg.json?v=20261231-1910', { cache: 'force-cache' })
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(d){
         KOSTAT = d;
         loading = false;
-        cb(d);
+        var q = waiting.slice(); waiting = [];
+        q.forEach(function(fn){ try{ fn(d); }catch(e){} });
       })
-      .catch(function(){ loading = false; });
+      .catch(function(){ loading = false; waiting = []; });
   }
 
   function normName(n){
-    return (n || '').replace(/\s+/g, '').trim();
+    return String(n || '').replace(/\s+/g, '').trim();
   }
-
+  function stripSfx(n){
+    return normName(n).replace(/(특별시|광역시|특별자치시|특별자치도|시|군|구)$/g, '');
+  }
+  function pillFullName(pill){
+    return (pill.getAttribute('data-reg-d') || pill.getAttribute('data-dist') || pill.getAttribute('data-gu') || pill.getAttribute('data-name') || '').trim();
+  }
+  function pillShortName(pill){
+    var el = pill.querySelector('.gp-name') || pill.childNodes[0];
+    return String(el && el.textContent || pill.textContent || '').replace(/[0-9,]+/g, '').trim();
+  }
   function matchPolyName(polyName, districtFull, shortD){
     var pn = normName(polyName);
+    var ps = stripSfx(polyName);
     var df = normName(districtFull);
+    var ds = stripSfx(districtFull);
     var sd = normName(shortD);
-    if(pn === df || pn === sd) return true;
-    // Handle 수원시장안구 vs 수원시 장안구 or 전주시완산구 vs 완산구
-    if(df && pn.indexOf(df) >= 0) return true;
-    if(sd && pn.endsWith(sd) && sd.length >= 2) return true;
+    var ss = stripSfx(shortD);
+    if(!pn) return false;
+    if(df && (pn === df || ps === ds || pn.indexOf(df) >= 0)) return true;
+    if(sd && (pn === sd || ps === ss || (sd.length >= 2 && pn.endsWith(sd)))) return true;
+    if(ss && ss.length >= 2 && (ps === ss || pn.endsWith(ss))) return true;
     return false;
   }
 
+  function syncActivePolys(host, box){
+    var allPolys = host.querySelectorAll('.kostat-poly');
+    for(var j = 0; j < allPolys.length; j++) allPolys[j].classList.remove('active');
+    var curPills = box.querySelectorAll('.gu-pill.active, .gu-pill.on');
+    for(var k = 0; k < curPills.length; k++){
+      var full = pillFullName(curPills[k]);
+      var shrt = pillShortName(curPills[k]);
+      for(var i = 0; i < allPolys.length; i++){
+        var kn = allPolys[i].getAttribute('data-kname') || '';
+        if(matchPolyName(kn, full, shrt)){
+          allPolys[i].classList.add('active');
+        }
+      }
+    }
+  }
+
   function renderKostat(regionName){
-    if(!regionName || regionName === '서울') return;
+    if(!regionName) return;
     loadKostat(function(data){
       if(!data || !data[regionName]) return;
       var group = data[regionName];
-      var imgEl = document.getElementById('regMapImg');
-      var box = document.getElementById('regPills');
+      var isSeoul = (regionName === '서울');
+      var box = document.getElementById(isSeoul ? 'seoulPills' : 'regPills');
       if(!box || !box.parentElement) return;
       var host = box.parentElement;
 
@@ -9442,8 +9483,15 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       var old = host.querySelector('.kostat-svg-layer');
       if(old) old.remove();
 
-      // Hide blurry zoomed PNG background completely behind exact vector SVG
-      if(imgEl) imgEl.style.opacity = '0';
+      if(isSeoul){
+        var oldSvg = host.querySelector('#seoulSvg');
+        if(oldSvg) oldSvg.style.opacity = '0';
+        var oldBg = host.querySelector('.seoul-real-bg');
+        if(oldBg) oldBg.style.display = 'none';
+      } else {
+        var imgEl = document.getElementById('regMapImg');
+        if(imgEl) imgEl.style.opacity = '0';
+      }
 
       var svgNS = 'http://www.w3.org/2000/svg';
       var svg = document.createElementNS(svgNS, 'svg');
@@ -9451,9 +9499,12 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       svg.setAttribute('viewBox', '0 0 ' + group.w + ' ' + group.h);
       svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
       svg.setAttribute('aria-label', regionName + ' 공식 행정구역 지도');
+      svg.style.width = '100%';
+      svg.style.height = 'auto';
+      svg.style.display = 'block';
+      svg.style.background = '#F7F5F2';
 
       var pills = Array.prototype.slice.call(box.querySelectorAll('.gu-pill'));
-      var polyByPill = {};
 
       group.items.forEach(function(item){
         var p = document.createElementNS(svgNS, 'path');
@@ -9461,26 +9512,23 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
         p.setAttribute('data-kname', item.name);
         p.setAttribute('class', 'kostat-poly');
 
-        // Match with existing district pill if present
         var matchedPill = null;
         for(var i = 0; i < pills.length; i++){
-          var full = pills[i].getAttribute('data-reg-d') || '';
-          var shortTxt = (pills[i].childNodes[0] && pills[i].childNodes[0].textContent || '').trim();
-          if(matchPolyName(item.name, full, shortTxt)){
+          if(matchPolyName(item.name, pillFullName(pills[i]), pillShortName(pills[i]))){
             matchedPill = pills[i];
             break;
           }
         }
         if(matchedPill){
           p.classList.add('has-shops');
-          if(matchedPill.classList.contains('active')) p.classList.add('active');
-          polyByPill[matchedPill.getAttribute('data-reg-d')] = p;
+          if(matchedPill.classList.contains('active') || matchedPill.classList.contains('on')){
+            p.classList.add('active');
+          }
           p.addEventListener('click', function(ev){
             ev.stopPropagation();
             matchedPill.click();
           });
-          // Move pill to exact mathematical centroid of the official boundary polygon!
-          // (Skip for 세종 single-polygon so its 동/읍/면 chips stay spread inside the city!)
+          // Position pill at exact mathematical centroid for all multi-polygon regions (skip single-polygon 세종)
           if(regionName !== '세종'){
             matchedPill.style.left = (item.cx / group.w * 100).toFixed(1) + '%';
             matchedPill.style.top = (item.cy / group.h * 100).toFixed(1) + '%';
@@ -9492,24 +9540,92 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       host.insertBefore(svg, box);
       box.classList.add('has-kostat');
 
-      // Keep polygon active class synced when pills are tapped
-      box.addEventListener('click', function(){
-        setTimeout(function(){
-          var allPolys = svg.querySelectorAll('.kostat-poly');
-          for(var j = 0; j < allPolys.length; j++) allPolys[j].classList.remove('active');
-          var curPills = box.querySelectorAll('.gu-pill.active');
-          for(var k = 0; k < curPills.length; k++){
-            var key = curPills[k].getAttribute('data-reg-d');
-            if(polyByPill[key]) polyByPill[key].classList.add('active');
-          }
-        }, 30);
-      });
+      // Keep Seoul pills overlay positioned identically to #regPills
+      if(isSeoul){
+        box.style.position = 'absolute';
+        box.style.inset = '0';
+        box.style.pointerEvents = 'none';
+        var wrap = host;
+        if(getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+      }
+
+      if(!box.dataset.kostatBound){
+        box.dataset.kostatBound = '1';
+        box.addEventListener('click', function(){
+          setTimeout(function(){ syncActivePolys(host, box); }, 35);
+          setTimeout(function(){ fitVisibleTopRegion(); }, 95);
+        });
+      }
+      // Also sync active state immediately on open
+      syncActivePolys(host, box);
     });
   }
 
-  // Hook into openRegionZoom safely
+  // Fit filtered district shops dead-center inside the visible top 45% map above the 55dvh drawer!
+  function fitVisibleTopRegion(){
+    try{
+      var map = window.__nmap || window.nmap;
+      if(!map || !window.naver || !window.naver.maps) return;
+      var st = window.state || {};
+      var reg = st.region || '';
+      var dist = st.district || '';
+      if(!reg && !dist) return;
+      var data = window.DATA || [];
+      var pts = [];
+      for(var i = 0; i < data.length; i++){
+        var s = data[i];
+        if(!s || typeof s.lat !== 'number' || typeof s.lng !== 'number') continue;
+        if(reg && s.region !== reg) continue;
+        if(dist && s.district !== dist) continue;
+        pts.push(s);
+      }
+      if(!pts.length) return;
+      var drawerOpen = document.documentElement.classList.contains('region-drawer-open');
+      var bottomPad = drawerOpen ? Math.round(window.innerHeight * 0.55) + 18 : 220;
+      var pad = { top: 76, right: 32, bottom: bottomPad, left: 32 };
+      if(pts.length === 1){
+        map.setCenter(new naver.maps.LatLng(pts[0].lat, pts[0].lng));
+        if(map.getZoom() < 15) map.setZoom(15);
+        // Shift slightly up so pin sits in visible top center
+        if(typeof map.panBy === 'function'){
+          var shiftY = Math.round((bottomPad - pad.top) / 2);
+          map.panBy(0, shiftY);
+        }
+        return;
+      }
+      var minLat = 999, maxLat = -999, minLng = 999, maxLng = -999;
+      for(var j = 0; j < pts.length; j++){
+        var p = pts[j];
+        if(p.lat < minLat) minLat = p.lat;
+        if(p.lat > maxLat) maxLat = p.lat;
+        if(p.lng < minLng) minLng = p.lng;
+        if(p.lng > maxLng) maxLng = p.lng;
+      }
+      var bounds = new naver.maps.LatLngBounds(
+        new naver.maps.LatLng(minLat, minLng),
+        new naver.maps.LatLng(maxLat, maxLng)
+      );
+      map.fitBounds(bounds, pad);
+    }catch(e){}
+  }
+
   window.__renderKostatMap = renderKostat;
-  // Preload JSON quietly right after first render
+  window.__fitVisibleTopRegion = fitVisibleTopRegion;
+
+  // Hook Seoul view opening automatically (MutationObserver on #viewSeoul.active)
+  function watchSeoulView(){
+    var vs = document.getElementById('viewSeoul');
+    if(!vs) return;
+    var check = function(){
+      if(vs.classList.contains('active')) renderKostat('서울');
+    };
+    var mo = new MutationObserver(check);
+    mo.observe(vs, { attributes: true, attributeFilter: ['class'] });
+    check();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchSeoulView);
+  else watchSeoulView();
+
   setTimeout(function(){ loadKostat(function(){}); }, 900);
 })();
 </script>
@@ -9590,7 +9706,7 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
     var polys = document.querySelectorAll('#regionPopupBody .kostat-poly');
     for(var i = 0; i < polys.length; i++){
       var poly = polys[i];
-      var pname = (poly.getAttribute('data-name') || poly.getAttribute('data-gu') || poly.getAttribute('aria-label') || '').replace(/\s+/g,'').trim();
+      var pname = (poly.getAttribute('data-kname') || poly.getAttribute('data-name') || poly.getAttribute('data-gu') || poly.getAttribute('aria-label') || '').replace(/\s+/g,'').trim();
       var pshort = pname.replace(/(특별시|광역시|특별자치시|특별자치도|시|군|구)$/g, '');
       var match = pname && (pname === norm || pshort === shortNorm || pname.indexOf(shortNorm) >= 0 || norm.indexOf(pshort) >= 0);
       if(match) poly.classList.add('active');
