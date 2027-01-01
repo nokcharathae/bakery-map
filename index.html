@@ -5193,6 +5193,7 @@ html.fs-map.subpage-open #regionActivePill {
   }
   
   var state = { folder:'전체', region:null, district:null, q:'', type:null, price:null, size:null, status:'전체', limit:24 };
+  window.__bakeryDATA = DATA; window.__bakeryState = state;
   var filtered = [];
   var listEl = $('list');
   var currentId = null;
@@ -8198,7 +8199,7 @@ html.fs-map.subpage-open #regionActivePill {
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20270101-1006';
+  var APP_VERSION = '20270101-1012';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
@@ -8602,6 +8603,7 @@ html.fs-map.subpage-open #regionActivePill {
   setTimeout(__mountPill, 600);
 
   window.__syncRegionPill = function(st){
+    st = st || window.__bakeryState || {};
     if(typeof __mountPill === 'function') __mountPill();
     var txtEl = document.getElementById('rapTxt');
     var r = st && st.region;
@@ -9651,13 +9653,13 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
   // Fit filtered district shops dead-center inside the visible top 45% map above the 55dvh drawer!
   function fitVisibleTopRegion(){
     try{
-      var map = window.__nmap || window.nmap;
+      var map = window.__nMap || window.__nmap || window.nmap;
       if(!map || !window.naver || !window.naver.maps) return;
-      var st = window.state || {};
+      var st = window.__bakeryState || window.state || {};
       var reg = st.region || '';
       var dist = st.district || '';
       if(!reg && !dist) return;
-      var data = window.DATA || [];
+      var data = window.__bakeryDATA || window.DATA || [];
       var pts = [];
       for(var i = 0; i < data.length; i++){
         var s = data[i];
@@ -9927,7 +9929,8 @@ window.__LUCKYMEAL_MAP = {"2009432089":{"u":"https://www.luckymeal.io/customer/o
       var lbl = pill.getAttribute('data-reg-d') || pill.getAttribute('data-gu') || (pill.firstChild && pill.firstChild.textContent) || pill.textContent;
       setTimeout(function(){
         highlightSeoulOrRegPoly(lbl);
-        if(typeof window.__syncRegionPill === 'function') window.__syncRegionPill();
+        if(typeof window.__syncRegionPill === 'function') window.__syncRegionPill(window.__bakeryState);
+        if(typeof window.__fitVisibleTopRegion === 'function') setTimeout(window.__fitVisibleTopRegion, 60);
       }, 25);
     }
   }, true);
