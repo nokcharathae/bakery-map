@@ -4851,6 +4851,43 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
 }
 </style>
 
+<style id="dockExactCenterFixStyle">
+/* Exact vertical symmetry for floating glass dock: 1px border + 5px pad + 48px row + 5px pad + 1px border = 60px */
+#pageTabs.page-tabs {
+  box-sizing: border-box !important;
+  height: 60px !important;
+  padding: 5px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+#pageTabPill {
+  box-sizing: border-box !important;
+  top: 5px !important;
+  bottom: 5px !important;
+  left: 5px !important;
+  height: auto !important;
+  width: calc((100% - 10px) / 4) !important;
+  margin: 0 !important;
+}
+#pageTabs .page-tab {
+  box-sizing: border-box !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 0 !important;
+}
+#pageTabs .page-tab svg {
+  display: block !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+</style>
 </head>
 <body>
 <div id="fsBootSplash" aria-hidden="true"></div>
@@ -8111,7 +8148,7 @@ html.region-drawer-open #openRegionPopupBtn.has-region::after,
   var btnLater = document.getElementById('appUpdateLater');
   var btnNow = document.getElementById('appUpdateNow');
   if(!bar || !btnLater || !btnNow) return;
-  var APP_VERSION = '20270101-0936';
+  var APP_VERSION = '20270101-0940';
   var dismissedSig = null;
   function checkUpdate(){
     if(!/^https?:/i.test(location.protocol)) return;
